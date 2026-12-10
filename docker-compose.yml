@@ -1,0 +1,18 @@
+services:
+  easycopytex:
+    build: .
+    container_name: easycopytex
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models/texteller:/models:ro
+    environment:
+      ECT_MODEL_DIR: /models
+      ECT_NUM_BEAMS: "1"
+      ECT_PRECISION: auto
+      ECT_RATE_LIMIT: "60"
+      ECT_TRUST_PROXY: "1"
+    # Optional: copy .env.example to .env and uncomment:
+    # env_file:
+    #   - .env

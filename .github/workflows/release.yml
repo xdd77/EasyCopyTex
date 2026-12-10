@@ -1,0 +1,66 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          - os: ubuntu-latest
+          - os: macos-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[desktop]"
+      - name: Build standalone app
+        run: python scripts/build_app.py
+      - name: Smoke test packaged app (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          $p = Join-Path $env:TEMP "ect_empty_models"
+          .\dist\EasyCopyTex\EasyCopyTex.exe --model-dir $p --smoke-test
+      - name: Smoke test packaged app (Unix)
+        if: matrix.os != 'windows-latest'
+        run: |
+          ./dist/EasyCopyTex/EasyCopyTex --model-dir /tmp/ect_empty_models --smoke-test
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.os }}
+          path: release/*
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect checksums
+        shell: bash
+        run: |
+          mkdir -p out
+          cp artifacts/*/*.zip out/ 2>/dev/null || true
+          cp artifacts/*/*.tar.gz out/ 2>/dev/null || true
+          cat artifacts/*/SHA256SUMS.txt > out/SHA256SUMS.txt
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EasyCopyTex · 开源公式识别与 Word 一键粘贴</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["$", "$"], ["\\(", "\\)"]],
+        displayMath: [["$$", "$$"], ["\\[", "\\]"]],
+        packages: { "[+]": ["ams", "newcommand", "boldsymbol", "cases"] }
+      },
+      options: { enableMenu: false },
+      svg: { fontCache: "none" },
+      startup: { typeset: false }
+    };
+  </script>
+  <script defer src="/vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">∑</div>
+      <div>
+        <div class="brand-name">EasyCopyTex</div>
+        <div class="brand-sub" data-i18n="subtitle">开源高精度公式识别 · 一键粘贴至 Word 原生公式</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill" id="healthPill" title="Engine Status">
+        <span class="dot" id="healthDot"></span>
+        <span id="healthText">连接中...</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="guideBtn" data-i18n="guideBtn">Word 粘贴说明</button>
+      <a class="btn btn-ghost btn-sm" href="/api/docs" target="_blank" rel="noopener">API</a>
+      <button class="btn btn-ghost btn-sm" id="langBtn">EN</button>
+      <button class="btn btn-ghost btn-sm" id="themeBtn" title="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- First-launch Model Setup Banner -->
+    <section class="card model-banner hidden" id="modelBanner">
+      <div class="model-banner-head">
+        <div>
+          <h2 data-i18n="modelSetupTitle">首次启动需下载公式识别模型权重（约 1.2 GB，仅需一次）</h2>
+          <p class="model-banner-desc">
+            <span data-i18n="modelSetupDesc">模型将保存在本地目录并支持断点续传，下载完成后即可 100% 离线使用：</span>
+            <code id="modelDirPath"></code>
+          </p>
+        </div>
+        <div class="model-banner-btns">
+          <button class="btn btn-primary" id="dlMirrorBtn" data-i18n="dlMirror">中国大陆加速下载 (hf-mirror)</button>
+          <button class="btn btn-secondary" id="dlOfficialBtn" data-i18n="dlOfficial">Hugging Face 官方下载</button>
+        </div>
+      </div>
+      <div class="progress-wrap hidden" id="dlProgressWrap">
+        <div class="progress-bar"><div class="progress-fill" id="dlFill"></div></div>
+        <div class="progress-label" id="dlLabel">准备中...</div>
+      </div>
+      <div class="render-error hidden" id="dlError"></div>
+    </section>
+
+    <!-- Left Column: Input, Crop, Options, Samples -->
+    <section class="card panel-input">
+      <div class="card-head">
+        <h2 data-i18n="inputTitle">公式截图 / 上传图片</h2>
+        <div class="hint-kbd"><kbd>Ctrl</kbd>+<kbd>V</kbd> <span data-i18n="pasteHint">全局直接粘贴截图</span></div>
+      </div>
+
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传或拖拽公式图片">
+        <input type="file" id="fileInput" accept="image/*" multiple hidden />
+        <div class="dropzone-empty" id="dropEmpty">
+          <div class="drop-icon">⌘</div>
+          <div class="drop-main" data-i18n="dropMain">拖拽图片到此处、点击选择文件，或直接 Ctrl+V 粘贴截图</div>
+          <div class="drop-sub" data-i18n="dropSub">支持 PNG / JPG / WebP / 透明背景公式 / 深色截图自动反色 · 支持多图批量识别</div>
+        </div>
+
+        <div class="preview-stage hidden" id="previewStage">
+          <div class="crop-container" id="cropContainer">
+            <img id="previewImg" alt="待识别公式图片" draggable="false" />
+            <div class="crop-box hidden" id="cropBox"></div>
+          </div>
+          <div class="preview-toolbar">
+            <span class="crop-tip" id="cropTip" data-i18n="cropTip">在图片上拖拽可框选公式区域</span>
+            <div class="preview-btns">
+              <button class="btn btn-xs btn-secondary hidden" id="applyCropBtn" data-i18n="applyCrop">识别选区</button>
+              <button class="btn btn-xs btn-ghost hidden" id="resetCropBtn" data-i18n="resetCrop">重置选区</button>
+              <button class="btn btn-xs btn-secondary" id="reRecognizeBtn" data-i18n="reRecognize">重新识别</button>
+              <button class="btn btn-xs btn-ghost" id="pickOtherBtn" data-i18n="pickOther">换一张</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-wrap hidden" id="batchProgress">
+        <div class="progress-bar"><div class="progress-fill" id="batchFill"></div></div>
+        <div class="progress-label" id="batchLabel">0 / 0</div>
+      </div>
+
+      <div class="options-row">
+        <label class="toggle">
+          <input type="checkbox" id="optBeams" />
+          <span data-i18n="optBeams">高精度模式 (Beam=3)</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="optStyle" />
+          <span data-i18n="optStyle">保留粗体/斜体</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="optAutoWord" />
+          <span data-i18n="optAutoWord">识别后自动复制到 Word</span>
+        </label>
+      </div>
+
+      <div class="samples-section">
+        <div class="samples-label" data-i18n="samplesLabel">示例公式（点击体验）：</div>
+        <div class="samples-grid" id="samplesGrid">
+          <button class="sample-item" data-sample="/samples/gaussian.png" title="高斯积分">
+            <img src="/samples/gaussian.png" alt="高斯积分" />
+          </button>
+          <button class="sample-item" data-sample="/samples/quadratic.png" title="求根公式">
+            <img src="/samples/quadratic.png" alt="求根公式" />
+          </button>
+          <button class="sample-item" data-sample="/samples/series.png" title="巴塞尔问题">
+            <img src="/samples/series.png" alt="级数求和" />
+          </button>
+          <button class="sample-item" data-sample="/samples/limit.png" title="重要极限">
+            <img src="/samples/limit.png" alt="重要极限" />
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Rendered Preview, Word Copy, LaTeX Editor -->
+    <section class="card panel-output">
+      <div class="card-head">
+        <h2 data-i18n="outputTitle">识别结果与 Word 导出</h2>
+        <div class="metrics" id="metrics">
+          <span class="pill hidden" id="metricConf"></span>
+          <span class="pill hidden" id="metricTime"></span>
+          <span class="pill hidden" id="metricTokens"></span>
+        </div>
+      </div>
+
+      <div class="render-box" id="renderBox">
+        <div class="render-placeholder" id="renderPlaceholder" data-i18n="renderEmpty">
+          上传或粘贴公式图片后，此处将实时渲染预览结果
+        </div>
+        <div class="render-svg hidden" id="renderSvg"></div>
+        <div class="render-error hidden" id="renderError"></div>
+        <div class="loading-overlay hidden" id="loadingOverlay">
+          <div class="spinner"></div>
+          <span data-i18n="recognizing">正在识别公式...</span>
+        </div>
+      </div>
+
+      <!-- Primary Word Actions -->
+      <div class="word-actions">
+        <button class="btn btn-primary btn-lg" id="copyWordBtn" disabled title="Ctrl+Shift+C">
+          <span class="btn-icon">W</span>
+          <span data-i18n="copyWord">复制到 Word (推荐)</span>
+        </button>
+        <button class="btn btn-secondary" id="copyOmmlHtmlBtn" disabled data-i18n="copyOmmlHtml">Word 富文本 (OMML)</button>
+        <button class="btn btn-secondary" id="exportDocxBtn" disabled data-i18n="exportDocx">导出 .docx</button>
+      </div>
+
+      <!-- Secondary Copy Formats -->
+      <div class="copy-bar">
+        <button class="btn btn-chip" data-copy="latex" disabled>LaTeX</button>
+        <button class="btn btn-chip" data-copy="inline" disabled>$ ... $</button>
+        <button class="btn btn-chip" data-copy="display" disabled>$$ ... $$</button>
+        <button class="btn btn-chip" data-copy="mathml" disabled>MathML</button>
+        <button class="btn btn-chip" id="copySvgBtn" disabled data-i18n="copySvg">复制 SVG</button>
+        <button class="btn btn-chip" id="downloadPngBtn" disabled data-i18n="downloadPng">下载 PNG</button>
+      </div>
+
+      <!-- Editable LaTeX Source -->
+      <div class="editor-wrap">
+        <div class="editor-head">
+          <label for="latexInput" data-i18n="latexSource">LaTeX 源码（支持实时编辑修正）</label>
+          <div class="snippet-bar" id="snippetBar">
+            <button type="button" class="snip" data-snip="\frac{}{}">\frac</button>
+            <button type="button" class="snip" data-snip="\sqrt{}">\sqrt</button>
+            <button type="button" class="snip" data-snip="\sum_{}^{}">\sum</button>
+            <button type="button" class="snip" data-snip="\int_{}^{}">\int</button>
+            <button type="button" class="snip" data-snip="\begin{pmatrix}  &  \\  &  \end{pmatrix}">matrix</button>
+            <button type="button" class="snip" data-snip="\begin{cases}  &  \\  &  \end{cases}">cases</button>
+            <button type="button" class="snip" data-snip="\begin{aligned}  &=  \\  &=  \end{aligned}">aligned</button>
+          </div>
+        </div>
+        <textarea id="latexInput" rows="5" spellcheck="false" placeholder="\int_{0}^{\infty} e^{-x^{2}} dx = \frac{\sqrt{\pi}}{2}"></textarea>
+      </div>
+    </section>
+
+    <!-- History Panel -->
+    <section class="card panel-history">
+      <div class="card-head">
+        <h2>
+          <span data-i18n="historyTitle">识别历史</span>
+          <span class="count-badge" id="historyCount">0</span>
+        </h2>
+        <div class="history-actions">
+          <button class="btn btn-xs btn-secondary" id="historyDocxBtn" disabled data-i18n="exportAllDocx">全部导出 .docx</button>
+          <button class="btn btn-xs btn-secondary" id="historyMdBtn" disabled data-i18n="exportMd">导出 Markdown</button>
+          <button class="btn btn-xs btn-ghost" id="clearHistoryBtn" disabled data-i18n="clearHistory">清空历史</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty" data-i18n="historyEmpty">暂无历史记录</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Word Paste Guide Modal -->
+  <div class="modal-backdrop hidden" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="guideTitle" data-i18n="guideTitle">如何将公式直接粘贴到 Word / WPS / MathType</h3>
+        <button class="btn btn-ghost btn-xs" id="closeGuideBtn">✕</button>
+      </div>
+      <div class="modal-body" id="guideBody">
+        <ol class="guide-steps" id="guideZh">
+          <li><strong>方法一：一键复制为 Word 原生公式（最推荐）</strong><br/>识别完成后点击「复制到 Word (推荐)」或按快捷键 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>，然后在 <b>Microsoft Word</b>、<b>WPS Office</b> 或 <b>MathType</b> 中直接按 <kbd>Ctrl</kbd>+<kbd>V</kbd> 粘贴，即可生成可双击编辑的原生公式对象，完全替代手动输入。</li>
+          <li><strong>提示：如果 Word 粘贴成了纯文本代码</strong><br/>请在 Word 的「文件 → 选项 → 高级 → 剪切、复制和粘贴」中确认「从其他程序粘贴」设为「保留源格式」或「合并格式」，或点击粘贴右下角小图标选择「只保留文本」（Word 会自动识别剪贴板中的 MathML 为原生公式）。</li>
+          <li><strong>方法二：Word 富文本 (OMML) / 导出 .docx</strong><br/>向 PowerPoint / OneNote 粘贴时可尝试「Word 富文本 (OMML)」；需要批量整理多个公式时，点击「导出 .docx」或历史记录中的「全部导出 .docx」，直接生成包含原生公式的 Word 文档。</li>
+        </ol>
+        <ol class="guide-steps hidden" id="guideEn">
+          <li><strong>Method 1: Copy for Word as Native Equation (Recommended)</strong><br/>Click <b>Copy for Word</b> (or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>), then press <kbd>Ctrl</kbd>+<kbd>V</kbd> inside <b>Microsoft Word</b>, <b>WPS Office</b>, or <b>MathType</b>. It inserts a native editable equation object.</li>
+          <li><strong>If Word pastes raw XML / text</strong><br/>In Word <i>File → Options → Advanced → Cut, copy, and paste</i>, set <i>Pasting from other programs</i> to <i>Keep Source Formatting</i> or <i>Merge Formatting</i>, or pick <i>Keep Text Only</i> from the paste options popup so Word parses the clipboard MathML.</li>
+          <li><strong>Method 2: Word Rich Text (OMML) &amp; .docx Export</strong><br/>Use <b>Word Rich Text (OMML)</b> for PowerPoint / OneNote, or click <b>Export .docx</b> / <b>Export All .docx</b> to generate a native Word document directly.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toasts" aria-live="polite"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

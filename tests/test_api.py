@@ -1,0 +1,177 @@
+"""API tests using FastAPI TestClient (fast mocked engine + optional live model smoke test)."""
+
+from __future__ import annotations
+
+import base64
+import io
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from easycopytex.config import Settings
+from easycopytex.engine.preprocess import ImageError, load_image
+from easycopytex.engine.texteller_onnx import Prediction, TexTellerOnnx
+from easycopytex.server.app import create_app
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = Path(__file__).parent / "fixtures" / "gaussian.png"
+MODEL_DIR = ROOT / "models" / "texteller"
+
+
+class FakeEngine:
+    encoder_file = "fake_enc.onnx"
+    decoder_file = "fake_dec.onnx"
+    providers = ["CPUExecutionProvider"]
+
+    def predict(self, images, *, num_beams=1, max_tokens=1024, keep_style=False):
+        out = []
+        for im in images:
+            load_image(im)  # still validate image decoding
+            tex = r"\mathbf{x}^2" if keep_style else r"x^2"
+            out.append(Prediction(latex=tex, raw=tex, confidence=0.99, tokens=4, elapsed_ms=12.5))
+        return out
+
+
+def _png_bytes() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 32), "white").save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _make_client(**kwargs) -> TestClient:
+    settings = Settings(web_dir=ROOT / "web", lazy_load=True, **kwargs)
+    app = create_app(settings=settings, model=FakeEngine())  # type: ignore[arg-type]
+    return TestClient(app)
+
+
+def test_health_info_and_web_ui():
+    with _make_client() as client:
+        h = client.get("/api/health")
+        assert h.status_code == 200
+        assert h.json()["status"] == "ok"
+        assert h.json()["model_loaded"] is True
+
+        info = client.get("/api/info")
+        assert info.status_code == 200
+        assert info.json()["auth_required"] is False
+
+        ui = client.get("/")
+        assert ui.status_code == 200
+        assert "EasyCopyTex" in ui.text
+
+        vendor = client.get("/vendor/mathml2omml/mathml2omml.esm.js")
+        assert vendor.status_code == 200
+
+
+def test_recognize_input_formats():
+    png = _png_bytes()
+    b64 = base64.b64encode(png).decode("ascii")
+
+    with _make_client() as client:
+        # 1. multipart
+        r1 = client.post("/api/recognize", files={"file": ("eq.png", png, "image/png")})
+        assert r1.status_code == 200
+        assert r1.json()["latex"] == "x^2"
+
+        # 2. JSON base64
+        r2 = client.post("/api/recognize", json={"image": b64, "keep_style": True})
+        assert r2.status_code == 200
+        assert r2.json()["latex"] == r"\mathbf{x}^2"
+
+        # 3. JSON data URL
+        r3 = client.post("/api/recognize", json={"image": f"data:image/png;base64,{b64}"})
+        assert r3.status_code == 200
+        assert r3.json()["latex"] == "x^2"
+
+        # 4. Raw image/png body
+        r4 = client.post("/api/recognize", content=png, headers={"Content-Type": "image/png"})
+        assert r4.status_code == 200
+        assert r4.json()["latex"] == "x^2"
+
+
+def test_batch_and_error_handling():
+    png = _png_bytes()
+    with _make_client(max_batch=2) as client:
+        r = client.post(
+            "/api/recognize/batch",
+            files=[("files", ("a.png", png, "image/png")), ("files", ("b.png", png, "image/png"))],
+        )
+        assert r.status_code == 200
+        assert len(r.json()["results"]) == 2
+
+        # Too many images
+        r_many = client.post(
+            "/api/recognize/batch",
+            files=[("files", (f"{i}.png", png, "image/png")) for i in range(3)],
+        )
+        assert r_many.status_code == 413
+
+        # Bad image
+        r_bad = client.post("/api/recognize", files={"file": ("bad.png", b"corrupt", "image/png")})
+        assert r_bad.status_code == 400
+
+
+def test_auth_and_rate_limit():
+    png = _png_bytes()
+    with _make_client(api_keys=["secret-123"], rate_limit_per_min=2) as client:
+        assert client.post("/api/recognize", files={"file": ("a.png", png, "image/png")}).status_code == 401
+        ok1 = client.post(
+            "/api/recognize",
+            files={"file": ("a.png", png, "image/png")},
+            headers={"X-API-Key": "secret-123"},
+        )
+        assert ok1.status_code == 200
+        ok2 = client.post(
+            "/api/recognize",
+            files={"file": ("a.png", png, "image/png")},
+            headers={"Authorization": "Bearer secret-123"},
+        )
+        assert ok2.status_code == 200
+        limited = client.post(
+            "/api/recognize",
+            files={"file": ("a.png", png, "image/png")},
+            headers={"X-API-Key": "secret-123"},
+        )
+        assert limited.status_code == 429
+
+
+def test_needs_model_status(tmp_path):
+    settings = Settings(model_dir=tmp_path / "missing_models", web_dir=ROOT / "web")
+    app = create_app(settings=settings)
+    with TestClient(app) as client:
+        h = client.get("/api/health")
+        assert h.status_code == 200
+        assert h.json()["status"] == "needs_model"
+        assert h.json()["model_ready"] is False
+
+        ms = client.get("/api/model/status")
+        assert ms.status_code == 200
+        assert ms.json()["ready"] is False
+        assert ms.json()["downloading"] is False
+
+        rec = client.post("/api/recognize", files={"file": ("a.png", _png_bytes(), "image/png")})
+        assert rec.status_code == 503
+
+
+def test_single_instance_lookup(tmp_path):
+    from easycopytex.desktop import _find_running_instance
+
+    inst = tmp_path / "instance.json"
+    assert _find_running_instance(inst) is None
+    inst.write_text('{"pid": 999999, "url": "http://127.0.0.1:1"}', encoding="utf-8")
+    assert _find_running_instance(inst) is None
+
+
+@pytest.mark.skipif(not (MODEL_DIR / "encoder_model.onnx").is_file(), reason="TexTeller ONNX weights not downloaded")
+def test_live_api_integration():
+    settings = Settings(model_dir=MODEL_DIR, web_dir=ROOT / "web")
+    engine = TexTellerOnnx(MODEL_DIR)
+    app = create_app(settings=settings, model=engine)
+    with TestClient(app) as client:
+        r = client.post("/api/recognize", files={"file": ("gaussian.png", FIXTURE.read_bytes(), "image/png")})
+        assert r.status_code == 200
+        body = r.json()
+        assert r"\int" in body["latex"]
+        assert body["confidence"] > 0.85
