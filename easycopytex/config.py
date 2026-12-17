@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 from dataclasses import dataclass, field
@@ -39,28 +40,61 @@ def user_data_dir() -> Path:
     return base / "easycopytex"
 
 
-def _has_model_files(path: Path) -> bool:
+def detect_model_kind(path: Path) -> str | None:
+    """Inspect a directory and return `'pp_formulanet'`, `'texteller'`, or None if incomplete."""
+    cfg_path = path / "config.json"
+    tok_path = path / "tokenizer.json"
+    if not (cfg_path.is_file() and tok_path.is_file()):
+        return None
+    try:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    mtype = cfg.get("model_type")
+    if mtype == "pp_formulanet":
+        has_enc = any((path / f).is_file() for f in ("encoder.int8.onnx", "encoder.onnx", "encoder_model.onnx"))
+        has_dec = any((path / f).is_file() for f in ("decoder_model_merged.int8.onnx", "decoder_model_merged.onnx", "decoder.onnx"))
+        return "pp_formulanet" if (has_enc and has_dec) else None
+
     has_enc = (path / "encoder_model.onnx").is_file() or (path / "encoder_model.int8.onnx").is_file()
     has_dec = (path / "decoder_model_merged.onnx").is_file() or (path / "decoder_model_merged.int8.onnx").is_file()
-    return has_enc and has_dec and (path / "config.json").is_file() and (path / "tokenizer.json").is_file()
+    return "texteller" if (has_enc and has_dec) else None
+
+
+def _has_model_files(path: Path) -> bool:
+    return detect_model_kind(path) is not None
+
+
+def default_models_root() -> Path:
+    """Base `models/` folder containing `pp_formulanet/` and/or `texteller/`."""
+    env_root = os.environ.get("ECT_MODELS_ROOT")
+    if env_root:
+        return Path(env_root)
+    env_dir = os.environ.get("ECT_MODEL_DIR")
+    if env_dir:
+        p = Path(env_dir)
+        if p.name in ("pp_formulanet", "texteller"):
+            return p.parent
+        return p
+    if is_frozen():
+        exe_models = Path(sys.executable).resolve().parent / "models"
+        if any(detect_model_kind(exe_models / sub) is not None for sub in ("pp_formulanet", "texteller")):
+            return exe_models
+        return user_data_dir() / "models"
+    return ROOT / "models"
 
 
 def default_model_dir() -> Path:
-    """Resolve model directory with priority:
-    1. ECT_MODEL_DIR env var
-    2. Portable `<exe_dir>/models/texteller` (when frozen and already populated)
-    3. Development `<repo>/models/texteller` (when running from source)
-    4. OS user data dir (`%LOCALAPPDATA%\\EasyCopyTex\\models\\texteller`, etc.)
-    """
+    """Resolve the legacy single-model directory (supports `ECT_MODEL_DIR` override)."""
     env = os.environ.get("ECT_MODEL_DIR")
     if env:
         return Path(env)
-    if is_frozen():
-        portable = Path(sys.executable).resolve().parent / "models" / "texteller"
-        if _has_model_files(portable):
-            return portable
-        return user_data_dir() / "models" / "texteller"
-    return ROOT / "models" / "texteller"
+    root = default_models_root()
+    for sub in ("pp_formulanet", "texteller"):
+        cand = root / sub
+        if detect_model_kind(cand) is not None:
+            return cand
+    return root / "pp_formulanet"
 
 
 def _load_dotenv() -> None:
@@ -96,7 +130,9 @@ def _list(name: str) -> list[str]:
 
 @dataclass
 class Settings:
+    models_root: Path = field(default_factory=default_models_root)
     model_dir: Path = field(default_factory=default_model_dir)
+    default_engine: str = field(default_factory=lambda: os.environ.get("ECT_DEFAULT_ENGINE", "auto"))
     web_dir: Path = field(default_factory=lambda: Path(os.environ.get("ECT_WEB_DIR", resource_root() / "web")))
     host: str = field(default_factory=lambda: os.environ.get("ECT_HOST", "0.0.0.0"))
     port: int = field(default_factory=lambda: _int("ECT_PORT", 8000))
@@ -111,3 +147,6 @@ class Settings:
     cors_origins: list[str] = field(default_factory=lambda: _list("ECT_CORS_ORIGINS"))
     trust_proxy: bool = field(default_factory=lambda: os.environ.get("ECT_TRUST_PROXY", "0") in ("1", "true", "yes"))
     lazy_load: bool = field(default_factory=lambda: os.environ.get("ECT_LAZY_LOAD", "0") in ("1", "true", "yes"))
+    vlm_base_url: str = field(default_factory=lambda: os.environ.get("ECT_VLM_BASE_URL", ""))
+    vlm_api_key: str = field(default_factory=lambda: os.environ.get("ECT_VLM_API_KEY", ""))
+    vlm_model: str = field(default_factory=lambda: os.environ.get("ECT_VLM_MODEL", ""))

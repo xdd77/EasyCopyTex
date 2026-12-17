@@ -12,33 +12,19 @@ import logging
 import os
 import threading
 import time
-from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
 from tokenizers import Tokenizer
 
-from .postprocess import postprocess
+from .base import Prediction, first_not_none, log_softmax, repetition_cut
+from .postprocess import check_latex_syntax, postprocess
 from .preprocess import load_image, preprocess_texteller
 
+_repetition_cut = repetition_cut
+
 log = logging.getLogger(__name__)
-
-
-@dataclass
-class Prediction:
-    latex: str
-    raw: str
-    confidence: float
-    tokens: int
-    elapsed_ms: float
-
-
-def _log_softmax(x: np.ndarray) -> np.ndarray:
-    x = x.astype(np.float32, copy=False)
-    m = x.max(axis=-1, keepdims=True)
-    y = x - m
-    return y - np.log(np.exp(y).sum(axis=-1, keepdims=True))
 
 
 def _clean_up_tokenization(s: str) -> str:
@@ -50,33 +36,10 @@ def _clean_up_tokenization(s: str) -> str:
     )
 
 
-def _first_not_none(*vals, default: int) -> int:
-    for v in vals:
-        if v is not None:
-            return int(v)
-    return default
-
-
-def _repetition_cut(tokens: list[int]) -> int | None:
-    """Detect a degenerate loop at the end of ``tokens``; return the cut position or None."""
-    n = len(tokens)
-    if n < 80:
-        return None
-    for p in range(1, 33):
-        reps = max(12, 160 // p) if p <= 16 else max(8, 200 // p)
-        win = p * reps
-        if win > n:
-            continue
-        tail = tokens[n - win :]
-        unit = tail[:p]
-        if all(tail[i] == unit[i % p] for i in range(win)):
-            # keep one occurrence of the repeated unit
-            return n - win + p
-    return None
-
-
 class TexTellerOnnx:
     """Thread-safe TexTeller recogniser on ONNX Runtime."""
+
+    engine_id = "texteller"
 
     def __init__(
         self,
@@ -98,7 +61,7 @@ class TexTellerOnnx:
         dec_cfg = cfg.get("decoder", {})
         self.num_heads = int(dec_cfg.get("decoder_attention_heads", 16))
         self.head_dim = int(dec_cfg.get("d_model", 1024)) // self.num_heads
-        self.start_id = _first_not_none(
+        self.start_id = first_not_none(
             gen_cfg.get("decoder_start_token_id"),
             gen_cfg.get("bos_token_id"),
             cfg.get("decoder_start_token_id"),
@@ -106,13 +69,13 @@ class TexTellerOnnx:
             dec_cfg.get("bos_token_id"),
             default=0,
         )
-        self.eos_id = _first_not_none(
+        self.eos_id = first_not_none(
             gen_cfg.get("eos_token_id"),
             cfg.get("eos_token_id"),
             dec_cfg.get("eos_token_id"),
             default=2,
         )
-        self.pad_id = _first_not_none(
+        self.pad_id = first_not_none(
             gen_cfg.get("pad_token_id"),
             cfg.get("pad_token_id"),
             dec_cfg.get("pad_token_id"),
@@ -209,7 +172,7 @@ class TexTellerOnnx:
         logp_sum = np.zeros(b, dtype=np.float64)
         done = np.zeros(b, dtype=bool)
         for _ in range(max_tokens):
-            lp = _log_softmax(logits)
+            lp = log_softmax(logits)
             nxt = lp.argmax(axis=-1)
             for i in range(b):
                 if done[i]:
@@ -220,7 +183,7 @@ class TexTellerOnnx:
                     done[i] = True
                     continue
                 seqs[i].append(tok)
-                cut = _repetition_cut(seqs[i]) if len(seqs[i]) % 25 == 0 else None
+                cut = repetition_cut(seqs[i]) if len(seqs[i]) % 25 == 0 else None
                 if cut is not None:
                     seqs[i] = seqs[i][:cut]
                     done[i] = True
@@ -238,7 +201,7 @@ class TexTellerOnnx:
         """Beam search for a single image (enc: [1, S, D])."""
         past = self._empty_past(1, enc.shape[1])
         logits, past = self._step(np.array([[self.start_id]]), enc, past, use_cache=False)
-        lp = _log_softmax(logits)[0]
+        lp = log_softmax(logits)[0]
         top = np.argsort(-lp)[: 2 * k]
         finished: list[tuple[float, list[int], float]] = []  # (norm score, tokens, sum logp)
         beams: list[tuple[list[int], float]] = []
@@ -259,7 +222,7 @@ class TexTellerOnnx:
             if enc_k.shape[0] != len(beams):
                 enc_k = np.repeat(enc, len(beams), axis=0)
             logits, past = self._step(ids, enc_k, past, use_cache=True)
-            lp = _log_softmax(logits)  # [nb, V]
+            lp = log_softmax(logits)  # [nb, V]
             scores = lp + np.array([b[1] for b in beams], dtype=np.float32)[:, None]
             flat = scores.reshape(-1)
             cand = np.argpartition(-flat, 2 * k)[: 2 * k]
@@ -277,7 +240,7 @@ class TexTellerOnnx:
                 else:
                     new_toks = toks + [tok]
                     if len(new_toks) % 25 == 0:
-                        cut = _repetition_cut(new_toks)
+                        cut = repetition_cut(new_toks)
                         if cut is not None:
                             finished.append((total / (cut ** length_penalty) - 1.0, new_toks[:cut], total))
                             continue
@@ -313,13 +276,14 @@ class TexTellerOnnx:
         num_beams: int = 1,
         max_tokens: int = 1024,
         keep_style: bool = False,
+        enhance: bool = False,
     ) -> list[Prediction]:
         if not images:
             return []
         max_tokens = max(1, min(int(max_tokens), self.max_positions - 2))
         t0 = time.perf_counter()
         pils = [load_image(im) for im in images]
-        pixel = np.stack([preprocess_texteller(p) for p in pils]).astype(np.float32)
+        pixel = np.stack([preprocess_texteller(p, enhance=enhance) for p in pils]).astype(np.float32)
         with self._lock:
             enc = self._encode(pixel)
             if num_beams <= 1:
@@ -330,13 +294,16 @@ class TexTellerOnnx:
         preds = []
         for toks, conf in outs:
             raw = self.decode_tokens(toks)
+            latex = postprocess(raw, keep_style=keep_style)
             preds.append(
                 Prediction(
-                    latex=postprocess(raw, keep_style=keep_style),
+                    latex=latex,
                     raw=raw,
                     confidence=round(conf, 4),
                     tokens=len(toks),
                     elapsed_ms=round(elapsed, 1),
+                    engine=self.engine_id,
+                    warnings=check_latex_syntax(latex),
                 )
             )
         return preds

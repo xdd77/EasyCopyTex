@@ -1,8 +1,8 @@
-"""Model downloader with multi-connection range requests and mirror support.
+"""Model catalog and downloader with multi-connection range requests and mirror support.
 
-    python -m easycopytex download                 # huggingface.co
-    python -m easycopytex download --mirror        # https://hf-mirror.com (mainland China)
-    HF_ENDPOINT=https://hf-mirror.com python -m easycopytex download
+    python -m easycopytex download                        # default: pp_formulanet
+    python -m easycopytex download --model texteller      # TexTeller
+    python -m easycopytex download --mirror               # https://hf-mirror.com
 """
 
 from __future__ import annotations
@@ -17,21 +17,52 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
 
-REPO = "OleehyO/TexTeller"
-SMALL_FILES = [
-    "config.json",
-    "generation_config.json",
-    "tokenizer.json",
-    "tokenizer_config.json",
-    "special_tokens_map.json",
-    "added_tokens.json",
-    "vocab.json",
-    "merges.txt",
-]
-LARGE_FILES = ["encoder_model.onnx", "decoder_model_merged.onnx"]
-ALL_FILES = SMALL_FILES + LARGE_FILES
-UA = {"User-Agent": "easycopytex-downloader/1.0"}
+MODEL_CATALOG: dict[str, dict] = {
+    "pp_formulanet": {
+        "name": "PP-FormulaNet+ L",
+        "repo": "ningpp/PP-FormulaNet_plus-L-ONNX",
+        "dir_name": "pp_formulanet",
+        "label_zh": "PP-FormulaNet+ L (768px 高精度 · 推荐)",
+        "label_en": "PP-FormulaNet+ L (768px High Accuracy · Recommended)",
+        "description": "768x768 SOTA formula OCR (printed, complex matrices, cases, Chinese)",
+        "license": "Apache-2.0",
+        "size_mb": 697,
+        "files": [
+            "config.json",
+            "generation_config.json",
+            "processor_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "encoder.onnx",
+            "decoder_model_merged.onnx",
+        ],
+    },
+    "texteller": {
+        "name": "TexTeller",
+        "repo": "OleehyO/TexTeller",
+        "dir_name": "texteller",
+        "label_zh": "TexTeller (448px 通用/手写 · 备选)",
+        "label_en": "TexTeller (448px General/Handwritten)",
+        "description": "448x448 ViT+TrOCR engine with beam search and confidence score",
+        "license": "Apache-2.0",
+        "size_mb": 1255,
+        "files": [
+            "config.json",
+            "generation_config.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+            "added_tokens.json",
+            "vocab.json",
+            "merges.txt",
+            "encoder_model.onnx",
+            "decoder_model_merged.onnx",
+        ],
+    },
+}
 
+DEFAULT_MODEL_ID = "pp_formulanet"
+UA = {"User-Agent": "easycopytex-downloader/2.0"}
 ProgressCallback = Callable[[dict], None]
 
 
@@ -166,13 +197,19 @@ def download(
     mirror: bool = False,
     connections: int = 16,
     on_progress: ProgressCallback | None = None,
+    *,
+    model_id: str = DEFAULT_MODEL_ID,
 ) -> Path:
+    if model_id not in MODEL_CATALOG:
+        raise ValueError(f"Unknown model_id {model_id!r}; expected one of {list(MODEL_CATALOG)}")
+    spec = MODEL_CATALOG[model_id]
     model_dir = Path(model_dir)
     model_dir.mkdir(parents=True, exist_ok=True)
-    base = f"{_endpoint(mirror)}/{REPO}/resolve/main"
-    print(f"Downloading {REPO} from {base} -> {model_dir}")
-    total = len(ALL_FILES)
-    for idx, name in enumerate(ALL_FILES, 1):
+    base = f"{_endpoint(mirror)}/{spec['repo']}/resolve/main"
+    print(f"Downloading {spec['repo']} ({model_id}) from {base} -> {model_dir}")
+    files = spec["files"]
+    total = len(files)
+    for idx, name in enumerate(files, 1):
         download_file(
             f"{base}/{name}",
             model_dir / name,

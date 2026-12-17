@@ -109,6 +109,7 @@ def _rm_dollar_surr(content: str) -> str:
 _SIZE_CMDS = (
     r"\Huge", r"\huge", r"\LARGE", r"\Large", r"\large",
     r"\normalsize", r"\small", r"\footnotesize", r"\tiny",
+    r"\scriptstyle", r"\scriptscriptstyle", r"\displaystyle", r"\textstyle",
 )
 
 _DELIM_CMDS = (
@@ -156,6 +157,10 @@ def to_web_tex(formula: str, keep_style: bool = False) -> str:
     for ins in _DELIM_CMDS:
         res = change_all(res, ins, ins, "{", "}", "", "")
 
+    # Strip standalone sizing switches emitted by PP-FormulaNet / UniMERNet
+    for sz in (r"\displaystyle", r"\textstyle", r"\scriptstyle", r"\scriptscriptstyle"):
+        res = re.sub(re.escape(sz) + r"(?![a-zA-Z])\s*", "", res)
+
     res = re.sub(r"\\\[(.*?)\\\]", r"\1\\newline", res, flags=re.DOTALL)
     while res.startswith(r"\newline"):
         res = res[len(r"\newline") :].lstrip()
@@ -180,10 +185,86 @@ def to_web_tex(formula: str, keep_style: bool = False) -> str:
     return re.sub(r" +", " ", res).strip()
 
 
-def postprocess(raw: str, keep_style: bool = False) -> str:
+def check_latex_syntax(latex: str) -> list[str]:
+    """Return human-readable syntax warnings (unbalanced braces, environments, or \\left/\\right)."""
+    warnings: list[str] = []
+    if not latex.strip():
+        return ["empty formula"]
+
+    # 1. Braces balance (ignoring escaped \{ and \})
+    depth = 0
+    i = 0
+    n = len(latex)
+    while i < n:
+        ch = latex[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth < 0:
+                warnings.append("extra closing brace '}'")
+                break
+        i += 1
+    if depth > 0:
+        warnings.append(f"unclosed '{{' ({depth})")
+
+    # 2. \begin{...} / \end{...} matching
+    begins = re.findall(r"\\begin\{([^}]+)\}", latex)
+    ends = re.findall(r"\\end\{([^}]+)\}", latex)
+    if len(begins) != len(ends):
+        warnings.append("unmatched \\begin / \\end environment")
+
+    # 3. \left / \right balance
+    lefts = len(re.findall(r"\\left(?![a-zA-Z])", latex))
+    rights = len(re.findall(r"\\right(?![a-zA-Z])", latex))
+    if lefts != rights:
+        warnings.append("unmatched \\left / \\right")
+
+    return warnings
+
+
+def repair_latex(latex: str) -> str:
+    """Safely fix trivial dangling delimiters (1-2 missing '}' or '\\right.') without altering meaning."""
+    s = latex.strip()
+    if not s:
+        return s
+
+    depth = 0
+    i = 0
+    while i < len(s):
+        if s[i] == "\\":
+            i += 2
+            continue
+        if s[i] == "{":
+            depth += 1
+        elif s[i] == "}":
+            depth -= 1
+        i += 1
+    if 0 < depth <= 2:
+        s = s + ("}" * depth)
+
+    lefts = len(re.findall(r"\\left(?![a-zA-Z])", s))
+    rights = len(re.findall(r"\\right(?![a-zA-Z])", s))
+    if 0 < (lefts - rights) <= 2:
+        s = s + (r" \right." * (lefts - rights))
+    return s
+
+
+def postprocess(raw: str, keep_style: bool = False, *, repair: bool = True) -> str:
     """Full post-processing pipeline used by the recognition engine."""
-    s = to_web_tex(raw, keep_style=keep_style)
+    s = raw.strip()
+    # Strip outer $$...$$ or $...$ if a model emitted math delimiters
+    if s.startswith("$$") and s.endswith("$$") and len(s) > 4:
+        s = s[2:-2].strip()
+    elif s.startswith("$") and s.endswith("$") and len(s) > 2 and "$" not in s[1:-1]:
+        s = s[1:-1].strip()
+    s = to_web_tex(s, keep_style=keep_style)
     if not keep_style:
         s = remove_style(s)
+    if repair:
+        s = repair_latex(s)
     s = add_newlines(s)
     return indent_environments(s).strip()
