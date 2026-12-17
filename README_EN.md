@@ -33,7 +33,7 @@
 
 **EasyCopyTex v2.0** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) system powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), hot-swappable **`TexTeller`** local ONNX weights, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
 
-It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations with zero empty-box bugs), client-side `.docx` export, smart image enhancement, LaTeX syntax self-repair, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
+It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations), client-side `.docx` export, smart image enhancement, LaTeX syntax self-repair, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
 
 ## Screenshots
 
@@ -59,7 +59,7 @@ It provides **one-click & automatic background "Screenshot → Word" clipboard s
   - **TexTeller (Hot-Swappable)**: 448px ViT+TrOCR engine with beam search and token confidence scores.
   - **VLM Vision API**: Connect local Ollama (`qwen2.5vl:7b`), Alibaba DashScope (`qwen-vl-max`), SiliconFlow, or OpenRouter (credentials saved only in browser `localStorage` or server env vars).
 - **Zero-Friction "Screenshot → Word"**:
-  - Enable **Screenshot → Word** in the Web UI, the system tray, or `easycopytex watch --format word`: every OS screenshot automatically converts to Word-normalized MathML (`easycopytex/mathml.py` wraps n-ary operands in `<mrow>`, eliminating Word's empty dotted placeholder box `⬚`).
+  - Enable **Screenshot → Word** in the Web UI, the system tray, or `easycopytex watch --format word`: every OS screenshot automatically converts to clean Word-ready MathML for direct `Ctrl+V` pasting into Word, WPS, or MathType.
   - **Copy for Word (`Ctrl+Shift+C`)**, **Word Rich Text (OMML)**, and **`.docx` Export** work 100% offline with vendored MathJax 3 and `mathml2omml`.
 - **Smart Enhancement & Auto-Retry**: 2x upscale + adaptive binarization (`--enhance`), dark-mode inversion, transparent PNG compositing, and automatic LaTeX syntax check/repair with retry.
 

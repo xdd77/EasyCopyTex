@@ -44,7 +44,7 @@
     <td width="50%" align="center">
       <img src="assets/showcase/preview-light.png" alt="浅色工作台与一键复制 Word" />
       <br/>
-      <sub><b>浅色工作台</b> · 实时 MathJax 渲染 &amp; 一键复制 Word 原生公式（零空框 Bug）</sub>
+      <sub><b>浅色工作台</b> · 实时 MathJax 渲染 &amp; 一键复制 Word 原生公式</sub>
     </td>
     <td width="50%" align="center">
       <img src="assets/showcase/preview-dark.png" alt="深色主题与多引擎管理" />
@@ -64,7 +64,7 @@
   - **VLM 视觉大模型辅助**：支持任意 OpenAI 兼容视觉接口（如 Ollama 本地 `qwen2.5vl`、Qwen-VL-Max、SiliconFlow、OpenRouter），密钥仅存本地浏览器或服务端环境变量。
 - **截图即进 Word（零操作成本替代 MathType）**：
   - **后台剪贴板自动同步**：在 Web UI 顶栏开启 **「截图自动进 Word」**、系统托盘勾选 **「监听截图自动复制到 Word」** 或运行 `easycopytex watch`，按 `Win+Shift+S` / `Cmd+Ctrl+Shift+4` 截图后即自动识别并写入标准 Word 公式 MathML，切到 Word 直接 `Ctrl+V` 即可编辑。
-  - **复制到 Word (推荐)**（快捷键 `Ctrl+Shift+C`）：基于 `easycopytex/mathml.py` 与前端 `mathml_word.js` 修复 Word 积分/求和号 `<mrow>` 规范，彻底消除 n-ary 符号后的空位虚框（`⬚`）。
+  - **复制到 Word (推荐)**（快捷键 `Ctrl+Shift+C`）：输出规范化的标准 Presentation MathML，在 Microsoft Word、WPS Office、MathType 中按 `Ctrl+V` 直接生成可双击编辑的原生公式，积分、求和、矩阵等复杂排版完整还原。
   - **Word 富文本 (OMML) & `.docx` 导出**：本地转换 OMML 兼容 PowerPoint / OneNote，支持单个或历史记录批量导出原生 `.docx`。
 - **智能图像增强 & 语法自动纠错重试**：内置模糊/低对比度图像 `2x` 超分二值化增强（`--enhance` / 页面勾选）、透明图合成、暗黑截图自动反色，以及 LaTeX 括号/环境缺失自动修复与重识别。
 - **零外部 CDN、100% 本地闭环**：MathJax 3 (`tex-svg-full.js`) 与 `mathml2omml` 均随项目本地托管，内网/离线环境完整可用。
@@ -80,7 +80,7 @@
 | 部署方式 | **本地 / 内网 / Docker 私有化** | 云端 / 客户端 | 桌面插件 |
 | 识别引擎 | **PP-FormulaNet+ L + TexTeller + VLM** | 闭源服务端 | 手动 / 基础 OCR |
 | 截图即进 Word | **原生支持（后台自动写 Word MathML）** | 客户端截图 | 手动弹窗编辑 |
-| 复制到 Word 原生公式 | **支持**（MathML / OMML / `.docx`，无空框 Bug） | 支持 | 原生支持 |
+| 复制到 Word 原生公式 | **支持**（原生 MathML / OMML / `.docx`） | 支持 | 原生支持 |
 | 暗黑截图 / 增强 / 纠错 | **自动反色 + 增强二值化 + 语法修复重试** | 部分支持 | — |
 | REST API & 鉴权限流 | **开箱即用 (`/api/docs`)** | 付费 API | 无 |
 
