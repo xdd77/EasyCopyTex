@@ -27,7 +27,7 @@
 
 <br/>
 
-![EasyCopyTex Live Demo](assets/showcase/demo.gif)
+![EasyCopyTex Live Demo](assets/showcase/demo-en.gif)
 
 </div>
 
