@@ -4,6 +4,8 @@
  * browser and Node.js without external libraries.
  */
 
+import { sanitizeOmmlXml } from "./mathml_word.js";
+
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
   for (let i = 0; i < 256; i++) {
@@ -131,17 +133,11 @@ function escapeXml(str) {
 }
 
 function cleanOmmlForDocument(omml) {
-  const esc = (s) =>
-    s
-      .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-  return omml
-    .replace(/\s+xmlns:m="[^"]*"/g, "")
-    .replace(/\s+xmlns:w="[^"]*"/g, "")
-    .replace(/(<m:t\b[^>]*>)([\s\S]*?)(<\/m:t>)/g, (_, open, text, close) => `${open}${esc(text)}${close}`)
-    .replace(/(\bm:(?:val|begChr|endChr|sepChr|chr)=")([^"]*)(")/g, (_, pre, val, post) => `${pre}${esc(val)}${post}`);
+  return sanitizeOmmlXml(
+    omml
+      .replace(/\s+xmlns:m="[^"]*"/g, "")
+      .replace(/\s+xmlns:w="[^"]*"/g, "")
+  );
 }
 
 const CONTENT_TYPES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

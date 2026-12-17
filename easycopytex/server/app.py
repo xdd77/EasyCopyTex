@@ -151,7 +151,7 @@ def create_app(settings: Settings | None = None, model: TexTellerOnnx | None = N
         response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
         if request.url.path.startswith("/vendor/"):
             response.headers.setdefault("Cache-Control", "public, max-age=604800")
-        elif request.url.path in ("/", "/style.css", "/app.js", "/word_copy.js", "/docx_export.js"):
+        elif request.url.path in ("/", "/style.css", "/app.js", "/word_copy.js", "/docx_export.js", "/mathml_word.js"):
             response.headers.setdefault("Cache-Control", "no-cache")
         return response
 

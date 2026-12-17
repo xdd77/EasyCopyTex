@@ -4,6 +4,9 @@
  */
 
 import { mml2omml } from "./vendor/mathml2omml/mathml2omml.esm.js";
+import { normalizeMathMLForWord, sanitizeOmmlXml } from "./mathml_word.js";
+
+export { normalizeMathMLForWord, sanitizeOmmlXml };
 
 function requireMathJax() {
   if (!window.MathJax || typeof window.MathJax.tex2mml !== "function") {
@@ -17,28 +20,8 @@ function requireMathJax() {
  */
 export function latexToMathML(latex, display = true) {
   const mj = requireMathJax();
-  let mml = mj.tex2mml(latex, { display });
-  // Strip MathJax internal data-* attributes so Word/WPS/MathType parse cleanly
-  mml = mml.replace(/\s+data-mjx-[a-z-]+="[^"]*"/g, "");
-  if (!mml.includes('xmlns="http://www.w3.org/1998/Math/MathML"')) {
-    mml = mml.replace("<math", '<math xmlns="http://www.w3.org/1998/Math/MathML"');
-  }
-  return mml.trim();
-}
-
-/**
- * Escape raw XML special characters that mathml2omml leaves unescaped inside <m:t> or m:val="...".
- */
-export function sanitizeOmmlXml(omml) {
-  const esc = (s) =>
-    s
-      .replace(/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-
-  return omml
-    .replace(/(<m:t\b[^>]*>)([\s\S]*?)(<\/m:t>)/g, (_, open, text, close) => `${open}${esc(text)}${close}`)
-    .replace(/(\bm:(?:val|begChr|endChr|sepChr|chr)=")([^"]*)(")/g, (_, pre, val, post) => `${pre}${esc(val)}${post}`);
+  const mml = mj.tex2mml(latex, { display });
+  return normalizeMathMLForWord(mml);
 }
 
 /**
