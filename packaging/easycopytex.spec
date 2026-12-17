@@ -15,6 +15,7 @@ datas = [
     (str(ROOT / "THIRD_PARTY_NOTICES.md"), "."),
 ]
 datas += collect_data_files("tokenizers")
+datas += collect_data_files("latex2mathml")
 
 hiddenimports = [
     "uvicorn.logging",
@@ -32,6 +33,7 @@ hiddenimports = [
     "anyio._backends._asyncio",
 ]
 hiddenimports += collect_submodules("pystray")
+hiddenimports += collect_submodules("latex2mathml")
 
 excludes = [
     "tkinter",

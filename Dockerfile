@@ -2,7 +2,8 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    ECT_MODEL_DIR=/models \
+    ECT_MODELS_ROOT=/models \
+    ECT_DEFAULT_ENGINE=pp_formulanet \
     ECT_HOST=0.0.0.0 \
     ECT_PORT=8000
 

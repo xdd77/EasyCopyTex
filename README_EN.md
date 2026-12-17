@@ -2,36 +2,39 @@
 
 [中文文档](README.md)
 
-**EasyCopyTex** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) system powered by [TexTeller](https://github.com/OleehyO/TexTeller) on pure **ONNX Runtime** — no PyTorch runtime required in production.
+**EasyCopyTex v2.0** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) system powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), hot-swappable **`TexTeller`** local ONNX weights, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
 
-It provides a self-hosted Web UI, REST API, CLI (`serve`, `recognize`, `watch`), Docker deployment, and **one-click copy directly into native editable Microsoft Word / WPS / MathType equations** plus client-side `.docx` export.
+It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations with zero empty-box bugs), client-side `.docx` export, smart image enhancement, LaTeX syntax self-repair, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
 
 ## Highlights
 
-- **Pure ONNX Runtime Inference**: `encoder_model.onnx` + `decoder_model_merged.onnx` with KV-cache, greedy & beam search decoding, repetition loop guard, and zero PyTorch dependency.
-- **Direct Word / WPS / MathType Copy**:
-  - **Copy for Word (`Ctrl+Shift+C`)**: Places clean Presentation MathML on the clipboard — `Ctrl+V` in Microsoft Word, WPS Office, or MathType inserts a native editable equation.
-  - **Word Rich Text (OMML)**: Converts LaTeX → MathML → OMML in the browser via vendored MathJax + `mathml2omml`.
-  - **`.docx` Export**: Pure JS zero-dependency `.docx` builder embedding native `<m:oMathPara>` equations (single formula or full history batch).
-- **100% Self-Contained Frontend**: Zero external CDN calls; MathJax 3 and `mathml2omml` are vendored locally under `web/vendor/`.
-- **Production Features**: Global `Ctrl+V` screenshot paste, interactive drag-to-crop, auto dark-mode inversion, transparent PNG handling, batch upload, live LaTeX editor, API key auth, rate limiting, and Docker / GPU Dockerfiles.
+- **Dual Local ONNX Engines + VLM API**:
+  - **PP-FormulaNet+ L (Default, ~697 MB)**: `768×768` SOTA printed formula, matrix, multi-line `cases`/`aligned`, and CJK formula accuracy.
+  - **TexTeller (Hot-Swappable)**: 448px ViT+TrOCR engine with beam search and token confidence scores.
+  - **VLM Vision API**: Connect local Ollama (`qwen2.5vl:7b`), Alibaba DashScope (`qwen-vl-max`), SiliconFlow, or OpenRouter (credentials saved only in browser `localStorage` or server env vars).
+- **Zero-Friction "Screenshot → Word"**:
+  - Enable **Screenshot → Word** in the Web UI, the system tray, or `easycopytex watch --format word`: every OS screenshot automatically converts to Word-normalized MathML (`easycopytex/mathml.py` wraps n-ary operands in `<mrow>`, eliminating Word's empty dotted placeholder box `⬚`).
+  - **Copy for Word (`Ctrl+Shift+C`)**, **Word Rich Text (OMML)**, and **`.docx` Export** work 100% offline with vendored MathJax 3 and `mathml2omml`.
+- **Smart Enhancement & Auto-Retry**: 2x upscale + adaptive binarization (`--enhance`), dark-mode inversion, transparent PNG compositing, and automatic LaTeX syntax check/repair with retry.
 
 ## Benchmarks (`linxy/LaTeX_OCR`, CPU FP32)
 
-| Subset | N | Mode | Exact Match | 1-NED | Avg Latency (CPU) |
-| :--- | :---: | :--- | :---: | :---: | :---: |
-| `printed_full` | 100 | FP32, `beams=1` | 53.0% | **94.1%** | 2683 ms/img |
-| `printed_small` | 30 | FP32, `beams=1` | **63.3%** | **93.2%** | 2679 ms/img |
-| `printed_small` | 30 | FP32, `beams=3` | 56.7% | 93.0% | 6782 ms/img |
-| `handwritten` | 70 | FP32, `beams=1` | **100.0%** | **100.0%** | 1970 ms/img |
+| Engine | Subset | N | Mode | Exact Match | 1-NED | Avg Latency (CPU) |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: |
+| **`PP-FormulaNet+ L` (v2 Default)** | `printed_full` | 100 | FP32 (`768×768`) | **71.0%** (+18.0%) | **96.8%** | 5067 ms/img |
+| **`PP-FormulaNet+ L` (v2 Default)** | `printed_small` | 30 | FP32 (`768×768`) | **66.7%** (+3.4%) | **96.8%** | 5498 ms/img |
+| **`PP-FormulaNet+ L` (v2 Default)** | `handwritten` | 70 | FP32 (`768×768`) | 82.9% | 97.4% | 4184 ms/img |
+| `TexTeller` (v1 / Optional) | `printed_full` | 100 | FP32, `beams=1` | 53.0% | 94.1% | 2683 ms/img |
+| `TexTeller` (v1 / Optional) | `printed_small` | 30 | FP32, `beams=1` | 63.3% | 93.2% | 2679 ms/img |
+| `TexTeller` (v1 / Optional) | `handwritten` | 70 | FP32, `beams=1` | **100.0%** | **100.0%** | 1970 ms/img |
 
 ## Quick Start
 
 ### Option 1: Standalone Desktop App (Recommended)
 
-Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v1.0.0-win64.zip`), unzip, and double-click **`EasyCopyTex.exe`**:
-- Runs in a dedicated app window + system tray icon (`Open`, `Open in Browser`, `Open Model Folder`, `Quit`).
-- On first launch, click one button inside the UI to download the TexTeller ONNX weights (~1.2 GB, supports `hf-mirror.com`), then work 100% offline.
+Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.0.0-win64.zip`), unzip, and double-click **`EasyCopyTex.exe`**:
+- Runs in a dedicated app window + system tray icon (including **Clipboard Screenshot → Word** toggle).
+- On first launch, click one button inside the UI to download `PP-FormulaNet+ L` ONNX weights (~697 MB, supports `hf-mirror.com`), then work 100% offline.
 
 To build the desktop bundle yourself:
 
@@ -47,26 +50,29 @@ python -m venv .venv
 # Activate venv, then:
 pip install -e .
 
-# Download ONNX weights (use --mirror for hf-mirror.com)
-easycopytex download
+# Download default PP-FormulaNet+ L (~697 MB; add --mirror for hf-mirror.com)
+easycopytex download --mirror
+# Or download TexTeller / both:
+# easycopytex download --model all --mirror
 
 # Launch Web UI + REST API at http://127.0.0.1:8000
 easycopytex serve
 ```
 
-Or deploy via Docker Compose:
+Or deploy via Docker Compose (`ECT_MODELS_ROOT=/models`):
 
 ```bash
+easycopytex download --model pp_formulanet --mirror
 docker compose up -d --build
 ```
 
 ## CLI Commands
 
-- `easycopytex download [--mirror]` — multi-connection model downloader
-- `easycopytex quantize` — dynamic INT8 encoder quantization
-- `easycopytex serve [--host 0.0.0.0] [--port 8000]` — run Web UI & FastAPI server
-- `easycopytex recognize img.png [--copy] [--json]` — recognize images from terminal
-- `easycopytex watch` — monitor OS clipboard for screenshots and auto-copy recognized LaTeX
+- `easycopytex download [--model pp_formulanet|texteller|all] [--mirror]` — multi-connection model downloader
+- `easycopytex quantize --model-dir models/texteller` — dynamic INT8 encoder quantization
+- `easycopytex serve [--engine pp_formulanet|texteller] [--host 0.0.0.0] [--port 8000]` — run Web UI & FastAPI server
+- `easycopytex recognize img.png [--engine auto|pp_formulanet|texteller|vlm] [--enhance] [--format word|latex] [--copy]` — recognize images from terminal
+- `easycopytex watch [--format word|latex]` — monitor OS clipboard for screenshots and auto-copy Word MathML or LaTeX
 
 ## License
 

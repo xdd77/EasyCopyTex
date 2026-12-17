@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "easycopytex"
-version = "1.0.1"
+version = "2.0.0"
 description = "Open-source mathematical formula recognition with one-click copy to Microsoft Word / WPS / MathType."
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,6 +17,7 @@ dependencies = [
   "fastapi>=0.111.0",
   "uvicorn[standard]>=0.30.0",
   "python-multipart>=0.0.9",
+  "latex2mathml>=3.77.0",
 ]
 
 [project.optional-dependencies]

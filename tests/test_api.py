@@ -15,22 +15,25 @@ from easycopytex.engine.preprocess import ImageError, load_image
 from easycopytex.engine.texteller_onnx import Prediction, TexTellerOnnx
 from easycopytex.server.app import create_app
 
+from easycopytex.watcher import ClipboardWatcher
+
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = Path(__file__).parent / "fixtures" / "gaussian.png"
 MODEL_DIR = ROOT / "models" / "texteller"
 
 
 class FakeEngine:
+    engine_id = "texteller"
     encoder_file = "fake_enc.onnx"
     decoder_file = "fake_dec.onnx"
     providers = ["CPUExecutionProvider"]
 
-    def predict(self, images, *, num_beams=1, max_tokens=1024, keep_style=False):
+    def predict(self, images, *, num_beams=1, max_tokens=1024, keep_style=False, enhance=False):
         out = []
         for im in images:
             load_image(im)  # still validate image decoding
             tex = r"\mathbf{x}^2" if keep_style else r"x^2"
-            out.append(Prediction(latex=tex, raw=tex, confidence=0.99, tokens=4, elapsed_ms=12.5))
+            out.append(Prediction(latex=tex, raw=tex, confidence=0.99, tokens=4, elapsed_ms=12.5, engine="texteller"))
         return out
 
 
@@ -138,7 +141,7 @@ def test_auth_and_rate_limit():
 
 
 def test_needs_model_status(tmp_path):
-    settings = Settings(model_dir=tmp_path / "missing_models", web_dir=ROOT / "web")
+    settings = Settings(models_root=tmp_path / "missing_models", model_dir=tmp_path / "missing_models", web_dir=ROOT / "web")
     app = create_app(settings=settings)
     with TestClient(app) as client:
         h = client.get("/api/health")
@@ -151,8 +154,74 @@ def test_needs_model_status(tmp_path):
         assert ms.json()["ready"] is False
         assert ms.json()["downloading"] is False
 
+        models = client.get("/api/models")
+        assert models.status_code == 200
+        assert len(models.json()["models"]) == 2
+
         rec = client.post("/api/recognize", files={"file": ("a.png", _png_bytes(), "image/png")})
         assert rec.status_code == 503
+
+        sel_bad = client.post("/api/model/select", json={"model": "unknown_id"})
+        assert sel_bad.status_code == 422
+
+        sel_missing = client.post("/api/model/select", json={"model": "pp_formulanet"})
+        assert sel_missing.status_code == 503
+
+
+def test_watch_endpoints_and_localhost_guard(monkeypatch):
+    monkeypatch.setattr("easycopytex.watcher.clipboard_supported", lambda: True)
+
+    class StubWatcher(ClipboardWatcher):
+        def start(self, fmt: str | None = None) -> None:
+            if fmt:
+                self._fmt = fmt
+            self._enabled = True
+
+        def stop(self) -> None:
+            self._enabled = False
+
+    watcher = StubWatcher(lambda b: None)  # type: ignore[arg-type]
+    settings = Settings(web_dir=ROOT / "web", lazy_load=True, trust_proxy=True)
+    app = create_app(settings=settings, model=FakeEngine(), watcher=watcher)  # type: ignore[arg-type]
+    with TestClient(app) as client:
+        s0 = client.get("/api/watch/status")
+        assert s0.status_code == 200
+        assert s0.json()["enabled"] is False
+
+        t1 = client.post("/api/watch/toggle", json={"enabled": True, "format": "word", "enhance": True})
+        assert t1.status_code == 200
+        assert t1.json()["enabled"] is True
+        assert t1.json()["format"] == "word"
+
+        bad_fmt = client.post("/api/watch/toggle", json={"format": "pdf"})
+        assert bad_fmt.status_code == 422
+
+        remote_headers = {"X-Forwarded-For": "203.0.113.5"}
+        assert client.get("/api/watch/status", headers=remote_headers).status_code == 403
+        assert client.post("/api/watch/toggle", json={"enabled": False}, headers=remote_headers).status_code == 403
+
+        t2 = client.post("/api/watch/toggle", json={"enabled": False})
+        assert t2.status_code == 200
+        assert t2.json()["enabled"] is False
+
+
+def test_recognize_enhance_and_vlm_error():
+    png = _png_bytes()
+    with _make_client() as client:
+        ok = client.post(
+            "/api/recognize",
+            files={"file": ("eq.png", png, "image/png")},
+            data={"enhance": "true"},
+        )
+        assert ok.status_code == 200
+        assert ok.json()["engine"] == "texteller"
+
+        vlm_err = client.post(
+            "/api/recognize",
+            files={"file": ("eq.png", png, "image/png")},
+            data={"engine": "vlm"},
+        )
+        assert vlm_err.status_code == 502
 
 
 def test_single_instance_lookup(tmp_path):

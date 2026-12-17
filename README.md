@@ -2,55 +2,56 @@
 
 [English README](README_EN.md)
 
-**EasyCopyTex** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）系统**。  
-它基于开源的 [TexTeller](https://github.com/OleehyO/TexTeller)（Apache-2.0）视觉编码器-解码器模型，通过纯 **ONNX Runtime** 引擎实现轻量化高精度推理（无需在生产环境安装 PyTorch / transformers），并提供与 **SimpleTex** 相似的开箱即用 Web 工作台，支持**一键直接复制到 Microsoft Word / WPS Office / MathType 原生可编辑公式**以及**导出 `.docx`**，彻底替代手敲或付费 MathType 流程。
+**EasyCopyTex v2.0** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）系统**。  
+它默认搭载 PaddleOCR 高精度 **`768×768` `PP-FormulaNet_plus-L`**（Apache-2.0）公式识别引擎，并支持热切换 **`TexTeller`** 本地引擎与可选 **视觉大模型 VLM API**（Ollama 本地 / 阿里云百炼 / SiliconFlow / OpenRouter）。全程基于纯 **ONNX Runtime** 轻量化推理（无需安装 PyTorch / PaddlePaddle），提供一键**「截图即进 Word」**后台剪贴板同步与原生 `.docx` 导出，打造开源、离线、可私有部署的 SimpleTex + MathType 替代方案。
 
 ---
 
 ## 核心特性
 
-- **高精度公式识别**：支持印刷体、复杂分式/积分/矩阵/多行 `cases`/`aligned`、扫描件与手写公式；内置空白边框裁切、透明 PNG 合成与深色模式截图自动反色。
-- **一键直接复制到 Word（替代 MathType）**：
-  - **复制到 Word (推荐)**（快捷键 `Ctrl+Shift+C`）：生成干净的标准 Presentation MathML，在 Microsoft Word、WPS Office、MathType 中按 `Ctrl+V` 即可直接变成**可双击编辑的原生公式对象**。
-  - **Word 富文本 (OMML)**：基于 `mathml2omml` 在浏览器端本地转换为 Office Math Markup Language，适合 PowerPoint / OneNote / Word 富文本粘贴。
-  - **原生 `.docx` 导出**：零外部依赖纯前端打包 `.docx`，内置 `<m:oMathPara>` 原生公式，支持单个或历史记录批量导出。
+- **双本地 SOTA 引擎 + VLM 大模型**：
+  - **PP-FormulaNet+ L（默认推荐，~697 MB）**：`768×768` 高分辨率输入，擅长复杂公式、多行 `cases`/`aligned`、大型矩阵、微积分与中文文本混合公式。
+  - **TexTeller（热切换备选）**：448px 通用/手写公式引擎，支持 Beam Search（`beams=3`）与 token 置信度输出。
+  - **VLM 视觉大模型辅助**：支持任意 OpenAI 兼容视觉接口（如 Ollama 本地 `qwen2.5vl`、Qwen-VL-Max、SiliconFlow、OpenRouter），密钥仅存本地浏览器或服务端环境变量。
+- **截图即进 Word（零操作成本替代 MathType）**：
+  - **后台剪贴板自动同步**：在 Web UI 顶栏开启 **「截图自动进 Word」**、系统托盘勾选 **「监听截图自动复制到 Word」** 或运行 `easycopytex watch`，按 `Win+Shift+S` / `Cmd+Ctrl+Shift+4` 截图后即自动识别并写入标准 Word 公式 MathML，切到 Word 直接 `Ctrl+V` 即可编辑。
+  - **复制到 Word (推荐)**（快捷键 `Ctrl+Shift+C`）：基于 `easycopytex/mathml.py` 与前端 `mathml_word.js` 修复 Word 积分/求和号 `<mrow>` 规范，彻底消除 n-ary 符号后的空位虚框（`⬚`）。
+  - **Word 富文本 (OMML) & `.docx` 导出**：本地转换 OMML 兼容 PowerPoint / OneNote，支持单个或历史记录批量导出原生 `.docx`。
+- **智能图像增强 & 语法自动纠错重试**：内置模糊/低对比度图像 `2x` 超分二值化增强（`--enhance` / 页面勾选）、透明图合成、暗黑截图自动反色，以及 LaTeX 括号/环境缺失自动修复与重识别。
 - **零外部 CDN、100% 本地闭环**：MathJax 3 (`tex-svg-full.js`) 与 `mathml2omml` 均随项目本地托管，内网/离线环境完整可用。
-- **高效交互体验**：
-  - 全局 `Ctrl+V` 直接粘贴截图（配合 `Win+Shift+S` / `Cmd+Ctrl+Shift+4`）。
-  - 图片拖拽框选局部裁切识别、批量多图队列识别、LaTeX 源码实时编辑渲染与常用模板快捷插入。
-  - 中英文界面切换、浅色/深色主题、本地历史记录与 Markdown 批量导出。
-- **CLI 与剪贴板后台监听 (`watch`)**：终端命令直接识别图片或后台监听系统截图剪贴板，自动识别并回写剪贴板。
-- **生产级服务与容器部署**：FastAPI + Swagger API (`/api/docs`)、API Key 鉴权、滑动窗口限流、上传大小保护、CPU 与 NVIDIA GPU Dockerfile。
+- **全形态开箱即用**：桌面端 (`EasyCopyTex.exe` + 托盘)、Web UI (`/`)、CLI (`serve` / `download` / `recognize` / `watch` / `quantize`)、FastAPI REST API (`/api/docs`) 及 CPU / GPU Docker。
 
 ---
 
 ## 与 SimpleTex / MathType 对比
 
-| 特性 | EasyCopyTex (本项目) | SimpleTex | MathType |
+| 特性 | EasyCopyTex v2.0 (本项目) | SimpleTex | MathType |
 | :--- | :--- | :--- | :--- |
 | 开源协议 | **Apache-2.0 完全开源** | 闭源免费额度 / 商业版 | 商业付费软件 |
 | 部署方式 | **本地 / 内网 / Docker 私有化** | 云端 / 客户端 | 桌面插件 |
-| 运行时依赖 | **纯 ONNX Runtime**（无 PyTorch） | 闭源服务端 | 桌面安装包 |
-| 复制到 Word 原生公式 | **支持**（MathML / OMML / `.docx`） | 支持 | 原生支持 |
-| 手写 / 印刷 / 矩阵识别 | **支持**（TexTeller 端到端模型） | 支持 | 主要依赖手动或基础 OCR |
-| 暗黑截图 / 透明图 / 框选裁切 | **内置自动处理** | 部分支持 | — |
+| 识别引擎 | **PP-FormulaNet+ L + TexTeller + VLM** | 闭源服务端 | 手动 / 基础 OCR |
+| 截图即进 Word | **原生支持（后台自动写 Word MathML）** | 客户端截图 | 手动弹窗编辑 |
+| 复制到 Word 原生公式 | **支持**（MathML / OMML / `.docx`，无空框 Bug） | 支持 | 原生支持 |
+| 暗黑截图 / 增强 / 纠错 | **自动反色 + 增强二值化 + 语法修复重试** | 部分支持 | — |
 | REST API & 鉴权限流 | **开箱即用 (`/api/docs`)** | 付费 API | 无 |
 
 ---
 
 ## 实测精度与推理性能
 
-在公开基准数据集 [`linxy/LaTeX_OCR`](https://huggingface.co/datasets/linxy/LaTeX_OCR) 上，使用本项目的纯 ONNX Runtime 推理引擎（CPU 实测）结果如下：
+在公开基准数据集 [`linxy/LaTeX_OCR`](https://huggingface.co/datasets/linxy/LaTeX_OCR) 上，使用本项目的纯 ONNX Runtime 推理引擎（CPU 实测）对比两代默认引擎结果如下：
 
-| 测试集 | 样本数 | 推理配置 | Exact Match (标准化后) | 1-NED (字符相似度) | 平均耗时 (CPU) |
-| :--- | :---: | :--- | :---: | :---: | :---: |
-| `printed_full` | 100 | FP32, Greedy (`beams=1`) | 53.0% | **94.1%** | 2683 ms/img |
-| `printed_small` | 30 | FP32, Greedy (`beams=1`) | **63.3%** | **93.2%** | 2679 ms/img |
-| `printed_small` | 30 | FP32, Beam (`beams=3`) | 56.7% | 93.0% | 6782 ms/img |
-| `printed_small` | 30 | INT8 Encoder + Decoder (`beams=1`) | 56.7% | 92.8% | 2549 ms/img |
-| `handwritten` | 70 | FP32, Greedy (`beams=1`) | **100.0%** | **100.0%** | 1970 ms/img |
+| 引擎 | 测试集 | 样本数 | 推理配置 | Exact Match (标准化后) | 1-NED (字符相似度) | 平均耗时 (CPU) |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: |
+| **`PP-FormulaNet+ L` (v2 默认)** | `printed_full` | 100 | FP32 (`768×768`) | **71.0%** (+18.0%) | **96.8%** | 5067 ms/img |
+| **`PP-FormulaNet+ L` (v2 默认)** | `printed_small` | 30 | FP32 (`768×768`) | **66.7%** (+3.4%) | **96.8%** | 5498 ms/img |
+| **`PP-FormulaNet+ L` (v2 默认)** | `handwritten` | 70 | FP32 (`768×768`) | 82.9% | 97.4% | 4184 ms/img |
+| `TexTeller` (v1 / 备选) | `printed_full` | 100 | FP32, Greedy (`beams=1`) | 53.0% | 94.1% | 2683 ms/img |
+| `TexTeller` (v1 / 备选) | `printed_small` | 30 | FP32, Greedy (`beams=1`) | 63.3% | 93.2% | 2679 ms/img |
+| `TexTeller` (v1 / 备选) | `printed_small` | 30 | INT8 (`beams=1`) | 56.7% | 92.8% | 2549 ms/img |
+| `TexTeller` (v1 / 备选) | `handwritten` | 70 | FP32, Greedy (`beams=1`) | **100.0%** | **100.0%** | 1970 ms/img |
 
-> 注：`printed_full` / `printed_small` 中的部分非 Exact 样本属于等价写法差异（如 `\lbrace` 与 `\{`、`\begin{array}` 与 `\begin{matrix}`、`\bigtriangleup` 与 `\triangle`）。默认采用 **FP32 + `beams=1`** 以兼顾最高精度与最快速度；在支持 CUDA 的 GPU 上运行 `onnxruntime-gpu` 可进一步将单图延迟降至百毫秒级。
+> 注：`printed_full` 复杂印刷公式的精确匹配率由 v1 的 53.0% 大幅跃升至 **71.0%**（1-NED **96.8%**）；手写场景可在页面右上角一键切换至 `TexTeller` 备选引擎。GPU 环境下启用 `onnxruntime-gpu` 可将单图延迟降至百毫秒级。
 
 ---
 
@@ -58,11 +59,11 @@
 
 ### 方式一：直接下载免安装桌面应用（推荐普通用户）
 
-无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v1.0.0-win64.zip`）：
+无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.0.0-win64.zip`）：
 
 1. 解压后双击 **`EasyCopyTex.exe`**（后台驻留系统托盘，自动打开独立应用窗口）。
-2. 首次打开会提示下载一次 TexTeller 模型权重（约 1.2 GB），点击 **「中国大陆加速下载 (hf-mirror)」** 或 **「Hugging Face 官方下载」**，完成后即可永久离线使用。
-3. 截图后 `Ctrl+V` 粘贴识别，点击 **「复制到 Word (推荐)」**，在 Word / WPS / MathType 中按 `Ctrl+V` 即可得到原生公式。
+2. 首次打开会提示下载默认的 **`PP-FormulaNet+ L`** 高精度权重（约 697 MB），点击 **「中国大陆加速下载 (hf-mirror)」** 或 **「Hugging Face 官方下载」**，完成后即可 100% 离线使用；也可在顶栏 **「模型」** 中按需下载切换 `TexTeller`。
+3. 开启顶栏或系统托盘的 **「截图自动进 Word」**，之后每次使用 `Win+Shift+S` 截图即可直接在 Word / WPS / MathType 中按 `Ctrl+V` 粘贴原生可编辑公式！
 
 > 自行打包桌面应用可执行：`pip install -e ".[desktop]"` 后运行 `python scripts/build_app.py`（产物输出至 `release/`）。
 
@@ -84,38 +85,53 @@ pip install -e .
 
 ### 2. 下载模型权重
 
-支持多线程断点续传，并内置国内镜像支持（`--mirror` 使用 `hf-mirror.com`）：
+支持多线程断点续传与国内镜像（`--mirror` 使用 `hf-mirror.com`），默认下载 `pp_formulanet`（~697 MB）：
 
 ```bash
-# 国际网络
-easycopytex download
-
-# 中国大陆网络推荐
+# 下载默认高精度模型 PP-FormulaNet+ L（中国大陆加 --mirror）
 easycopytex download --mirror
+
+# 按需下载备选模型 TexTeller，或一次下载全部模型
+easycopytex download --model texteller --mirror
+easycopytex download --model all --mirror
 ```
 
-可选：生成动态 INT8 量化编码器（`encoder_model.onnx` 从 344 MB 压缩至 89 MB，如需启用可在启动时设置 `ECT_PRECISION=int8`）：
+可选：对 TexTeller 生成动态 INT8 量化编码器（可在启动时设置 `ECT_PRECISION=int8`）：
 
 ```bash
-easycopytex quantize
+easycopytex quantize --model-dir models/texteller
 ```
 
 ### 3. 启动 Web 服务
 
 ```bash
 easycopytex serve
+# 或指定启动引擎: easycopytex serve --engine texteller
 ```
 
 启动后在浏览器打开 `http://127.0.0.1:8000` 即可使用（API 文档位于 `http://127.0.0.1:8000/api/docs`）。
 
-### 4. 命令行识别与剪贴板监听（可选）
+### 4. 命令行识别与「截图即进 Word」监听
 
 ```bash
-# 识别单张或多张图片，并直接复制结果到剪贴板
-easycopytex recognize formula.png --copy
+# 识别图片，开启清晰度增强，并复制结果到剪贴板
+easycopytex recognize formula.png --enhance --copy
 
-# 后台监听系统剪贴板：用 Win+Shift+S / 微信 / QQ 截图后自动识别并复制 LaTeX
-easycopytex watch
+# 使用 Word 原生 MathML 格式直接复制
+easycopytex recognize formula.png --format word --copy
+
+# 后台监听系统剪贴板：截图后自动识别并将 Word 原生 MathML 写入剪贴板
+easycopytex watch --format word
+```
+
+### 5. 视觉大模型 VLM（可选）
+
+可在 Web UI 顶栏点击 **「VLM 设置」**（支持 Ollama 本地 `qwen2.5vl:7b`、阿里云百炼、SiliconFlow、OpenRouter 一键预设），或通过环境变量配置服务端默认 VLM：
+
+```bash
+ECT_VLM_BASE_URL=http://127.0.0.1:11434/v1
+ECT_VLM_MODEL=qwen2.5vl:7b
+ECT_VLM_API_KEY=
 ```
 
 ---
@@ -133,9 +149,10 @@ easycopytex watch
 
 ## Docker 部署
 
-先下载模型到 `./models/texteller`，然后直接启动：
+先将模型下载到 `./models/pp_formulanet`（或 `./models/texteller`），容器中通过 `ECT_MODELS_ROOT=/models` 自动加载：
 
 ```bash
+easycopytex download --model pp_formulanet --mirror
 docker compose up -d --build
 ```
 
@@ -182,16 +199,22 @@ print(r.json()["latex"])
 EasyCopyTex/
 ├── easycopytex/
 │   ├── cli.py                  # serve / download / quantize / recognize / watch
-│   ├── desktop.py              # 桌面应用入口（内嵌服务 + 应用窗口 + 系统托盘）
-│   ├── config.py               # 路径解析与环境变量配置
-│   ├── download.py             # 多线程断点下载器（支持 hf-mirror）
+│   ├── desktop.py              # 桌面应用入口（内嵌服务 + 应用窗口 + 托盘截图监听）
+│   ├── config.py               # 多模型路径 (ECT_MODELS_ROOT) 与环境变量配置
+│   ├── download.py             # 多模型目录 + 多线程断点下载器（支持 hf-mirror）
+│   ├── mathml.py               # Python 端 LaTeX → Word 原生 MathML 规范化 (<mrow>)
+│   ├── watcher.py              # OS 剪贴板截图后台监听器 + 自动写 Word 公式
 │   ├── quantize.py             # ONNX 动态 INT8 量化工具
 │   ├── engine/
-│   │   ├── preprocess.py       # 透明图合成、暗黑反色、裁边与 448x448 归一化
-│   │   ├── texteller_onnx.py   # 纯 ONNX Runtime ViT+TrOCR KV-Cache 推理（Greedy / Beam）
-│   │   └── postprocess.py      # LaTeX Web 化、样式清理与环境缩进
-│   └── server/app.py           # FastAPI 服务（鉴权、限流、批量、模型引导与静态托管）
-├── web/                        # 零构建前端：裁切、MathJax 渲染、MathML/OMML 粘贴、.docx 导出
+│   │   ├── base.py             # 统一引擎协议与 Prediction 数据结构
+│   │   ├── preprocess.py       # 透明图合成、暗黑反色、2x 二值化增强与双规格归一化
+│   │   ├── pp_formulanet.py    # 默认 PP-FormulaNet+ L (768x768) 纯 ONNX 引擎
+│   │   ├── texteller_onnx.py   # TexTeller (448x448) ViT+TrOCR KV-Cache ONNX 引擎
+│   │   ├── vlm.py              # OpenAI 兼容视觉大模型客户端 (Ollama/Qwen-VL 等)
+│   │   ├── registry.py         # EngineManager 多模型热切换与语法自愈自动重试
+│   │   └── postprocess.py      # LaTeX 语法检查/修复、样式清理与 Web 化
+│   └── server/app.py           # FastAPI 服务（多模型/VLM/本地剪贴板监听 API + 静态托管）
+├── web/                        # 零构建前端：引擎切换、截图同步、MathJax、Word/OMML/.docx
 ├── packaging/                  # PyInstaller 桌面端打包配置
 ├── deploy/                     # GPU Dockerfile 与 Nginx HTTPS 反向代理示例
 ├── tests/                      # pytest 单元测试/集成测试 + Node.js Word 导出校验
@@ -205,4 +228,4 @@ EasyCopyTex/
 ## 开源协议与致谢
 
 - 本项目源码以 **Apache License 2.0** 开源（见 [LICENSE](LICENSE)）。
-- 第三方组件许可与声明详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，衷心感谢 [TexTeller](https://github.com/OleehyO/TexTeller)（Apache-2.0）、[MathJax](https://github.com/mathjax/MathJax)（Apache-2.0）及 [mathml2omml](https://github.com/fiduswriter/mathml2omml)（LGPL-3.0-or-later）的贡献。
+- 第三方组件许可与声明详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，衷心感谢 [PaddleOCR PP-FormulaNet](https://github.com/PaddlePaddle/PaddleOCR)（Apache-2.0）、[TexTeller](https://github.com/OleehyO/TexTeller)（Apache-2.0）、[MathJax](https://github.com/mathjax/MathJax)（Apache-2.0）、[mathml2omml](https://github.com/fiduswriter/mathml2omml)（LGPL-3.0-or-later）及 [latex2mathml](https://github.com/roniemartinez/latex2mathml)（MIT）的贡献。

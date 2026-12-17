@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from easycopytex.engine import TexTellerOnnx  # noqa: E402
+from easycopytex.engine import PPFormulaNetOnnx, TexTellerOnnx  # noqa: E402
 
 
 def normalize(s: str) -> str:
@@ -50,8 +50,10 @@ def edit_distance(a: str, b: str) -> int:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("data", nargs="+")
-    ap.add_argument("--model-dir", default=os.environ.get("ECT_MODEL_DIR", "models/texteller"))
+    ap.add_argument("--engine", default="texteller", choices=["pp_formulanet", "texteller"])
+    ap.add_argument("--model-dir", default="")
     ap.add_argument("--beams", type=int, default=1)
+    ap.add_argument("--enhance", action="store_true")
     ap.add_argument("--precision", default="auto", choices=["auto", "fp32", "int8"])
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--threads", type=int, default=0)
@@ -59,8 +61,9 @@ def main() -> None:
     args = ap.parse_args()
 
     os.environ["ECT_PRECISION"] = args.precision
-    model = TexTellerOnnx(args.model_dir, threads=args.threads)
-    print(f"model: {model.encoder_file} + {model.decoder_file} | beams={args.beams}")
+    mdir = args.model_dir or f"models/{args.engine}"
+    model = PPFormulaNetOnnx(mdir, threads=args.threads) if args.engine == "pp_formulanet" else TexTellerOnnx(mdir, threads=args.threads)
+    print(f"engine={args.engine} model: {model.encoder_file} + {model.decoder_file} | beams={args.beams} enhance={args.enhance}")
     dump = open(args.dump, "w", encoding="utf-8") if args.dump else None
 
     for data in args.data:
@@ -74,7 +77,7 @@ def main() -> None:
         for r in rows:
             img = (root / r["image"]).read_bytes()
             t0 = time.perf_counter()
-            pred = model.predict([img], num_beams=args.beams)[0]
+            pred = model.predict([img], num_beams=args.beams, enhance=args.enhance)[0]
             t_total += time.perf_counter() - t0
             a, b = normalize(pred.latex), normalize(r["latex"])
             ned = edit_distance(a, b) / max(len(a), len(b), 1)

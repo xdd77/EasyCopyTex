@@ -3,7 +3,8 @@ FROM nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive \
-    ECT_MODEL_DIR=/models \
+    ECT_MODELS_ROOT=/models \
+    ECT_DEFAULT_ENGINE=pp_formulanet \
     ECT_HOST=0.0.0.0 \
     ECT_PORT=8000
 

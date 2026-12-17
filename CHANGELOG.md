@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-17
+
+### Added
+- **SOTA Default Engine (`PP-FormulaNet_plus-L`)**: Switched default local ONNX engine to `768×768` `PP-FormulaNet_plus-L` (~697 MB, Apache-2.0) while keeping `TexTeller` as an instant hot-swappable local engine via `EngineManager` (`easycopytex/engine/registry.py`).
+- **Multi-Engine & Vision LLM (VLM) Support**: Added OpenAI-compatible Vision API client (`easycopytex/engine/vlm.py`) supporting local Ollama (`qwen2.5vl`), Alibaba DashScope (`qwen-vl-max`), SiliconFlow, OpenRouter, or custom endpoints, configurable in the Web UI (stored only in browser `localStorage`) or via `ECT_VLM_*` environment variables.
+- **Zero-Friction "Screenshot → Word" Clipboard Watcher**: Added backend Python LaTeX-to-Word MathML converter (`easycopytex/mathml.py` with n-ary `<mrow>` Word normalization) and background `ClipboardWatcher` (`easycopytex/watcher.py`), integrated across Web UI (`/api/watch/status`, `/api/watch/toggle` localhost-guarded), Desktop System Tray (**「监听截图自动复制到 Word」**), and `easycopytex watch` (defaulting to `--format word`).
+- **Smart Image Enhancement & Syntax Auto-Retry**: Added `enhance_formula_image()` (2x upscale, autocontrast, adaptive Otsu/Sauvola-style binarization & unsharp mask for blurry/low-contrast screenshots) plus LaTeX brace/environment validator & repair (`check_latex_syntax`, `repair_latex`) with automatic retry when syntax warnings or low confidence occur.
+- **Multi-Model Management & Web UI v2.0**: Added `/api/models`, `/api/model/select`, multi-model `/api/model/download`, engine switcher, Models Manager modal, VLM setup modal, live clipboard-watcher sync, `#optEnhance`, syntax warning pill, and `ECT_MODELS_ROOT`.
+
 ## [1.0.1] - 2026-12-17
 
 ### Fixed
