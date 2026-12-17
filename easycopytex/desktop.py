@@ -184,6 +184,8 @@ def _run_smoke_test(url: str) -> int:
     health = _wait_ready(url, timeout=60.0)
     with _LOCAL_OPENER.open(f"{url}/api/model/status", timeout=5.0) as r:
         model_status = json.loads(r.read().decode("utf-8"))
+    with _LOCAL_OPENER.open(f"{url}/api/models", timeout=5.0) as r:
+        models_info = json.loads(r.read().decode("utf-8"))
     with _LOCAL_OPENER.open(f"{url}/", timeout=5.0) as r:
         html_ok = r.status == 200 and b"EasyCopyTex" in r.read(4096)
 
@@ -202,8 +204,10 @@ def _run_smoke_test(url: str) -> int:
 
     report = {
         "health_status": health.get("status"),
+        "active_model": health.get("active_model"),
         "model_loaded": health.get("model_loaded"),
         "model_dir": model_status.get("model_dir"),
+        "models_count": len(models_info.get("models", [])),
         "html_ok": html_ok,
         "recognize": rec_result,
     }
@@ -242,6 +246,7 @@ def main(argv: list[str] | None = None) -> int:
     url = f"http://{args.host}:{port}"
 
     app = create_app(settings=settings)
+    watcher = app.state.watcher
     config = uvicorn.Config(
         app,
         host=args.host,
@@ -285,15 +290,27 @@ def main(argv: list[str] | None = None) -> int:
                 webbrowser.open(url)
 
             def on_models(icon, item):  # noqa: ARG001
-                _open_folder(settings.model_dir)
+                _open_folder(settings.models_root)
+
+            def on_toggle_watch(icon, item):  # noqa: ARG001
+                if watcher.enabled:
+                    watcher.stop()
+                else:
+                    watcher.start(fmt="word")
 
             def on_quit(icon, item):  # noqa: ARG001
+                watcher.stop()
                 server.should_exit = True
                 icon.stop()
 
             menu = pystray.Menu(
                 pystray.MenuItem("打开 EasyCopyTex", on_open, default=True),
                 pystray.MenuItem("在浏览器中打开", on_browser),
+                pystray.MenuItem(
+                    "监听截图自动复制到 Word",
+                    on_toggle_watch,
+                    checked=lambda item: watcher.enabled,
+                ),
                 pystray.MenuItem("打开模型目录", on_models),
                 pystray.Menu.SEPARATOR,
                 pystray.MenuItem("退出", on_quit),
@@ -307,6 +324,8 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        if watcher.enabled:
+            watcher.stop()
         if instance_file is not None:
             try:
                 info = json.loads(instance_file.read_text(encoding="utf-8"))
