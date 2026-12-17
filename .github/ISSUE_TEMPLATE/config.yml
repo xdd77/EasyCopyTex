@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download Latest Release (Win / macOS / Linux)
+    url: https://github.com/xdd77/EasyCopyTex/releases/latest
+    about: Prebuilt desktop binaries — unzip and run with no Python environment required.
+  - name: Documentation & Word Paste Guide
+    url: https://github.com/xdd77/EasyCopyTex#readme
+    about: Quick start, China mirror downloads, Word MathML/OMML copy instructions, and REST API docs.

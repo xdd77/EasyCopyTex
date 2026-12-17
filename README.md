@@ -1,9 +1,58 @@
-# EasyCopyTex
+<div align="center">
 
-[English README](README_EN.md)
+<img src="assets/icon.png" width="76" alt="EasyCopyTex Logo" />
+
+<h1>EasyCopyTex</h1>
+
+<p><strong>开源高精度公式识别与「截图即进 Word」工作台 · 替代 SimpleTex & MathType</strong></p>
+
+<p>
+  <a href="https://github.com/xdd77/EasyCopyTex/actions/workflows/ci.yml"><img src="https://github.com/xdd77/EasyCopyTex/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/github/v/release/xdd77/EasyCopyTex?color=2563eb" alt="Release" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/github/downloads/xdd77/EasyCopyTex/total?color=16a34a" alt="Downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/xdd77/EasyCopyTex?color=blue" alt="License" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Inference-ONNX%20Runtime-005CED" alt="ONNX Runtime" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b" alt="Platforms" />
+</p>
+
+<p>
+  <a href="#核心特性">核心特性</a> ·
+  <a href="#界面预览">界面预览</a> ·
+  <a href="#实测精度与推理性能">实测性能</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#如何直接粘贴到-word--wps--mathtype">截图进 Word</a> ·
+  <a href="#项目架构">系统架构</a> ·
+  <a href="README_EN.md">English</a>
+</p>
+
+<br/>
+
+![EasyCopyTex Live Demo](assets/showcase/demo.gif)
+
+</div>
 
 **EasyCopyTex v2.0** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）系统**。  
 它默认搭载 PaddleOCR 高精度 **`768×768` `PP-FormulaNet_plus-L`**（Apache-2.0）公式识别引擎，并支持热切换 **`TexTeller`** 本地引擎与可选 **视觉大模型 VLM API**（Ollama 本地 / 阿里云百炼 / SiliconFlow / OpenRouter）。全程基于纯 **ONNX Runtime** 轻量化推理（无需安装 PyTorch / PaddlePaddle），提供一键**「截图即进 Word」**后台剪贴板同步与原生 `.docx` 导出，打造开源、离线、可私有部署的 SimpleTex + MathType 替代方案。
+
+---
+
+## 界面预览
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/showcase/preview-light.png" alt="浅色工作台与一键复制 Word" />
+      <br/>
+      <sub><b>浅色工作台</b> · 实时 MathJax 渲染 &amp; 一键复制 Word 原生公式（零空框 Bug）</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/showcase/preview-dark.png" alt="深色主题与多引擎管理" />
+      <br/>
+      <sub><b>深色模式</b> · 多引擎切换、图像增强 &amp; 历史记录批量导出 .docx / Markdown</sub>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -194,6 +243,19 @@ print(r.json()["latex"])
 ---
 
 ## 项目架构
+
+```mermaid
+flowchart LR
+    In["截图 / 剪贴板 / 拖拽上传"] --> Pre["智能预处理: 暗黑反色 / 裁边 / 2x 二值化增强"]
+    Pre --> Mgr["EngineManager 多引擎调度"]
+    Mgr --> PP["PP-FormulaNet+ L 768px (ONNX)"]
+    Mgr --> TT["TexTeller 448px (ONNX)"]
+    Mgr --> VLM["OpenAI 兼容 VLM API"]
+    PP --> Post["LaTeX 语法校验 & 自动增强重试"]
+    TT --> Post
+    VLM --> Post
+    Post --> Out["Word 原生 MathML / OMML / .docx / LaTeX"]
+```
 
 ```text
 EasyCopyTex/

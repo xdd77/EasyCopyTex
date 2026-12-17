@@ -1,10 +1,56 @@
-# EasyCopyTex
+<div align="center">
 
-[中文文档](README.md)
+<img src="assets/icon.png" width="76" alt="EasyCopyTex Logo" />
+
+<h1>EasyCopyTex</h1>
+
+<p><strong>Open-Source High-Accuracy Formula OCR &amp; Zero-Friction Screenshot-to-Word Workbench</strong></p>
+
+<p>
+  <a href="https://github.com/xdd77/EasyCopyTex/actions/workflows/ci.yml"><img src="https://github.com/xdd77/EasyCopyTex/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/github/v/release/xdd77/EasyCopyTex?color=2563eb" alt="Release" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/github/downloads/xdd77/EasyCopyTex/total?color=16a34a" alt="Downloads" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/xdd77/EasyCopyTex?color=blue" alt="License" /></a>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Inference-ONNX%20Runtime-005CED" alt="ONNX Runtime" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b" alt="Platforms" />
+</p>
+
+<p>
+  <a href="#highlights">Highlights</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#benchmarks-linxylatex_ocr-cpu-fp32">Benchmarks</a> ·
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="README.md">中文文档</a>
+</p>
+
+<br/>
+
+![EasyCopyTex Live Demo](assets/showcase/demo.gif)
+
+</div>
 
 **EasyCopyTex v2.0** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) system powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), hot-swappable **`TexTeller`** local ONNX weights, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
 
 It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations with zero empty-box bugs), client-side `.docx` export, smart image enhancement, LaTeX syntax self-repair, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="assets/showcase/preview-light.png" alt="Light Workspace and One-Click Word Copy" />
+      <br/>
+      <sub><b>Light Mode</b> · Live MathJax SVG Preview &amp; One-Click Word Native MathML Copy</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/showcase/preview-dark.png" alt="Dark Theme and Batch History" />
+      <br/>
+      <sub><b>Dark Mode</b> · Multi-Engine Switcher &amp; Batch .docx / Markdown Export</sub>
+    </td>
+  </tr>
+</table>
 
 ## Highlights
 
@@ -73,6 +119,21 @@ docker compose up -d --build
 - `easycopytex serve [--engine pp_formulanet|texteller] [--host 0.0.0.0] [--port 8000]` — run Web UI & FastAPI server
 - `easycopytex recognize img.png [--engine auto|pp_formulanet|texteller|vlm] [--enhance] [--format word|latex] [--copy]` — recognize images from terminal
 - `easycopytex watch [--format word|latex]` — monitor OS clipboard for screenshots and auto-copy Word MathML or LaTeX
+
+## Architecture
+
+```mermaid
+flowchart LR
+    In["Screenshot / Clipboard / Drag-Drop"] --> Pre["Preprocess: Invert / Trim / 2x Enhance"]
+    Pre --> Mgr["EngineManager"]
+    Mgr --> PP["PP-FormulaNet+ L 768px (ONNX)"]
+    Mgr --> TT["TexTeller 448px (ONNX)"]
+    Mgr --> VLM["OpenAI-Compatible VLM API"]
+    PP --> Post["LaTeX Syntax Check & Auto-Retry"]
+    TT --> Post
+    VLM --> Post
+    Post --> Out["Word Native MathML / OMML / .docx / LaTeX"]
+```
 
 ## License
 
