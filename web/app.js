@@ -24,8 +24,26 @@ const I18N = {
     reRecognize: "重新识别",
     pickOther: "换一张",
     optBeams: "高精度模式 (Beam=3)",
+    optEnhance: "图像增强 (模糊/深色图)",
     optStyle: "保留粗体/斜体",
     optAutoWord: "识别后自动复制到 Word",
+    watchOff: "截图自动进 Word",
+    watchOn: "监听截图中 · 直出 Word",
+    vlmBtn: "VLM 设置",
+    modelsBtn: "模型",
+    modelsModalTitle: "本地识别模型管理 (100% 离线 ONNX)",
+    modelsModalNote: "模型仅保存于本地，支持随时切换引擎，按需下载。",
+    vlmModalTitle: "视觉大模型 (VLM) 辅助识别设置",
+    vlmModalNote: "支持任何 OpenAI 兼容视觉接口（如 Ollama 本地 Qwen2.5-VL、阿里云百炼、SiliconFlow、OpenRouter）。密钥仅保存在当前浏览器。",
+    vlmKeyHint: "(Ollama 本地可留空)",
+    saveVlmBtn: "保存并启用 VLM",
+    watchStarted: "已开启「截图自动进 Word」：Win+Shift+S 截图后可直接 Ctrl+V 粘贴至 Word",
+    watchStopped: "已关闭剪贴板截图监听",
+    watchSynced: "已识别剪贴板新截图并复制到 Word",
+    vlmSaved: "VLM 配置已保存并切换",
+    vlmNotConfigured: "请先配置 VLM Base URL 和 Model ID",
+    modelSwitched: "已切换识别模型",
+    syntaxWarn: "⚠ 语法提示",
     samplesLabel: "示例公式（点击体验）：",
     outputTitle: "识别结果与 Word 导出",
     renderEmpty: "上传或粘贴公式图片后，此处将实时渲染预览结果",
@@ -51,7 +69,7 @@ const I18N = {
     copiedText: "已复制到剪贴板",
     exportedDocx: "已导出 .docx Word 文档",
     needsModel: "需下载模型",
-    modelSetupTitle: "首次启动需下载公式识别模型权重（约 1.2 GB，仅需一次）",
+    modelSetupTitle: "需要下载本地识别模型权重（支持断点续传，仅需一次）",
     modelSetupDesc: "模型将保存在本地目录并支持断点续传，下载完成后即可 100% 离线使用：",
     dlMirror: "中国大陆加速下载 (hf-mirror)",
     dlOfficial: "Hugging Face 官方下载",
@@ -70,8 +88,26 @@ const I18N = {
     reRecognize: "Re-run",
     pickOther: "Change Image",
     optBeams: "High Accuracy (Beam=3)",
+    optEnhance: "Enhance Image (Blurry/Dark)",
     optStyle: "Keep Bold/Italic",
     optAutoWord: "Auto-copy for Word",
+    watchOff: "Screenshot → Word",
+    watchOn: "Watching Clipboard...",
+    vlmBtn: "VLM Setup",
+    modelsBtn: "Models",
+    modelsModalTitle: "Local ONNX Models (100% Offline)",
+    modelsModalNote: "Weights are stored locally; download on demand and switch anytime.",
+    vlmModalTitle: "Vision LLM (VLM) API Settings",
+    vlmModalNote: "Supports any OpenAI-compatible Vision API (Ollama Qwen2.5-VL, DashScope, SiliconFlow, OpenRouter). Stored only in your browser.",
+    vlmKeyHint: "(optional for local Ollama)",
+    saveVlmBtn: "Save & Use VLM",
+    watchStarted: "Clipboard watcher ON: take a screenshot, then Ctrl+V directly in Word!",
+    watchStopped: "Clipboard watcher stopped",
+    watchSynced: "Synced clipboard screenshot & copied for Word",
+    vlmSaved: "VLM settings saved",
+    vlmNotConfigured: "Configure VLM Base URL and Model ID first",
+    modelSwitched: "Switched recognition model",
+    syntaxWarn: "⚠ Syntax warning",
     samplesLabel: "Sample formulas (click to test):",
     outputTitle: "Result & Word Export",
     renderEmpty: "Upload or paste a formula image to see the live rendered equation",
@@ -106,11 +142,26 @@ const I18N = {
 };
 
 const STORAGE_KEY = "easycopytex_history_v1";
-const PREFS_KEY = "easycopytex_prefs_v1";
+const PREFS_KEY = "easycopytex_prefs_v2";
+
+const VLM_PRESETS = {
+  ollama: { baseUrl: "http://127.0.0.1:11434/v1", model: "qwen2.5vl:7b" },
+  dashscope: { baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1", model: "qwen-vl-max" },
+  siliconflow: { baseUrl: "https://api.siliconflow.cn/v1", model: "Qwen/Qwen2.5-VL-72B-Instruct" },
+  openrouter: { baseUrl: "https://openrouter.ai/api/v1", model: "qwen/qwen2.5-vl-72b-instruct" },
+};
 
 const state = {
   lang: "zh",
   theme: "light",
+  engine: "pp_formulanet",
+  hasSavedEngine: false,
+  downloadTarget: "pp_formulanet",
+  vlmBaseUrl: "",
+  vlmModel: "",
+  vlmApiKey: "",
+  watchEnabled: false,
+  lastWatchTs: null,
   currentBlob: null,
   currentLatex: "",
   cropRect: null, // {x, y, w, h} in display pixels
@@ -131,9 +182,18 @@ function toast(msg, kind = "ok") {
 
 function loadPrefs() {
   try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+    const raw = localStorage.getItem(PREFS_KEY) || localStorage.getItem("easycopytex_prefs_v1") || "{}";
+    const p = JSON.parse(raw);
     if (p.lang === "en" || p.lang === "zh") state.lang = p.lang;
     if (p.theme === "dark" || p.theme === "light") state.theme = p.theme;
+    if (["pp_formulanet", "texteller", "vlm"].includes(p.engine)) {
+      state.engine = p.engine;
+      state.hasSavedEngine = true;
+    }
+    state.vlmBaseUrl = p.vlmBaseUrl || "";
+    state.vlmModel = p.vlmModel || "";
+    state.vlmApiKey = p.vlmApiKey || "";
+    $("optEnhance").checked = !!p.enhance;
     $("optBeams").checked = !!p.beams;
     $("optStyle").checked = !!p.keepStyle;
     $("optAutoWord").checked = !!p.autoWord;
@@ -148,11 +208,21 @@ function savePrefs() {
     JSON.stringify({
       lang: state.lang,
       theme: state.theme,
+      engine: state.engine,
+      vlmBaseUrl: state.vlmBaseUrl,
+      vlmModel: state.vlmModel,
+      vlmApiKey: state.vlmApiKey,
+      enhance: $("optEnhance").checked,
       beams: $("optBeams").checked,
       keepStyle: $("optStyle").checked,
       autoWord: $("optAutoWord").checked,
     })
   );
+}
+
+function updateEngineUI() {
+  $("engineSelect").value = state.engine;
+  $("optBeamsWrap").classList.toggle("hidden", state.engine !== "texteller");
 }
 
 function applyTheme() {
@@ -179,15 +249,18 @@ async function pollModelDownload() {
     const s = await res.json();
     if (s.model_dir) $("modelDirPath").textContent = s.model_dir;
 
-    if (s.ready && s.loaded) {
+    if (s.ready && s.loaded && !s.downloading) {
       $("modelBanner").classList.add("hidden");
       $("dlProgressWrap").classList.add("hidden");
+      $("dlMirrorBtn").disabled = false;
+      $("dlOfficialBtn").disabled = false;
       if (dlPoller) {
         clearInterval(dlPoller);
         dlPoller = null;
         toast(t("dlDone"));
       }
       pollHealth();
+      if (!$("modelsModal").classList.contains("hidden")) loadModelsModal();
       return;
     }
 
@@ -199,7 +272,8 @@ async function pollModelDownload() {
       $("dlFill").style.width = `${Math.min(100, s.percent || 0)}%`;
       const idx = s.total_files ? `(${s.file_index}/${s.total_files}) ` : "";
       const spd = s.speed_mb_s ? ` · ${s.speed_mb_s} MB/s` : "";
-      $("dlLabel").textContent = `${idx}${s.file || ""} ${s.downloaded_mb || 0}/${s.total_mb || 0} MB (${s.percent || 0}%)${spd}`;
+      const mPrefix = s.model ? `[${s.model}] ` : "";
+      $("dlLabel").textContent = `${mPrefix}${idx}${s.file || ""} ${s.downloaded_mb || 0}/${s.total_mb || 0} MB (${s.percent || 0}%)${spd}`;
       if (!dlPoller) dlPoller = setInterval(pollModelDownload, 800);
     } else if (s.error) {
       $("dlError").textContent = s.error;
@@ -220,17 +294,20 @@ async function pollModelDownload() {
   }
 }
 
-async function startModelDownload(mirror) {
+async function startModelDownload(mirror, modelId = null) {
+  const targetModel = modelId || state.downloadTarget || (state.engine === "texteller" ? "texteller" : "pp_formulanet");
+  state.downloadTarget = targetModel;
+  $("modelBanner").classList.remove("hidden");
   $("dlError").classList.add("hidden");
   $("dlProgressWrap").classList.remove("hidden");
-  $("dlLabel").textContent = "...";
+  $("dlLabel").textContent = `[${targetModel}] ...`;
   $("dlMirrorBtn").disabled = true;
   $("dlOfficialBtn").disabled = true;
   try {
     const res = await fetch("/api/model/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mirror }),
+      body: JSON.stringify({ mirror, model: targetModel }),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     if (dlPoller) clearInterval(dlPoller);
@@ -244,6 +321,87 @@ async function startModelDownload(mirror) {
   }
 }
 
+async function selectLocalModel(modelId) {
+  try {
+    const res = await fetch("/api/model/select", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: modelId }),
+    });
+    if (res.status === 503) {
+      state.downloadTarget = modelId;
+      $("modelBanner").classList.remove("hidden");
+      pollModelDownload();
+      return false;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    toast(`${t("modelSwitched")}: ${modelId === "pp_formulanet" ? "PP-FormulaNet+ L" : "TexTeller"}`);
+    pollHealth();
+    return true;
+  } catch (e) {
+    toast(String(e.message || e), "err");
+    return false;
+  }
+}
+
+async function loadModelsModal() {
+  try {
+    const res = await fetch("/api/models");
+    const data = await res.json();
+    const wrap = $("modelsList");
+    wrap.innerHTML = "";
+    (data.models || []).forEach((m) => {
+      const card = document.createElement("div");
+      card.className = `model-card${m.active ? " active" : ""}`;
+      const badge = m.ready ? (m.active ? "✅ 使用中" : "已就绪") : `未下载 (~${m.size_mb} MB)`;
+      card.innerHTML = `
+        <div>
+          <div class="model-card-title">${m.name} <small>(${m.license})</small></div>
+          <div class="model-card-desc">${m.description} · <strong>${badge}</strong></div>
+        </div>
+        <div class="model-card-actions"></div>
+      `;
+      const actions = card.querySelector(".model-card-actions");
+      if (m.ready) {
+        if (!m.active) {
+          const useBtn = document.createElement("button");
+          useBtn.className = "btn btn-xs btn-primary";
+          useBtn.textContent = state.lang === "zh" ? "切换使用" : "Use";
+          useBtn.onclick = async () => {
+            state.engine = m.id;
+            updateEngineUI();
+            savePrefs();
+            if (await selectLocalModel(m.id)) {
+              $("modelsModal").classList.add("hidden");
+            }
+          };
+          actions.appendChild(useBtn);
+        }
+      } else {
+        const mBtn = document.createElement("button");
+        mBtn.className = "btn btn-xs btn-primary";
+        mBtn.textContent = state.lang === "zh" ? "国内镜像下载" : "Mirror DL";
+        mBtn.onclick = () => {
+          $("modelsModal").classList.add("hidden");
+          startModelDownload(true, m.id);
+        };
+        const oBtn = document.createElement("button");
+        oBtn.className = "btn btn-xs btn-secondary";
+        oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF Official";
+        oBtn.onclick = () => {
+          $("modelsModal").classList.add("hidden");
+          startModelDownload(false, m.id);
+        };
+        actions.append(mBtn, oBtn);
+      }
+      wrap.appendChild(card);
+    });
+  } catch (e) {
+    toast(String(e.message || e), "err");
+  }
+}
+
 async function pollHealth() {
   try {
     const res = await fetch("/api/health");
@@ -252,16 +410,26 @@ async function pollHealth() {
     const txt = $("healthText");
     if (data.status === "ok") {
       dot.className = "dot ok";
+      if (!state.hasSavedEngine && ["pp_formulanet", "texteller"].includes(data.active_model)) {
+        state.engine = data.active_model;
+        updateEngineUI();
+      }
       const prov = data.model?.providers?.[0]?.includes("CUDA") ? "GPU" : "CPU";
       const prec = data.model?.encoder?.includes("int8") ? "INT8" : "FP32";
-      txt.textContent = data.model ? `${t("ready")} · ${prec} ${prov}` : t("ready");
-      $("modelBanner").classList.add("hidden");
+      const label = data.active_model === "pp_formulanet" ? "PP+" : "TT";
+      txt.textContent = data.model ? `${t("ready")} · ${label} ${prec} ${prov}` : t("ready");
+      if (state.engine === "vlm" || data.model_ready) {
+        $("modelBanner").classList.add("hidden");
+      }
     } else if (data.status === "needs_model") {
       dot.className = "dot";
       txt.textContent = t("needsModel");
       if (data.model_dir) $("modelDirPath").textContent = data.model_dir;
-      $("modelBanner").classList.remove("hidden");
-      pollModelDownload();
+      if (state.engine !== "vlm") {
+        state.downloadTarget = data.active_model || "pp_formulanet";
+        $("modelBanner").classList.remove("hidden");
+        pollModelDownload();
+      }
     } else {
       dot.className = "dot";
       txt.textContent = t("loading");
@@ -401,7 +569,7 @@ function renderHistory() {
         <div class="history-code"></div>
       </div>
       <div class="history-foot">
-        <span class="history-meta">${ts}${item.conf ? ` · ${(item.conf * 100).toFixed(0)}%` : ""}</span>
+        <span class="history-meta">${ts}${typeof item.conf === "number" ? ` · ${(item.conf * 100).toFixed(0)}%` : ""}</span>
         <div class="history-btns">
           <button class="btn btn-xs btn-primary" data-act="word">Word</button>
           <button class="btn btn-xs btn-secondary" data-act="latex">TeX</button>
@@ -435,29 +603,69 @@ function renderHistory() {
   });
 }
 
+function applyMetrics(data) {
+  const engNames = { pp_formulanet: "PP-FormulaNet+ L", texteller: "TexTeller", vlm: "VLM" };
+  if (data.engine) {
+    $("metricEngine").textContent = engNames[data.engine] || data.engine;
+    $("metricEngine").classList.remove("hidden");
+  } else {
+    $("metricEngine").classList.add("hidden");
+  }
+  if (typeof data.confidence === "number") {
+    $("metricConf").textContent = `${(data.confidence * 100).toFixed(1)}%`;
+    $("metricConf").classList.remove("hidden");
+  } else {
+    $("metricConf").classList.add("hidden");
+  }
+  if (typeof data.elapsed_ms === "number") {
+    $("metricTime").textContent = `${Math.round(data.elapsed_ms)} ms`;
+    $("metricTime").classList.remove("hidden");
+  }
+  if (typeof data.tokens === "number") {
+    $("metricTokens").textContent = `${data.tokens} tok`;
+    $("metricTokens").classList.remove("hidden");
+  }
+  const warns = Array.isArray(data.warnings) ? data.warnings : [];
+  if (warns.length) {
+    $("metricWarn").textContent = t("syntaxWarn");
+    $("metricWarn").title = warns.join("; ");
+    $("metricWarn").classList.remove("hidden");
+  } else {
+    $("metricWarn").classList.add("hidden");
+  }
+}
+
 async function recognizeBlob(blob, { autoCopy = true } = {}) {
+  if (state.engine === "vlm" && (!state.vlmBaseUrl || !state.vlmModel)) {
+    toast(t("vlmNotConfigured"), "err");
+    openVlmModal();
+    throw new Error(t("vlmNotConfigured"));
+  }
   const fd = new FormData();
   fd.append("file", blob, "formula.png");
-  fd.append("beams", $("optBeams").checked ? "3" : "1");
+  fd.append("engine", state.engine);
+  fd.append("enhance", $("optEnhance").checked ? "true" : "false");
+  fd.append("beams", state.engine === "texteller" && $("optBeams").checked ? "3" : "1");
   fd.append("keep_style", $("optStyle").checked ? "true" : "false");
+  if (state.engine === "vlm") {
+    fd.append("vlm_base_url", state.vlmBaseUrl);
+    fd.append("vlm_api_key", state.vlmApiKey);
+    fd.append("vlm_model", state.vlmModel);
+  }
 
   const res = await fetch("/api/recognize", { method: "POST", body: fd });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
   $("latexInput").value = data.latex;
-  $("metricConf").textContent = `${(data.confidence * 100).toFixed(1)}%`;
-  $("metricTime").textContent = `${Math.round(data.elapsed_ms)} ms`;
-  $("metricTokens").textContent = `${data.tokens} tok`;
-  $("metricConf").classList.remove("hidden");
-  $("metricTime").classList.remove("hidden");
-  $("metricTokens").classList.remove("hidden");
+  applyMetrics(data);
 
   await renderFormula(data.latex);
   const thumb = await makeThumbDataUrl(blob);
   addHistoryItem({
     latex: data.latex,
     conf: data.confidence,
+    engine: data.engine,
     thumb,
     ts: Date.now(),
   });
@@ -592,6 +800,113 @@ function setupCropper() {
   };
   container.addEventListener("pointerup", endDrag);
   container.addEventListener("pointercancel", endDrag);
+}
+
+function openVlmModal() {
+  $("vlmBaseUrl").value = state.vlmBaseUrl;
+  $("vlmModel").value = state.vlmModel;
+  $("vlmApiKey").value = state.vlmApiKey;
+  $("vlmModal").classList.remove("hidden");
+}
+
+let watchPoller = null;
+
+function applyWatchUI(enabled) {
+  state.watchEnabled = !!enabled;
+  $("watchToggleBtn").classList.toggle("active", state.watchEnabled);
+  $("watchToggleText").textContent = state.watchEnabled ? t("watchOn") : t("watchOff");
+  if (state.watchEnabled && !watchPoller) {
+    watchPoller = setInterval(pollWatchStatus, 1200);
+  } else if (!state.watchEnabled && watchPoller) {
+    clearInterval(watchPoller);
+    watchPoller = null;
+  }
+}
+
+async function handleWatchLatest(latest) {
+  if (!latest || !latest.ts || latest.ts === state.lastWatchTs) return;
+  state.lastWatchTs = latest.ts;
+  if (latest.error) {
+    toast(latest.error, "err");
+    return;
+  }
+  if (latest.image_b64) {
+    const bin = atob(latest.image_b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: "image/png" });
+    showPreviewBlob(blob);
+    const thumb = await makeThumbDataUrl(blob);
+    addHistoryItem({ latex: latest.latex, conf: latest.confidence, engine: latest.engine, thumb, ts: Date.now() });
+  }
+  $("latexInput").value = latest.latex || "";
+  applyMetrics(latest);
+  await renderFormula(latest.latex || "");
+  toast(t("watchSynced"));
+}
+
+async function pollWatchStatus() {
+  try {
+    const res = await fetch("/api/watch/status");
+    if (res.status === 403) {
+      $("watchToggleBtn").classList.add("hidden");
+      applyWatchUI(false);
+      return;
+    }
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.supported) {
+      $("watchToggleBtn").classList.add("hidden");
+      return;
+    }
+    applyWatchUI(data.enabled);
+    if (data.latest) await handleWatchLatest(data.latest);
+  } catch {
+    // ignore transient poll error
+  }
+}
+
+async function toggleWatch() {
+  try {
+    const res = await fetch("/api/watch/toggle", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        enabled: !state.watchEnabled,
+        format: "word",
+        engine: state.engine,
+        enhance: $("optEnhance").checked,
+        vlm_base_url: state.vlmBaseUrl,
+        vlm_api_key: state.vlmApiKey,
+        vlm_model: state.vlmModel,
+      }),
+    });
+    if (res.status === 403) {
+      $("watchToggleBtn").classList.add("hidden");
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    applyWatchUI(data.enabled);
+    toast(data.enabled ? t("watchStarted") : t("watchStopped"));
+  } catch (e) {
+    toast(String(e.message || e), "err");
+  }
+}
+
+async function initServerCapabilities() {
+  try {
+    const res = await fetch("/api/info");
+    if (!res.ok) return;
+    const info = await res.json();
+    if (!info.clipboard_supported) {
+      $("watchToggleBtn").classList.add("hidden");
+    } else {
+      pollWatchStatus();
+    }
+  } catch {
+    // ignore
+  }
 }
 
 function wireEvents() {
@@ -799,8 +1114,57 @@ function wireEvents() {
   $("dlMirrorBtn").addEventListener("click", () => startModelDownload(true));
   $("dlOfficialBtn").addEventListener("click", () => startModelDownload(false));
 
+  // Engine selector, Models modal, VLM modal, Clipboard Watcher
+  $("engineSelect").addEventListener("change", async (e) => {
+    const next = e.target.value;
+    state.engine = next;
+    updateEngineUI();
+    savePrefs();
+    if (next === "vlm") {
+      if (!state.vlmBaseUrl || !state.vlmModel) openVlmModal();
+      return;
+    }
+    await selectLocalModel(next);
+  });
+
+  $("modelsBtn").addEventListener("click", () => {
+    $("modelsModal").classList.remove("hidden");
+    loadModelsModal();
+  });
+  $("closeModelsBtn").addEventListener("click", () => $("modelsModal").classList.add("hidden"));
+  $("modelsModal").addEventListener("click", (e) => {
+    if (e.target === $("modelsModal")) $("modelsModal").classList.add("hidden");
+  });
+
+  $("vlmBtn").addEventListener("click", openVlmModal);
+  $("closeVlmBtn").addEventListener("click", () => $("vlmModal").classList.add("hidden"));
+  $("vlmModal").addEventListener("click", (e) => {
+    if (e.target === $("vlmModal")) $("vlmModal").classList.add("hidden");
+  });
+  $("vlmPresets").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-preset]");
+    if (!btn) return;
+    const p = VLM_PRESETS[btn.getAttribute("data-preset")];
+    if (p) {
+      $("vlmBaseUrl").value = p.baseUrl;
+      $("vlmModel").value = p.model;
+    }
+  });
+  $("saveVlmBtn").addEventListener("click", () => {
+    state.vlmBaseUrl = $("vlmBaseUrl").value.trim();
+    state.vlmModel = $("vlmModel").value.trim();
+    state.vlmApiKey = $("vlmApiKey").value.trim();
+    state.engine = "vlm";
+    updateEngineUI();
+    savePrefs();
+    $("vlmModal").classList.add("hidden");
+    toast(t("vlmSaved"));
+  });
+
+  $("watchToggleBtn").addEventListener("click", toggleWatch);
+
   // Preferences, Theme, Lang, Modal, Keyboard shortcut
-  ["optBeams", "optStyle", "optAutoWord"].forEach((id) => $(id).addEventListener("change", savePrefs));
+  ["optEnhance", "optBeams", "optStyle", "optAutoWord"].forEach((id) => $(id).addEventListener("change", savePrefs));
   $("themeBtn").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     applyTheme();
@@ -809,6 +1173,7 @@ function wireEvents() {
   $("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
     applyLang();
+    applyWatchUI(state.watchEnabled);
     renderHistory();
     pollHealth();
     savePrefs();
@@ -825,6 +1190,8 @@ function wireEvents() {
       $("copyWordBtn").click();
     } else if (e.key === "Escape") {
       $("guideModal").classList.add("hidden");
+      $("modelsModal").classList.add("hidden");
+      $("vlmModal").classList.add("hidden");
     }
   });
 }
@@ -832,7 +1199,9 @@ function wireEvents() {
 loadPrefs();
 applyTheme();
 applyLang();
+updateEngineUI();
 loadHistory();
 setupCropper();
 wireEvents();
 pollHealth();
+initServerCapabilities();

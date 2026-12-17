@@ -30,6 +30,17 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <select class="select-pill" id="engineSelect" title="选择识别引擎">
+        <option value="pp_formulanet">PP-FormulaNet+ L (推荐)</option>
+        <option value="texteller">TexTeller (轻量/Beam)</option>
+        <option value="vlm">VLM 大模型 API</option>
+      </select>
+      <button class="btn btn-watch btn-sm" id="watchToggleBtn" title="后台自动识别系统截图并复制 Word 公式">
+        <span class="watch-dot"></span>
+        <span id="watchToggleText" data-i18n="watchOff">截图自动进 Word</span>
+      </button>
+      <button class="btn btn-ghost btn-sm" id="vlmBtn" data-i18n="vlmBtn">VLM 设置</button>
+      <button class="btn btn-ghost btn-sm" id="modelsBtn" data-i18n="modelsBtn">模型</button>
       <div class="status-pill" id="healthPill" title="Engine Status">
         <span class="dot" id="healthDot"></span>
         <span id="healthText">连接中...</span>
@@ -46,7 +57,7 @@
     <section class="card model-banner hidden" id="modelBanner">
       <div class="model-banner-head">
         <div>
-          <h2 data-i18n="modelSetupTitle">首次启动需下载公式识别模型权重（约 1.2 GB，仅需一次）</h2>
+          <h2 id="modelSetupTitle" data-i18n="modelSetupTitle">需要下载本地识别模型权重（支持断点续传，仅需一次）</h2>
           <p class="model-banner-desc">
             <span data-i18n="modelSetupDesc">模型将保存在本地目录并支持断点续传，下载完成后即可 100% 离线使用：</span>
             <code id="modelDirPath"></code>
@@ -103,6 +114,10 @@
 
       <div class="options-row">
         <label class="toggle">
+          <input type="checkbox" id="optEnhance" />
+          <span data-i18n="optEnhance">图像增强 (模糊/深色图)</span>
+        </label>
+        <label class="toggle" id="optBeamsWrap">
           <input type="checkbox" id="optBeams" />
           <span data-i18n="optBeams">高精度模式 (Beam=3)</span>
         </label>
@@ -140,9 +155,11 @@
       <div class="card-head">
         <h2 data-i18n="outputTitle">识别结果与 Word 导出</h2>
         <div class="metrics" id="metrics">
+          <span class="pill pill-engine hidden" id="metricEngine"></span>
           <span class="pill hidden" id="metricConf"></span>
           <span class="pill hidden" id="metricTime"></span>
           <span class="pill hidden" id="metricTokens"></span>
+          <span class="pill pill-warn hidden" id="metricWarn"></span>
         </div>
       </div>
 
@@ -233,6 +250,54 @@
           <li><strong>If Word pastes raw XML / text</strong><br/>In Word <i>File → Options → Advanced → Cut, copy, and paste</i>, set <i>Pasting from other programs</i> to <i>Keep Source Formatting</i> or <i>Merge Formatting</i>, or pick <i>Keep Text Only</i> from the paste options popup so Word parses the clipboard MathML.</li>
           <li><strong>Method 2: Word Rich Text (OMML) &amp; .docx Export</strong><br/>Use <b>Word Rich Text (OMML)</b> for PowerPoint / OneNote, or click <b>Export .docx</b> / <b>Export All .docx</b> to generate a native Word document directly.</li>
         </ol>
+      </div>
+    </div>
+  </div>
+
+  <!-- Models Manager Modal -->
+  <div class="modal-backdrop hidden" id="modelsModal" role="dialog" aria-modal="true" aria-labelledby="modelsModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modelsModalTitle" data-i18n="modelsModalTitle">本地识别模型管理 (100% 离线 ONNX)</h3>
+        <button class="btn btn-ghost btn-xs" id="closeModelsBtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-note" data-i18n="modelsModalNote">模型仅保存于本地，支持随时切换引擎，按需下载。</p>
+        <div id="modelsList" class="models-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VLM API Settings Modal -->
+  <div class="modal-backdrop hidden" id="vlmModal" role="dialog" aria-modal="true" aria-labelledby="vlmModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="vlmModalTitle" data-i18n="vlmModalTitle">视觉大模型 (VLM) 辅助识别设置</h3>
+        <button class="btn btn-ghost btn-xs" id="closeVlmBtn">✕</button>
+      </div>
+      <div class="modal-body vlm-form">
+        <p class="modal-note" data-i18n="vlmModalNote">支持任何 OpenAI 兼容视觉接口（如 Ollama 本地 Qwen2.5-VL、阿里云百炼、SiliconFlow、OpenRouter）。密钥仅保存在当前浏览器。</p>
+        <div class="preset-bar" id="vlmPresets">
+          <button type="button" class="btn btn-xs btn-secondary" data-preset="ollama">Ollama 本地 (免费)</button>
+          <button type="button" class="btn btn-xs btn-secondary" data-preset="dashscope">阿里云百炼 Qwen-VL</button>
+          <button type="button" class="btn btn-xs btn-secondary" data-preset="siliconflow">SiliconFlow</button>
+          <button type="button" class="btn btn-xs btn-secondary" data-preset="openrouter">OpenRouter</button>
+        </div>
+        <label class="field">
+          <span>Base URL</span>
+          <input type="url" id="vlmBaseUrl" placeholder="http://127.0.0.1:11434/v1" />
+        </label>
+        <label class="field">
+          <span>Model ID</span>
+          <input type="text" id="vlmModel" placeholder="qwen2.5vl:7b" />
+        </label>
+        <label class="field">
+          <span>API Key <small data-i18n="vlmKeyHint">(Ollama 本地可留空)</small></span>
+          <input type="password" id="vlmApiKey" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-primary" id="saveVlmBtn" data-i18n="saveVlmBtn">保存并启用 VLM</button>
+        </div>
       </div>
     </div>
   </div>
