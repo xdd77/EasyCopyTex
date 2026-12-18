@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-18
+
+### Added
+- **Global Screenshot-to-Word Hotkey (`Alt+Shift+S`) & One-Click UI Capture**: Added `POST /api/capture` (localhost-guarded), topbar **「截图识别」** (`#captureBtn`), system tray action **「截图识别 → Word (Alt+Shift+S)」**, Windows system-wide `Alt+Shift+S` hotkey registration, and native OS toast notifications when background recognition copies a formula to Word.
+- **Publication-Grade LaTeX Tidying (`tidy_latex`)**: Automatically compacts noisy tokenizer spacing emitted by `PP-FormulaNet+ L` / SPM decoders (`\operatorname*{ l i m }` + `\underset` → `\lim_{x \to 0}`, `_ {` → `_{`, `{ = }` → `=`, `d x` → `dx`) while keeping literal `\text{...}` spans and matrix/cases line breaks intact.
+- **Universal INT8 Quantization & Precision Selection**: Extended `easycopytex quantize` and `PPFormulaNetOnnx` precision selection (`ECT_PRECISION=auto|fp32|int8`, defaulting cleanly to FP32).
+
+### Fixed
+- **Desktop Archive Temp Guard & Resilient Single-Instance Check**: Blocks accidental launches directly inside archive preview temp folders (`Temp/BNZ.`, `Temp/Rar$`, `Temp/7z`, etc.) with a helpful extraction dialog, and upgrades `_find_running_instance` to check both `/api/health` (`ui_ready`) and `GET /` so stale/broken instances never serve a blank page.
+
 ## [2.0.0] - 2026-12-17
 
 ### Added

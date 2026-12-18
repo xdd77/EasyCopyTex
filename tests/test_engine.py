@@ -18,6 +18,7 @@ from easycopytex.engine.postprocess import (
     postprocess,
     remove_style,
     repair_latex,
+    tidy_latex,
     to_web_tex,
 )
 from easycopytex.engine.preprocess import (
@@ -219,3 +220,34 @@ def test_pp_formulanet_onnx_gaussian():
     assert pred.warnings == []
     assert r"\int" in pred.latex
     assert r"\pi" in pred.latex
+
+
+def test_tidy_latex_and_archive_guard_and_quantize_targets(tmp_path):
+    gauss = tidy_latex(r"\int _ { 0 } ^ { \infty } e ^ { - x ^ { 2 } } d x = { \frac { \sqrt { \pi } } { 2 } }")
+    assert gauss == r"\int_{0}^{\infty} e^{-x^{2}} dx = {\frac{\sqrt{\pi}}{2}}"
+
+    basel = tidy_latex(r"\sum _ { n = 1 } ^ { \infty } { \frac { 1 } { n ^ { 2 } } } { = } { \frac { \pi ^ { 2 } } { 6 } }")
+    assert basel == r"\sum_{n = 1}^{\infty}{\frac{1}{n^{2}}} = {\frac{\pi^{2}}{6}}"
+
+    lim = postprocess(r"{ \underset { x \to 0 } { \operatorname* { l i m } } } { \frac { \sin x } { x } } = 1")
+    assert lim == r"\lim_{x \to 0}{\frac{\sin x}{x}} = 1"
+
+    txt = tidy_latex(r"\text { when  x > 0 } , x \in ( 0 , 1 )")
+    assert r"\text{ when  x > 0 }, x \in (0, 1)" == txt
+
+    from easycopytex.desktop import _is_archive_temp_path
+    assert _is_archive_temp_path(Path(r"C:\Users\u\AppData\Local\Temp\BNZ.6b23\EasyCopyTex\EasyCopyTex.exe")) is True
+    assert _is_archive_temp_path(Path(r"C:\Users\u\AppData\Local\Temp\Rar$DIa0.123\EasyCopyTex.exe")) is True
+    assert _is_archive_temp_path(Path(r"C:\Users\u\AppData\Local\Temp\7zO123\EasyCopyTex.exe")) is True
+    assert _is_archive_temp_path(Path(r"D:\Tools\EasyCopyTex\EasyCopyTex.exe")) is False
+
+    from easycopytex.quantize import quantization_targets
+    pp_dir = tmp_path / "pp"
+    pp_dir.mkdir()
+    (pp_dir / "encoder.onnx").write_bytes(b"")
+    assert quantization_targets(pp_dir)[0] == ("encoder.onnx", "encoder.int8.onnx")
+
+    tt_dir = tmp_path / "tt"
+    tt_dir.mkdir()
+    (tt_dir / "encoder_model.onnx").write_bytes(b"")
+    assert quantization_targets(tt_dir)[0] == ("encoder_model.onnx", "encoder_model.int8.onnx")

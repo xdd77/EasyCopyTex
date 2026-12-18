@@ -55,10 +55,12 @@ def test_health_info_and_web_ui():
         assert h.status_code == 200
         assert h.json()["status"] == "ok"
         assert h.json()["model_loaded"] is True
+        assert h.json()["ui_ready"] is True
 
         info = client.get("/api/info")
         assert info.status_code == 200
         assert info.json()["auth_required"] is False
+        assert "capture_supported" in info.json()
 
         ui = client.get("/")
         assert ui.status_code == 200
@@ -203,6 +205,33 @@ def test_watch_endpoints_and_localhost_guard(monkeypatch):
         t2 = client.post("/api/watch/toggle", json={"enabled": False})
         assert t2.status_code == 200
         assert t2.json()["enabled"] is False
+
+
+def test_capture_endpoint_and_localhost_guard(monkeypatch):
+    calls: list[bool] = []
+    monkeypatch.setattr("easycopytex.server.app.capture_supported", lambda: True)
+    monkeypatch.setattr("easycopytex.server.app.trigger_system_screenshot", lambda: calls.append(True) or True)
+
+    class StubWatcher(ClipboardWatcher):
+        def start(self, fmt: str | None = None) -> None:
+            if fmt:
+                self._fmt = fmt
+            self._enabled = True
+
+        def stop(self) -> None:
+            self._enabled = False
+
+    watcher = StubWatcher(lambda b: None)  # type: ignore[arg-type]
+    settings = Settings(web_dir=ROOT / "web", lazy_load=True, trust_proxy=True)
+    app = create_app(settings=settings, model=FakeEngine(), watcher=watcher)  # type: ignore[arg-type]
+    with TestClient(app) as client:
+        assert client.post("/api/capture", headers={"X-Forwarded-For": "203.0.113.9"}).status_code == 403
+        res = client.post("/api/capture", json={"format": "word", "enhance": True})
+        assert res.status_code == 200
+        body = res.json()
+        assert body["triggered"] is True
+        assert body["watch"]["enabled"] is True
+        assert len(calls) == 1
 
 
 def test_recognize_enhance_and_vlm_error():

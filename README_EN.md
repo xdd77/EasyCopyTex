@@ -59,9 +59,9 @@ It provides **one-click & automatic background "Screenshot → Word" clipboard s
   - **TexTeller (Hot-Swappable)**: 448px ViT+TrOCR engine with beam search and token confidence scores.
   - **VLM Vision API**: Connect local Ollama (`qwen2.5vl:7b`), Alibaba DashScope (`qwen-vl-max`), SiliconFlow, or OpenRouter (credentials saved only in browser `localStorage` or server env vars).
 - **Zero-Friction "Screenshot → Word"**:
-  - Enable **Screenshot → Word** in the Web UI, the system tray, or `easycopytex watch --format word`: every OS screenshot automatically converts to clean Word-ready MathML for direct `Ctrl+V` pasting into Word, WPS, or MathType.
+  - **Global Hotkey (`Alt+Shift+S`) & One-Click Capture**: Press `Alt+Shift+S` anywhere on Windows, trigger **Snip → Word** in the Web UI / System Tray, or keep **Watching Clipboard** (`easycopytex watch --format word`) active. Snips convert directly to Word-ready MathML with desktop toast alerts — just `Ctrl+V` in Word, WPS, or MathType.
   - **Copy for Word (`Ctrl+Shift+C`)**, **Word Rich Text (OMML)**, and **`.docx` Export** work 100% offline with vendored MathJax 3 and `mathml2omml`.
-- **Smart Enhancement & Auto-Retry**: 2x upscale + adaptive binarization (`--enhance`), dark-mode inversion, transparent PNG compositing, and automatic LaTeX syntax check/repair with retry.
+- **Smart Enhancement & Clean LaTeX Output**: 2x upscale + adaptive binarization (`--enhance`), dark-mode inversion, transparent PNG compositing, automatic LaTeX syntax tidying (`tidy_latex`), and syntax-aware retry.
 
 ## Benchmarks (`linxy/LaTeX_OCR`, CPU FP32)
 
@@ -78,8 +78,8 @@ It provides **one-click & automatic background "Screenshot → Word" clipboard s
 
 ### Option 1: Standalone Desktop App (Recommended)
 
-Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.0.0-win64.zip`), unzip, and double-click **`EasyCopyTex.exe`**:
-- Runs in a dedicated app window + system tray icon (including **Clipboard Screenshot → Word** toggle).
+Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.1.0-win64.zip`), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
+- Runs in a dedicated app window + system tray icon with global **`Alt+Shift+S` Snip → Word** hotkey, desktop toast notifications, and archive temp-folder launch protection.
 - On first launch, click one button inside the UI to download `PP-FormulaNet+ L` ONNX weights (~697 MB, supports `hf-mirror.com`), then work 100% offline.
 
 To build the desktop bundle yourself:
@@ -115,7 +115,7 @@ docker compose up -d --build
 ## CLI Commands
 
 - `easycopytex download [--model pp_formulanet|texteller|all] [--mirror]` — multi-connection model downloader
-- `easycopytex quantize --model-dir models/texteller` — dynamic INT8 encoder quantization
+- `easycopytex quantize --model-dir models/pp_formulanet` — dynamic INT8 quantization (`PP-FormulaNet+ L` or `TexTeller`; enable via `ECT_PRECISION=int8`)
 - `easycopytex serve [--engine pp_formulanet|texteller] [--host 0.0.0.0] [--port 8000]` — run Web UI & FastAPI server
 - `easycopytex recognize img.png [--engine auto|pp_formulanet|texteller|vlm] [--enhance] [--format word|latex] [--copy]` — recognize images from terminal
 - `easycopytex watch [--format word|latex]` — monitor OS clipboard for screenshots and auto-copy Word MathML or LaTeX

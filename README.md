@@ -63,10 +63,10 @@
   - **TexTeller（热切换备选）**：448px 通用/手写公式引擎，支持 Beam Search（`beams=3`）与 token 置信度输出。
   - **VLM 视觉大模型辅助**：支持任意 OpenAI 兼容视觉接口（如 Ollama 本地 `qwen2.5vl`、Qwen-VL-Max、SiliconFlow、OpenRouter），密钥仅存本地浏览器或服务端环境变量。
 - **截图即进 Word（零操作成本替代 MathType）**：
-  - **后台剪贴板自动同步**：在 Web UI 顶栏开启 **「截图自动进 Word」**、系统托盘勾选 **「监听截图自动复制到 Word」** 或运行 `easycopytex watch`，按 `Win+Shift+S` / `Cmd+Ctrl+Shift+4` 截图后即自动识别并写入标准 Word 公式 MathML，切到 Word 直接 `Ctrl+V` 即可编辑。
+  - **全局快捷键 & 一键截图直出**：支持在任意界面按桌面全局快捷键 **`Alt+Shift+S`**、在系统托盘选择 **「截图识别 → Word」**，或在 Web UI 顶栏点击 **「✂ 截图识别」** 直接呼出系统框选；截图完成即自动识别、写回标准 Word 公式并弹出桌面通知，切到 Word 直接 **`Ctrl+V`** 即可编辑（也可开启后台持续监听 `Win+Shift+S` / `easycopytex watch`）。
   - **复制到 Word (推荐)**（快捷键 `Ctrl+Shift+C`）：输出规范化的标准 Presentation MathML，在 Microsoft Word、WPS Office、MathType 中按 `Ctrl+V` 直接生成可双击编辑的原生公式，积分、求和、矩阵等复杂排版完整还原。
   - **Word 富文本 (OMML) & `.docx` 导出**：本地转换 OMML 兼容 PowerPoint / OneNote，支持单个或历史记录批量导出原生 `.docx`。
-- **智能图像增强 & 语法自动纠错重试**：内置模糊/低对比度图像 `2x` 超分二值化增强（`--enhance` / 页面勾选）、透明图合成、暗黑截图自动反色，以及 LaTeX 括号/环境缺失自动修复与重识别。
+- **智能图像增强 & 排版级 LaTeX 自动清理**：内置模糊/低对比度图像 `2x` 超分二值化增强（`--enhance` / 页面勾选）、暗黑截图自动反色、出版级 LaTeX 语法规范化（自动清理多余空格与算子写法）以及错误语法自动重试。
 - **零外部 CDN、100% 本地闭环**：MathJax 3 (`tex-svg-full.js`) 与 `mathml2omml` 均随项目本地托管，内网/离线环境完整可用。
 - **全形态开箱即用**：桌面端 (`EasyCopyTex.exe` + 托盘)、Web UI (`/`)、CLI (`serve` / `download` / `recognize` / `watch` / `quantize`)、FastAPI REST API (`/api/docs`) 及 CPU / GPU Docker。
 
@@ -108,11 +108,11 @@
 
 ### 方式一：直接下载免安装桌面应用（推荐普通用户）
 
-无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.0.0-win64.zip`）：
+无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.1.0-win64.zip`）：
 
-1. 解压后双击 **`EasyCopyTex.exe`**（后台驻留系统托盘，自动打开独立应用窗口）。
+1. **完整解压到一个固定文件夹**后双击 **`EasyCopyTex.exe`**（内置压缩包临时目录防误点保护与系统托盘图标）。
 2. 首次打开会提示下载默认的 **`PP-FormulaNet+ L`** 高精度权重（约 697 MB），点击 **「中国大陆加速下载 (hf-mirror)」** 或 **「Hugging Face 官方下载」**，完成后即可 100% 离线使用；也可在顶栏 **「模型」** 中按需下载切换 `TexTeller`。
-3. 开启顶栏或系统托盘的 **「截图自动进 Word」**，之后每次使用 `Win+Shift+S` 截图即可直接在 Word / WPS / MathType 中按 `Ctrl+V` 粘贴原生可编辑公式！
+3. 随时按全局快捷键 **`Alt+Shift+S`**（或点击顶栏 **「截图识别」**）框选屏幕公式，识别完成后系统会弹出提示，直接在 Word / WPS / MathType 中按 `Ctrl+V` 粘贴原生可编辑公式！
 
 > 自行打包桌面应用可执行：`pip install -e ".[desktop]"` 后运行 `python scripts/build_app.py`（产物输出至 `release/`）。
 
@@ -145,10 +145,11 @@ easycopytex download --model texteller --mirror
 easycopytex download --model all --mirror
 ```
 
-可选：对 TexTeller 生成动态 INT8 量化编码器（可在启动时设置 `ECT_PRECISION=int8`）：
+可选：对 `PP-FormulaNet+ L` 或 `TexTeller` 生成动态 INT8 量化编码器（可在启动时设置 `ECT_PRECISION=int8` 启用）：
 
 ```bash
-easycopytex quantize --model-dir models/texteller
+easycopytex quantize --model-dir models/pp_formulanet
+# 或: easycopytex quantize --model-dir models/texteller
 ```
 
 ### 3. 启动 Web 服务
