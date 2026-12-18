@@ -1,7 +1,8 @@
-"""Dynamic INT8 quantization for TexTeller ONNX models.
+"""Dynamic INT8 quantization for EasyCopyTex ONNX models (PP-FormulaNet+ L & TexTeller).
 
 Usage:
     python -m easycopytex quantize
+    python -m easycopytex quantize --model-dir models/pp_formulanet
 """
 
 from __future__ import annotations
@@ -9,7 +10,23 @@ from __future__ import annotations
 import logging
 from pathlib import Path
 
+from .config import detect_model_kind
+
 log = logging.getLogger(__name__)
+
+
+def quantization_targets(model_dir: Path) -> list[tuple[str, str]]:
+    """Return `(source_onnx, int8_onnx)` filename pairs matching the model family."""
+    kind = detect_model_kind(model_dir)
+    if kind == "pp_formulanet" or (model_dir / "encoder.onnx").is_file():
+        return [
+            ("encoder.onnx", "encoder.int8.onnx"),
+            ("decoder_model_merged.onnx", "decoder_model_merged.int8.onnx"),
+        ]
+    return [
+        ("encoder_model.onnx", "encoder_model.int8.onnx"),
+        ("decoder_model_merged.onnx", "decoder_model_merged.int8.onnx"),
+    ]
 
 
 def quantize_models(model_dir: str | Path, *, force: bool = False) -> list[Path]:
@@ -18,10 +35,7 @@ def quantize_models(model_dir: str | Path, *, force: bool = False) -> list[Path]
 
     model_dir = Path(model_dir)
     outputs: list[Path] = []
-    targets = [
-        ("encoder_model.onnx", "encoder_model.int8.onnx"),
-        ("decoder_model_merged.onnx", "decoder_model_merged.int8.onnx"),
-    ]
+    targets = quantization_targets(model_dir)
     for src_name, dst_name in targets:
         src = model_dir / src_name
         dst = model_dir / dst_name

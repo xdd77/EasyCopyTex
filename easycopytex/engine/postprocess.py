@@ -253,6 +253,155 @@ def repair_latex(latex: str) -> str:
     return s
 
 
+_TIDY_OPS = {
+    "lim", "limsup", "liminf", "sup", "inf", "max", "min",
+    "sin", "cos", "tan", "cot", "sec", "csc",
+    "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "coth",
+    "log", "ln", "lg", "exp", "det", "gcd", "lcm", "arg", "Pr",
+    "dim", "ker", "hom", "deg",
+}
+_LIMIT_OPS = {"\\lim", "\\limsup", "\\liminf", "\\sup", "\\inf", "\\max", "\\min"}
+
+
+def _read_braced(s: str, pos: int) -> tuple[str, int] | None:
+    """Read `{...}` starting at or after horizontal spaces from `pos`; return `(inner, next_idx)`."""
+    n = len(s)
+    while pos < n and s[pos] in " \t":
+        pos += 1
+    if pos >= n or s[pos] != "{":
+        return None
+    depth = 0
+    i = pos
+    while i < n:
+        ch = s[i]
+        if ch == "\\":
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return s[pos + 1 : i], i + 1
+        i += 1
+    return None
+
+
+def _collapse_operatorname(match: re.Match[str]) -> str:
+    star = match.group(1) or ""
+    tokens = match.group(2).split()
+    if tokens and all(len(t) == 1 and t.isalpha() for t in tokens):
+        name = "".join(tokens)
+    else:
+        name = " ".join(tokens)
+    if name in _TIDY_OPS:
+        return f"\\{name}"
+    return f"\\operatorname{star}{{{name}}}"
+
+
+def _collapse_underset(s: str) -> str:
+    """Collapse `[ { ] \\underset {sub} {\\lim} [ } ]` into `\\lim_{sub}` when operator accepts limits."""
+    out: list[str] = []
+    i = 0
+    n = len(s)
+    while i < n:
+        wrapped = False
+        idx = i
+        if s[i] == "{":
+            j = i + 1
+            while j < n and s[j] in " \t":
+                j += 1
+            if s.startswith("\\underset", j):
+                wrapped = True
+                idx = j
+        elif s.startswith("\\underset", i):
+            idx = i
+        else:
+            out.append(s[i])
+            i += 1
+            continue
+
+        arg1 = _read_braced(s, idx + len("\\underset"))
+        arg2 = _read_braced(s, arg1[1]) if arg1 else None
+        if arg1 and arg2:
+            sub, op = arg1[0].strip(), arg2[0].strip()
+            if op in _LIMIT_OPS:
+                end_idx = arg2[1]
+                if wrapped:
+                    k = end_idx
+                    while k < n and s[k] in " \t":
+                        k += 1
+                    if k < n and s[k] == "}":
+                        out.append(f"{op}_{{{sub}}}")
+                        i = k + 1
+                        continue
+                else:
+                    out.append(f"{op}_{{{sub}}}")
+                    i = end_idx
+                    continue
+        out.append(s[i])
+        i += 1
+    return "".join(out)
+
+
+def tidy_latex(latex: str) -> str:
+    """Clean noisy tokenizer spacing (SPM / PP-FormulaNet) while preserving meaning and line breaks."""
+    s = re.sub(r"(\\(?:text|textrm|textbf|textit))[ \t]+\{", r"\1{", latex)
+
+    # Protect literal text spans so spaces inside natural words/phrases remain intact
+    protected: list[str] = []
+    buf: list[str] = []
+    i = 0
+    n = len(s)
+    while i < n:
+        matched = False
+        for cmd in (r"\text", r"\textrm", r"\textbf", r"\textit"):
+            if s.startswith(cmd, i) and i + len(cmd) < n and s[i + len(cmd)] == "{":
+                span = _read_braced(s, i + len(cmd))
+                if span is not None:
+                    token = f"__ECT_TXT_{len(protected)}__"
+                    protected.append(f"{cmd}{{{span[0]}}}")
+                    buf.append(token)
+                    i = span[1]
+                    matched = True
+                    break
+        if not matched:
+            buf.append(s[i])
+            i += 1
+    s = "".join(buf)
+
+    s = re.sub(r"\\operatorname(\*?)[ \t]*\{([^{}]+)\}", _collapse_operatorname, s)
+    s = _collapse_underset(s)
+    s = re.sub(r"(?<=[}\w\)\]])\s*\{\s*([=+-])\s*\}(?=\s*[{\\\w(\[])", r" \1 ", s)
+
+    cleaned_lines: list[str] = []
+    for line in s.splitlines():
+        line = re.sub(r"[ \t]+([_^])[ \t]*", r"\1", line)
+        line = re.sub(r"([_^])[ \t]+", r"\1", line)
+        line = re.sub(r"(\\[a-zA-Z]+)[ \t]+\{", r"\1{", line)
+        line = re.sub(r"\{[ \t]+", "{", line)
+        line = re.sub(r"[ \t]+\}", "}", line)
+        line = re.sub(r"\}[ \t]+\{", "}{", line)
+        line = re.sub(r"\([ \t]+", "(", line)
+        line = re.sub(r"[ \t]+\)", ")", line)
+        line = re.sub(r"\[[ \t]+", "[", line)
+        line = re.sub(r"[ \t]+\]", "]", line)
+        line = re.sub(r"[ \t]*,[ \t]*", ", ", line)
+        line = re.sub(
+            r"([{\(\[,=])[ \t]*([+-])[ \t]+",
+            lambda m: f"= {m.group(2)}" if m.group(1) == "=" else f"{m.group(1)}{m.group(2)}",
+            line,
+        )
+        line = re.sub(r"(?<![a-zA-Z\\])d[ \t]+([xyzutvw])(?=[ \t]*(?:[=+\-,\)\]}]|$))", r"d\1", line)
+        line = re.sub(r"[ \t]{2,}", " ", line).strip()
+        cleaned_lines.append(line)
+    s = "\n".join(cleaned_lines)
+
+    for idx, val in enumerate(protected):
+        s = s.replace(f"__ECT_TXT_{idx}__", val)
+    return s
+
+
 def postprocess(raw: str, keep_style: bool = False, *, repair: bool = True) -> str:
     """Full post-processing pipeline used by the recognition engine."""
     s = raw.strip()
@@ -264,6 +413,7 @@ def postprocess(raw: str, keep_style: bool = False, *, repair: bool = True) -> s
     s = to_web_tex(s, keep_style=keep_style)
     if not keep_style:
         s = remove_style(s)
+    s = tidy_latex(s)
     if repair:
         s = repair_latex(s)
     s = add_newlines(s)

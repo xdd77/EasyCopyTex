@@ -103,7 +103,15 @@ class PPFormulaNetOnnx:
 
     @staticmethod
     def _pick(model_dir: Path, candidates: tuple[str, ...]) -> Path:
-        for name in candidates:
+        prec = os.environ.get("ECT_PRECISION", "auto").lower()
+        if prec == "fp32":
+            ordered = [c for c in candidates if ".int8." not in c]
+        elif prec == "int8":
+            ordered = [c for c in candidates if ".int8." in c] + [c for c in candidates if ".int8." not in c]
+        else:
+            # Default to FP32 when both exist so accuracy stays at SOTA; fall back to INT8 if only INT8 is present.
+            ordered = [c for c in candidates if ".int8." not in c] + [c for c in candidates if ".int8." in c]
+        for name in ordered:
             p = model_dir / name
             if p.is_file():
                 return p
