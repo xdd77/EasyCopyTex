@@ -29,6 +29,8 @@ const I18N = {
     optAutoWord: "识别后自动复制到 Word",
     watchOff: "截图自动进 Word",
     watchOn: "监听截图中 · 直出 Word",
+    captureBtn: "截图识别",
+    captureStarted: "请框选公式区域，完成后将自动识别并复制到 Word",
     vlmBtn: "VLM 设置",
     modelsBtn: "模型",
     modelsModalTitle: "本地识别模型管理 (100% 离线 ONNX)",
@@ -93,6 +95,8 @@ const I18N = {
     optAutoWord: "Auto-copy for Word",
     watchOff: "Screenshot → Word",
     watchOn: "Watching Clipboard...",
+    captureBtn: "Snip → Word",
+    captureStarted: "Select a formula region — it will auto-copy for Word",
     vlmBtn: "VLM Setup",
     modelsBtn: "Models",
     modelsModalTitle: "Local ONNX Models (100% Offline)",
@@ -850,6 +854,7 @@ async function pollWatchStatus() {
     const res = await fetch("/api/watch/status");
     if (res.status === 403) {
       $("watchToggleBtn").classList.add("hidden");
+      $("captureBtn").classList.add("hidden");
       applyWatchUI(false);
       return;
     }
@@ -894,11 +899,39 @@ async function toggleWatch() {
   }
 }
 
+async function triggerCapture() {
+  try {
+    const res = await fetch("/api/capture", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        format: "word",
+        engine: state.engine,
+        enhance: $("optEnhance").checked,
+        vlm_base_url: state.vlmBaseUrl,
+        vlm_api_key: state.vlmApiKey,
+        vlm_model: state.vlmModel,
+      }),
+    });
+    if (res.status === 403 || res.status === 501) {
+      $("captureBtn").classList.add("hidden");
+      return;
+    }
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    if (data.watch) applyWatchUI(data.watch.enabled);
+    toast(t("captureStarted"));
+  } catch (e) {
+    toast(String(e.message || e), "err");
+  }
+}
+
 async function initServerCapabilities() {
   try {
     const res = await fetch("/api/info");
     if (!res.ok) return;
     const info = await res.json();
+    if (!info.capture_supported) $("captureBtn").classList.add("hidden");
     if (!info.clipboard_supported) {
       $("watchToggleBtn").classList.add("hidden");
     } else {
@@ -1161,6 +1194,7 @@ function wireEvents() {
     toast(t("vlmSaved"));
   });
 
+  $("captureBtn").addEventListener("click", triggerCapture);
   $("watchToggleBtn").addEventListener("click", toggleWatch);
 
   // Preferences, Theme, Lang, Modal, Keyboard shortcut

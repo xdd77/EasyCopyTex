@@ -20,7 +20,7 @@ from .. import __version__
 from ..config import Settings
 from ..download import MODEL_CATALOG, download as download_models
 from ..engine import EngineManager, ImageError, VlmError
-from ..watcher import ClipboardWatcher, clipboard_supported
+from ..watcher import ClipboardWatcher, capture_supported, clipboard_supported, trigger_system_screenshot
 
 log = logging.getLogger("easycopytex")
 
@@ -325,6 +325,7 @@ def create_app(
         return {
             "status": status,
             "version": __version__,
+            "ui_ready": (settings.web_dir / "index.html").is_file(),
             "active_model": active_id,
             "model_loaded": m is not None,
             "model_ready": ready,
@@ -489,6 +490,7 @@ def create_app(
             "max_batch": settings.max_batch,
             "vlm_configured": bool(settings.vlm_base_url and settings.vlm_model),
             "clipboard_supported": clipboard_supported(),
+            "capture_supported": capture_supported(),
         }
 
     @app.get("/api/watch/status", tags=["watch"])
@@ -530,6 +532,38 @@ def create_app(
         else:
             clip_watcher.stop()
         return clip_watcher.status()
+
+    @app.post("/api/capture", tags=["watch"])
+    async def capture_screenshot(request: Request):
+        """Enable clipboard watcher (default: Word format) and trigger the OS region screenshot tool."""
+        require_localhost(request)
+        if not capture_supported():
+            raise HTTPException(501, "Interactive OS screenshot capture is unavailable in this environment")
+        body: dict = {}
+        if request.headers.get("content-type", "").startswith("application/json"):
+            try:
+                parsed = await request.json()
+                if isinstance(parsed, dict):
+                    body = parsed
+            except Exception:  # noqa: BLE001
+                pass
+        fmt = str(body.get("format") or "word")
+        if fmt not in ("word", "latex", "inline", "display"):
+            raise HTTPException(422, f"invalid watch format: {fmt}")
+        if "engine" in body and body["engine"]:
+            eng = str(body["engine"]).strip()
+            if eng not in ("auto", "vlm", *MODEL_CATALOG):
+                raise HTTPException(422, f"unknown engine: {eng}")
+            watch_opts["engine"] = eng
+        if "enhance" in body:
+            watch_opts["enhance"] = parse_bool(body["enhance"], False)
+        for k in ("vlm_base_url", "vlm_api_key", "vlm_model"):
+            if k in body and isinstance(body[k], str):
+                watch_opts[k] = body[k].strip()
+
+        clip_watcher.start(fmt=fmt)
+        ok = await run_in_threadpool(trigger_system_screenshot)
+        return {"triggered": ok, "watch": clip_watcher.status()}
 
     @app.post("/api/recognize", tags=["recognition"])
     async def recognize(request: Request):

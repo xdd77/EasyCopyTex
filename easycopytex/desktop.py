@@ -23,8 +23,9 @@ from pathlib import Path
 
 import uvicorn
 
-from .config import Settings, resource_root, user_data_dir
+from .config import Settings, is_frozen, resource_root, user_data_dir
 from .server.app import create_app
+from .watcher import trigger_system_screenshot
 
 _LOCAL_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -71,6 +72,62 @@ def _setup_logging(data_dir: Path | None) -> Path | None:
     return log_path
 
 
+def _is_archive_temp_path(path: Path) -> bool:
+    """Return True if running directly from an archive preview temporary directory."""
+    norm = str(path).replace("\\", "/").lower()
+    markers = ("/temp/bnz.", "/temp/rar$", "/temp/7z", "/temp/wz", "/temp/temp1_", ".zip/")
+    return any(m in norm for m in markers)
+
+
+def _show_warning_box(title: str, message: str) -> None:
+    if sys.platform == "win32":
+        import ctypes
+
+        ctypes.windll.user32.MessageBoxW(None, message, title, 0x30)
+    else:
+        print(f"[{title}] {message}", file=sys.stderr)
+
+
+def _start_windows_hotkey(callback):
+    """Register global `Alt+Shift+S` hotkey on Windows to launch snip-to-Word."""
+    if sys.platform != "win32":
+        return lambda: None
+
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    kernel32 = ctypes.windll.kernel32
+    MOD_ALT, MOD_SHIFT, MOD_NOREPEAT = 0x0001, 0x0004, 0x4000
+    WM_HOTKEY, WM_QUIT, VK_S = 0x0312, 0x0012, 0x53
+    tid_box: list[int] = []
+
+    def loop() -> None:
+        tid_box.append(int(kernel32.GetCurrentThreadId()))
+        if not user32.RegisterHotKey(None, 1, MOD_ALT | MOD_SHIFT | MOD_NOREPEAT, VK_S):
+            logging.warning("Global hotkey Alt+Shift+S could not be registered (already in use)")
+            return
+        msg = wintypes.MSG()
+        try:
+            while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                if msg.message == WM_HOTKEY and msg.wParam == 1:
+                    try:
+                        callback()
+                    except Exception:  # noqa: BLE001
+                        logging.exception("Global hotkey callback failed")
+        finally:
+            user32.UnregisterHotKey(None, 1)
+
+    t = threading.Thread(target=loop, daemon=True)
+    t.start()
+
+    def stop() -> None:
+        if tid_box:
+            user32.PostThreadMessageW(tid_box[0], WM_QUIT, 0, 0)
+
+    return stop
+
+
 def _find_running_instance(instance_file: Path | None) -> str | None:
     if instance_file is None or not instance_file.is_file():
         return None
@@ -80,7 +137,13 @@ def _find_running_instance(instance_file: Path | None) -> str | None:
         if not existing_url.startswith("http://127.0.0.1:"):
             return None
         with _LOCAL_OPENER.open(f"{existing_url}/api/health", timeout=1.0) as r:
-            if r.status == 200:
+            if r.status != 200:
+                return None
+            health = json.loads(r.read().decode("utf-8"))
+            if health.get("ui_ready") is False:
+                return None
+        with _LOCAL_OPENER.open(f"{existing_url}/", timeout=1.0) as r:
+            if r.status == 200 and b"EasyCopyTex" in r.read(4096):
                 return existing_url
     except Exception:  # noqa: BLE001
         return None
@@ -230,6 +293,15 @@ def main(argv: list[str] | None = None) -> int:
 
     data_dir = _writable_data_dir()
     _setup_logging(data_dir)
+    if is_frozen() and not args.smoke_test and _is_archive_temp_path(Path(sys.executable)):
+        _show_warning_box(
+            "EasyCopyTex · 请先完整解压后再运行",
+            "检测到你正在从压缩软件临时预览目录中直接运行 EasyCopyTex：\n"
+            f"{sys.executable}\n\n"
+            "临时目录随时可能被压缩软件或系统自动清理（导致界面空白）。\n"
+            "请先将压缩包完整解压到一个固定文件夹，再双击运行 EasyCopyTex.exe。",
+        )
+        return 2
     if args.model_dir:
         os.environ["ECT_MODEL_DIR"] = args.model_dir
 
@@ -259,6 +331,14 @@ def main(argv: list[str] | None = None) -> int:
     srv_thread = threading.Thread(target=server.run, daemon=True)
     srv_thread.start()
 
+    stop_hotkey = lambda: None
+    tray_ref: list = []
+
+    def trigger_snip_to_word() -> None:
+        if not watcher.enabled:
+            watcher.start(fmt="word")
+        trigger_system_screenshot()
+
     try:
         if args.smoke_test:
             rc = _run_smoke_test(url)
@@ -279,9 +359,29 @@ def main(argv: list[str] | None = None) -> int:
                 pass
 
         _open_app_window(url)
+        if sys.platform == "win32":
+            stop_hotkey = _start_windows_hotkey(trigger_snip_to_word)
 
         try:
             import pystray
+
+            def on_watch_change(item: dict) -> None:
+                icon = tray_ref[0] if tray_ref else None
+                if icon is None or not getattr(icon, "HAS_NOTIFICATION", False):
+                    return
+                try:
+                    if item.get("error"):
+                        icon.notify(str(item["error"])[:140], "EasyCopyTex 识别失败")
+                    elif item.get("latex"):
+                        preview = item["latex"][:100] + ("..." if len(item["latex"]) > 100 else "")
+                        icon.notify(f"可直接按 Ctrl+V 粘贴到 Word\n{preview}", "已识别公式并复制到 Word")
+                except Exception:  # noqa: BLE001
+                    pass
+
+            watcher.set_on_change(on_watch_change)
+
+            def on_capture(icon, item):  # noqa: ARG001
+                trigger_snip_to_word()
 
             def on_open(icon, item):  # noqa: ARG001
                 _open_app_window(url)
@@ -299,11 +399,13 @@ def main(argv: list[str] | None = None) -> int:
                     watcher.start(fmt="word")
 
             def on_quit(icon, item):  # noqa: ARG001
+                stop_hotkey()
                 watcher.stop()
                 server.should_exit = True
                 icon.stop()
 
             menu = pystray.Menu(
+                pystray.MenuItem("截图识别 → Word (Alt+Shift+S)", on_capture),
                 pystray.MenuItem("打开 EasyCopyTex", on_open, default=True),
                 pystray.MenuItem("在浏览器中打开", on_browser),
                 pystray.MenuItem(
@@ -316,6 +418,7 @@ def main(argv: list[str] | None = None) -> int:
                 pystray.MenuItem("退出", on_quit),
             )
             tray = pystray.Icon("EasyCopyTex", _load_tray_icon(), f"EasyCopyTex ({url})", menu)
+            tray_ref.append(tray)
             tray.run()
         except Exception:  # noqa: BLE001
             logging.exception("Tray unavailable; keeping server running until interrupted")
@@ -324,6 +427,7 @@ def main(argv: list[str] | None = None) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        stop_hotkey()
         if watcher.enabled:
             watcher.stop()
         if instance_file is not None:

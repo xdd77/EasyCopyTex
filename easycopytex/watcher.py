@@ -6,6 +6,7 @@ import base64
 import hashlib
 import io
 import logging
+import os
 import shutil
 import subprocess
 import sys
@@ -23,6 +24,36 @@ def clipboard_supported() -> bool:
     if sys.platform in ("win32", "darwin"):
         return True
     return any(shutil.which(cmd) for cmd in ("wl-copy", "xclip", "xsel"))
+
+
+def capture_supported() -> bool:
+    """Return True when launching a native interactive OS screenshot region capture is supported."""
+    if sys.platform in ("win32", "darwin"):
+        return True
+    return any(shutil.which(cmd) for cmd in ("flameshot", "gnome-screenshot", "spectacle", "xfce4-screenshooter"))
+
+
+def trigger_system_screenshot() -> bool:
+    """Launch the OS interactive screenshot snip tool so the user's snip lands on the clipboard."""
+    try:
+        if sys.platform == "win32":
+            os.startfile("ms-screenclip:")  # noqa: S606
+            return True
+        if sys.platform == "darwin":
+            subprocess.Popen(["screencapture", "-i", "-c"])
+            return True
+        for cmd in (
+            ["flameshot", "gui"],
+            ["gnome-screenshot", "-a", "-c"],
+            ["spectacle", "-r", "-b", "-c"],
+            ["xfce4-screenshooter", "-r", "-c"],
+        ):
+            if shutil.which(cmd[0]):
+                subprocess.Popen(cmd)
+                return True
+    except Exception:  # noqa: BLE001
+        log.exception("Failed to launch interactive OS screenshot tool")
+    return False
 
 
 def copy_to_clipboard(text: str) -> bool:
