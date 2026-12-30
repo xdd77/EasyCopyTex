@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-30
+
+### Changed
+- **Apple-Inspired Minimalist UI Redesign (`web/style.css`, `web/index.html`, `web/favicon.svg`)**: Rebuilt the entire interface with warm neutral light (`#F5F5F7`) and macOS Sequoia OLED graphite dark (`#0A0B0E`) palettes, frosted-glass sticky 3-zone topbar, refined squircle app icon, pure `1.75px` inline SF-style SVG icons (zero emoji chrome), rounded `20px` cards with soft ambient shadows, Apple-style pill toggle switches, frosted popover menu (`⋯`), and thin rounded scrollbars — still 100% offline with zero external CDNs.
+- **Silky Micro-Animations & Optical Feedback (`web/app.js`, `web/style.css`)**: Added spring-physics sliding segmented engine switcher (`PP+ L` | `TexTeller` | `VLM`), luminous optical scan sweep over the input image during inference with live elapsed timer and skeleton shimmer, smooth formula fade-lift reveal, copy-to-Word emerald checkmark SVG draw-in morph, floating centered-bottom HUD pill toasts, frosted modal spring scale transitions, full-viewport drag-and-drop halo, and full `@media (prefers-reduced-motion: reduce)` accessibility support.
+
+### Added
+- **Spotlight Command Palette (`Ctrl+K` / `⌘K`)**: Keyboard-navigable glass modal to search and execute bilingual actions (capture, watch, copy, export, tidy, theme, language, modals), switch engines, or jump directly to recent formulas (loading & copying to Word).
+- **Interactive Preview Zoom & Original-Image Compare**: Floating preview utility bar inside the render canvas for `75%–180%` zoom (with click-to-reset) and one-click side-by-side reference strip comparing the rendered equation against the original screenshot.
+- **Smart LaTeX Editor (Live Linter, Tidy & Cursor-Aware Snippets)**: Added live client-side syntax checking (`{}` balance, `\left`/`\right`, `\begin`/`\end` matching), one-click **排版清理 / Tidy** spacing cleaner (preserving `\text{...}` spans), and cursor-aware snippet templates (`\frac{|}{}`, `\sqrt{|}`, etc.) that wrap selected text.
+- **History Search, Pinning (`★`), & Copy All**: Added live history filtering, star-pinning to keep favorite formulas at the top, engine tags per card, one-click **Copy All LaTeX**, and smart clear (clears unpinned records first while keeping pinned favorites).
+- **Live Crop Pixel Dimensions**: Displays real image pixel dimensions (`W × H`) above the drag-to-crop selection box.
+
 ## [2.1.0] - 2026-12-18
 
 ### Added

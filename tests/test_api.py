@@ -54,6 +54,7 @@ def test_health_info_and_web_ui():
         h = client.get("/api/health")
         assert h.status_code == 200
         assert h.json()["status"] == "ok"
+        assert h.json()["version"] == "2.2.0"
         assert h.json()["model_loaded"] is True
         assert h.json()["ui_ready"] is True
 
@@ -65,6 +66,8 @@ def test_health_info_and_web_ui():
         ui = client.get("/")
         assert ui.status_code == 200
         assert "EasyCopyTex" in ui.text
+        assert "cmdModal" in ui.text
+        assert "engineSegmented" in ui.text
 
         vendor = client.get("/vendor/mathml2omml/mathml2omml.esm.js")
         assert vendor.status_code == 200

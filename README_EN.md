@@ -31,28 +31,37 @@
 
 </div>
 
-**EasyCopyTex v2.0** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) system powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), hot-swappable **`TexTeller`** local ONNX weights, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
+**EasyCopyTex v2.2** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench featuring an **Apple-inspired minimalist glass UI with silky spring micro-interactions**. Powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), sliding-switch **`TexTeller`** local ONNX weights, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
 
-It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations), client-side `.docx` export, smart image enhancement, LaTeX syntax self-repair, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
+It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations), a **`Ctrl+K` / `⌘K` Command Palette**, **preview zoom & source comparison**, **live LaTeX linting & smart snippets**, history search/pinning, client-side `.docx` export, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
 
 ## Screenshots
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-light.png" alt="Light Workspace and One-Click Word Copy" />
+      <img src="assets/showcase/preview-light.png" alt="Light Minimalist Workspace (v2.2)" />
       <br/>
-      <sub><b>Light Mode</b> · Live MathJax SVG Preview &amp; One-Click Word Native MathML Copy</sub>
+      <sub><b>Light Mode (v2.2)</b> · Frosted Glass Topbar, Sliding Segmented Switcher &amp; Live Linter</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-dark.png" alt="Dark Theme and Batch History" />
+      <img src="assets/showcase/preview-dark.png" alt="Dark OLED Theme and Pinned History (v2.2)" />
       <br/>
-      <sub><b>Dark Mode</b> · Multi-Engine Switcher &amp; Batch .docx / Markdown Export</sub>
+      <sub><b>Dark OLED Mode (v2.2)</b> · History Search, Star Pinning &amp; Batch .docx / Markdown Export</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <img src="assets/showcase/command-palette.png" width="76%" alt="Spotlight Command Palette (Ctrl+K / ⌘K)" />
+      <br/>
+      <sub><b>Command Palette (Ctrl+K / ⌘K)</b> · Search Actions, Switch Engines &amp; Jump to History</sub>
     </td>
   </tr>
 </table>
 
 ## Highlights
+
+- **Apple-Inspired Minimalist UI & Motion (v2.2)**: Frosted 3-zone topbar, spring sliding segmented engine switcher, luminous optical scan sweep with live timer, copy-to-Word emerald checkmark morph, floating HUD pill toasts, OLED dark theme, `Ctrl+K` / `⌘K` Command Palette, preview zoom (`75%–180%`) & original-image compare, live LaTeX linter, one-click tidy, smart cursor-aware snippets, and history search/pinning — 100% offline with zero external CDNs.
 
 - **Dual Local ONNX Engines + VLM API**:
   - **PP-FormulaNet+ L (Default, ~697 MB)**: `768×768` SOTA printed formula, matrix, multi-line `cases`/`aligned`, and CJK formula accuracy.
@@ -78,7 +87,7 @@ It provides **one-click & automatic background "Screenshot → Word" clipboard s
 
 ### Option 1: Standalone Desktop App (Recommended)
 
-Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.1.0-win64.zip`), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
+Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.2.0-win64.zip`), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
 - Runs in a dedicated app window + system tray icon with global **`Alt+Shift+S` Snip → Word** hotkey, desktop toast notifications, and archive temp-folder launch protection.
 - On first launch, click one button inside the UI to download `PP-FormulaNet+ L` ONNX weights (~697 MB, supports `hf-mirror.com`), then work 100% offline.
 
@@ -134,6 +143,18 @@ flowchart LR
     VLM --> Post
     Post --> Out["Word Native MathML / OMML / .docx / LaTeX"]
 ```
+
+## Release History
+
+See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/xdd77/EasyCopyTex/releases) for full details.
+
+| Version | Date | Highlights |
+| :--- | :---: | :--- |
+| **`v2.2.0`** | 2026-12-30 | Apple-inspired minimalist UI redesign, frosted glass & spring motion, optical scan sweep, `Ctrl+K` Command Palette, preview zoom/compare, live LaTeX linter & tidy, history search/pinning |
+| **`v2.1.0`** | 2026-12-18 | Global `Alt+Shift+S` snip-to-Word hotkey, native tray alerts, `tidy_latex` spacing cleaner, universal INT8 quantization, archive-temp launch guard |
+| **`v2.0.0`** | 2026-12-17 | Default `PP-FormulaNet+ L (768px)` engine, multi-model manager, VLM API support, clipboard screenshot-to-Word watcher, 2x image enhance & syntax auto-retry |
+| **`v1.0.1`** | 2026-12-17 | Normalized Word n-ary MathML `<mrow>` operands to eliminate dotted placeholder boxes (`⬚`) |
+| **`v1.0.0`** | 2026-12-10 | Initial open-source release: pure ONNX `TexTeller`, Web UI, FastAPI, CLI, Docker & cross-platform desktop app |
 
 ## License
 
