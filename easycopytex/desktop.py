@@ -378,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
                 except Exception:  # noqa: BLE001
                     pass
 
-            watcher.set_on_change(on_watch_change)
+            watcher.set_on_result(on_watch_change)
 
             def on_capture(icon, item):  # noqa: ARG001
                 trigger_snip_to_word()

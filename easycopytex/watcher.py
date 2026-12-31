@@ -151,9 +151,14 @@ class ClipboardWatcher:
         self._seq = 0
         self._latest: dict | None = None
         self._on_change: Callable[[], None] | None = None
+        self._on_result: Callable[[dict], None] | None = None
 
     def set_on_change(self, cb: Callable[[], None] | None) -> None:
         self._on_change = cb
+
+    def set_on_result(self, cb: Callable[[dict], None] | None) -> None:
+        """Register a callback invoked with a snapshot dict after every recognition attempt."""
+        self._on_result = cb
 
     @property
     def enabled(self) -> bool:
@@ -225,6 +230,7 @@ class ClipboardWatcher:
 
     def _handle_image(self, raw: bytes) -> None:
         fmt = self.fmt
+        snap: dict | None = None
         try:
             pred = self._recognize_fn(raw)
             payload = format_for_clipboard(pred.latex, fmt)  # type: ignore[attr-defined]
@@ -245,6 +251,7 @@ class ClipboardWatcher:
                     "ts": int(time.time() * 1000),
                     "error": None,
                 }
+                snap = dict(self._latest)
         except Exception as e:  # noqa: BLE001
             log.exception("watcher recognition failed")
             with self._lock:
@@ -254,3 +261,9 @@ class ClipboardWatcher:
                     "ts": int(time.time() * 1000),
                     "error": str(e),
                 }
+                snap = dict(self._latest)
+        if snap is not None and self._on_result is not None:
+            try:
+                self._on_result(snap)
+            except Exception:  # noqa: BLE001
+                log.exception("watcher result callback failed")

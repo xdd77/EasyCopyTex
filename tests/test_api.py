@@ -54,7 +54,7 @@ def test_health_info_and_web_ui():
         h = client.get("/api/health")
         assert h.status_code == 200
         assert h.json()["status"] == "ok"
-        assert h.json()["version"] == "2.2.0"
+        assert h.json()["version"] == "2.3.0"
         assert h.json()["model_loaded"] is True
         assert h.json()["ui_ready"] is True
 
@@ -66,6 +66,8 @@ def test_health_info_and_web_ui():
         ui = client.get("/")
         assert ui.status_code == 200
         assert "EasyCopyTex" in ui.text
+        assert "studioSidebar" in ui.text
+        assert "actionDock" in ui.text
         assert "cmdModal" in ui.text
         assert "engineSegmented" in ui.text
 
@@ -254,6 +256,24 @@ def test_recognize_enhance_and_vlm_error():
             data={"engine": "vlm"},
         )
         assert vlm_err.status_code == 502
+
+
+def test_watcher_on_result_callback(monkeypatch):
+    monkeypatch.setattr("easycopytex.watcher.copy_to_clipboard", lambda _txt: True)
+    seen: list[dict] = []
+
+    def fake_rec(_raw: bytes):
+        return Prediction(latex=r"x^2 + 1", raw=r"x^2 + 1", confidence=0.98, tokens=5, elapsed_ms=9.0, engine="texteller")
+
+    watcher = ClipboardWatcher(fake_rec)
+    watcher.set_on_result(lambda snap: seen.append(snap))
+    watcher._handle_image(_png_bytes())
+
+    assert len(seen) == 1
+    assert seen[0]["latex"] == r"x^2 + 1"
+    assert seen[0]["copied"] is True
+    assert seen[0]["error"] is None
+    assert str(seen[0]["image_b64"]).startswith("data:image/png;base64,")
 
 
 def test_single_instance_lookup(tmp_path):
