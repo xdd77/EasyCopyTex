@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>EasyCopyTex · 公式识别工作台</title>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="stylesheet" href="/style.css" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
   <script>
     window.MathJax = {
       tex: {
@@ -18,7 +18,7 @@
       startup: { typeset: false }
     };
   </script>
-  <script defer src="/vendor/mathjax/tex-svg-full.js"></script>
+  <script defer src="./vendor/mathjax/tex-svg-full.js"></script>
 </head>
 <body>
   <!-- Compact Reusable Inline SVG Icon Sprite (Zero CDN) -->
@@ -82,14 +82,20 @@
     <!-- Left Translucent Vibrancy Sidebar -->
     <aside class="studio-sidebar" id="studioSidebar" aria-label="公式库与操作">
       <div class="sidebar-head">
-        <a class="brand" href="/" aria-label="EasyCopyTex">
+        <a class="brand" href="./" aria-label="EasyCopyTex">
           <div class="logo" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-              <path d="M18.2 5.2H6.4L12.6 12l-6.2 6.8h11.8v-2.7h-6.4l4-4.1-4-4.1h6.4V5.2z" fill="currentColor"/>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none">
+              <g stroke="currentColor" stroke-opacity="0.82" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7.5V5.2C4 4.54 4.54 4 5.2 4H7.5"/>
+                <path d="M16.5 4H18.8C19.46 4 20 4.54 20 5.2V7.5"/>
+                <path d="M4 16.5V18.8C4 19.46 4.54 20 5.2 20H7.5"/>
+                <path d="M16.5 20H18.8C19.46 20 20 19.46 20 18.8V16.5"/>
+              </g>
+              <path d="M16.8 6.8H7.8L12.6 12l-4.8 5.2h9v-2.4h-4.7l2.9-2.8-2.9-2.8h4.7V6.8z" fill="currentColor"/>
             </svg>
           </div>
           <span class="brand-name">EasyCopyTex</span>
-          <span class="ver-tag">v2.4</span>
+          <span class="ver-tag">v2.5</span>
         </a>
         <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm" id="sidebarToggleBtn" title="收起侧栏 (Ctrl+B)" aria-label="收起侧栏">
           <svg width="15" height="15"><use href="#ico-sidebar"/></svg>
@@ -175,7 +181,7 @@
             </svg>
           </button>
           <button type="button" class="icon-btn icon-btn-subtle icon-btn-xs lang-btn" id="langBtn" title="切换语言 / Language">EN</button>
-          <a class="icon-btn icon-btn-subtle icon-btn-xs" href="/api/docs" target="_blank" rel="noopener" title="API 文档" aria-label="API 文档">
+          <a class="icon-btn icon-btn-subtle icon-btn-xs" id="footerDocsLink" href="./api/docs" target="_blank" rel="noopener" title="API 文档" aria-label="API 文档">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="m18 16 4-4-4-4M6 8l-4 4 4 4"/>
             </svg>
@@ -310,6 +316,8 @@
             <div class="model-banner-btns">
               <button type="button" class="btn btn-primary btn-sm" id="dlMirrorBtn" data-i18n="dlMirror">中国大陆加速 (hf-mirror)</button>
               <button type="button" class="btn btn-secondary btn-sm" id="dlOfficialBtn" data-i18n="dlOfficial">HF 官方下载</button>
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="importLocalModelBtn" data-i18n="importLocalModel">导入本地权重</button>
+              <input type="file" id="localModelInput" multiple accept=".onnx,.json" hidden />
             </div>
           </div>
           <div class="progress-wrap hidden" id="dlProgressWrap">
@@ -345,17 +353,17 @@
           <div class="hero-samples">
             <div class="samples-label" data-i18n="samplesLabel">或点选示例立即体验</div>
             <div class="samples-grid" id="samplesGrid">
-              <button type="button" class="sample-card" data-sample="/samples/gaussian.png" title="高斯积分">
-                <img src="/samples/gaussian.png" alt="高斯积分" />
+              <button type="button" class="sample-card" data-sample="./samples/gaussian.png" title="高斯积分">
+                <img src="./samples/gaussian.png" alt="高斯积分" />
               </button>
-              <button type="button" class="sample-card" data-sample="/samples/quadratic.png" title="求根公式">
-                <img src="/samples/quadratic.png" alt="求根公式" />
+              <button type="button" class="sample-card" data-sample="./samples/quadratic.png" title="求根公式">
+                <img src="./samples/quadratic.png" alt="求根公式" />
               </button>
-              <button type="button" class="sample-card" data-sample="/samples/series.png" title="巴塞尔问题">
-                <img src="/samples/series.png" alt="级数求和" />
+              <button type="button" class="sample-card" data-sample="./samples/series.png" title="巴塞尔问题">
+                <img src="./samples/series.png" alt="级数求和" />
               </button>
-              <button type="button" class="sample-card" data-sample="/samples/limit.png" title="重要极限">
-                <img src="/samples/limit.png" alt="重要极限" />
+              <button type="button" class="sample-card" data-sample="./samples/limit.png" title="重要极限">
+                <img src="./samples/limit.png" alt="重要极限" />
               </button>
             </div>
           </div>
@@ -560,8 +568,12 @@
         </button>
       </div>
       <div class="modal-body">
-        <p class="modal-note" data-i18n="modelsModalNote">模型仅保存于本地，支持随时切换引擎，按需下载。</p>
+        <p class="modal-note" id="modelsModalNote" data-i18n="modelsModalNote">模型仅保存于本地，支持随时切换引擎，按需下载。</p>
         <div id="modelsList" class="models-list"></div>
+        <div class="cache-footer hidden" id="browserCacheFooter">
+          <span class="cache-summary" id="browserCacheSummary"></span>
+          <button type="button" class="btn btn-xs btn-danger-soft" id="clearAllCacheBtn" data-i18n="clearAllCache">清除浏览器缓存</button>
+        </div>
       </div>
     </div>
   </div>
@@ -603,6 +615,6 @@
   </div>
 
   <div class="toast-container" id="toasts" aria-live="polite"></div>
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -1,0 +1,52 @@
+name: Deploy Web Edition (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build static site with ONNX Runtime Web
+        run: |
+          rm -rf _site /tmp/ort
+          mkdir -p _site/vendor/ort /tmp/ort
+          cp -r web/* _site/
+          touch _site/.nojekyll
+          cd /tmp/ort
+          npm init -y >/dev/null 2>&1
+          npm install --no-audit --no-fund onnxruntime-web@1.31.1
+          cp node_modules/onnxruntime-web/dist/ort.all.min.mjs "$GITHUB_WORKSPACE/_site/vendor/ort/"
+          cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs "$GITHUB_WORKSPACE/_site/vendor/ort/"
+          cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm "$GITHUB_WORKSPACE/_site/vendor/ort/"
+          cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs "$GITHUB_WORKSPACE/_site/vendor/ort/"
+          cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm "$GITHUB_WORKSPACE/_site/vendor/ort/"
+          ls -lh "$GITHUB_WORKSPACE/_site/vendor/ort/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

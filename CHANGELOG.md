@@ -5,10 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.0] - 2026-12-31
+
+### Added
+- **Zero-Server Pure-Browser Web Edition (`web/browser_ocr.js`, `web/browser_ocr.worker.js`, `web/browser_tokenizer.js`, `.github/workflows/pages.yml`)**:
+  - Automatic dual-mode runtime detection: connects to FastAPI backend when `./api/health` is available, or seamlessly switches to pure-browser **ONNX Runtime Web** inference (`WebGPU` preferred with automatic `WASM SIMD` fallback) on static hosting such as **GitHub Pages** (`https://xdd77.github.io/EasyCopyTex/`).
+  - **Lightweight Default Web Model (`PP-FormulaNet+ S`, ~234 MB, Apache-2.0)**: Implements 384px preprocessing and MTP-3 parallel decoding inside a dedicated ES Module Web Worker, alongside optional **`PP-FormulaNet+ L` (~730 MB)** and **0-MB VLM API** modes.
+  - **Persistent Cache API Storage & Local Import**: Streams weights with live progress/speed directly into browser Cache API (`easycopytex-models-v1`) so reloads stay offline and instant, supports local `.onnx` / `.json` weight import when mirrors are unavailable, and provides one-click per-model or full cache clearing.
+  - **Browser Screen-Frame Capture**: Repurposes the capture CTA to `getDisplayMedia` frame capture in Web mode (drag-to-crop inside the source pane), while keeping zero server upload and full Word MathML / OMML / `.docx` clipboard support.
+  - **Automated Tests & Pages Pipeline**: Added `tests/test_browser_ocr.mjs` (ByteLevel BPE decoding, CJK UTF-8, real 50k-entry tokenizer parity, post-processing, repetition truncation) into `ci.yml`, plus `pages.yml` bundling `onnxruntime-web@1.31.1` into the static Pages artifact without enlarging the desktop app (`EasyCopyTex-v2.5.0-win64.zip`: `44.76 MiB`).
+- **Unified Brand Logo (`web/favicon.svg`, `assets/icon.png`, `assets/icon.ico`)**: Redesigned the icon into a cohesive precision viewfinder + geometric `Σ` mark across web favicon, sidebar header, README, and multi-resolution desktop executables (4× supersampled).
+
+### Changed
+- **Relative Asset Paths (`web/index.html`, `web/app.js`)**: Switched all static asset and API references from root-relative `/...` to `./...` so subpath deployments (e.g., `/EasyCopyTex/` on GitHub Pages or reverse proxies) work identically to desktop/root serving.
+- **Instant Segmented Control Sliding (`web/app.js`)**: Applied `positionSegThumb()` synchronously on tab/view changes (with `rAF` backup) to eliminate delayed indicator movement on throttled tabs.
+- **Refreshed Compact Showcase Media (`assets/showcase/`)**: Replaced `v24` assets with `v25` captures (including `web-edition-v25.png`) and delta-compressed `demo-v25-zh.gif` (`436.0 KB`) / `demo-v25-en.gif` (`436.2 KB`).
+
 ## [2.4.0] - 2026-12-31
 
 ### Changed
-- **Refined Tactile Controls & Optical Button System (`web/index.html`, `web/style.css`, `web/app.js`)**: Polished every button, switch, icon, and interactive state across the **Apple-Inspired Minimalist Studio Workbench** (cross-platform on Windows / macOS / Linux):
+  - **Minimalist Split-Pane Workbench**: Polished every button, switch, icon, and interactive state across Windows / macOS / Linux:
   - **Shared Inline SVG Sprite**: Consolidated repeated vector icons into a zero-CDN `<svg class="sr-only">` symbol sprite and added sharp icons across the sidebar export dock (`.docx`, `.md`, Copy All, Clear), source pane actions (Crop, Reset, Re-run, Replace), hero picker, Tidy, and View Switch (`Split / Focus`).
   - **Directional Micro-Bevel Optics & Focus States**: Applied subtle top-to-bottom gradients, top specular inner rims (`inset 0 1px 0`), spring press feedback (`scale(0.972)`), sapphire `:focus-visible` rings, and `[aria-expanded="true"]` active tint on popover triggers.
   - **Universal Spring Sliding Thumbs**: Unified `#engineSegmented`, `#libTabs` (`All / Saved`), and `#viewSwitch` (`Split / Focus`) onto a single `.seg-container` + `.seg-thumb` engine driven by `positionSegThumb()` / `positionAllThumbs()`.

@@ -54,7 +54,7 @@ def test_health_info_and_web_ui():
         h = client.get("/api/health")
         assert h.status_code == 200
         assert h.json()["status"] == "ok"
-        assert h.json()["version"] == "2.4.0"
+        assert h.json()["version"] == "2.5.0"
         assert h.json()["model_loaded"] is True
         assert h.json()["ui_ready"] is True
 
@@ -73,6 +73,8 @@ def test_health_info_and_web_ui():
         assert "copyCodeBtn" in ui.text
         assert "libTabs" in ui.text
         assert "viewSwitch" in ui.text
+        assert "importLocalModelBtn" in ui.text
+        assert "browserCacheFooter" in ui.text
 
         vendor = client.get("/vendor/mathml2omml/mathml2omml.esm.js")
         assert vendor.status_code == 200

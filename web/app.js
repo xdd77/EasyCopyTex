@@ -7,6 +7,17 @@ import {
   svgToPngBlob,
 } from "./word_copy.js";
 import { downloadDocx } from "./docx_export.js";
+import {
+  canCaptureDisplayFrame,
+  captureDisplayFrame,
+  clearBrowserModelCache,
+  downloadBrowserModel,
+  getBrowserStatus,
+  importBrowserModelFiles,
+  recognizeInBrowser,
+  recognizeVlmInBrowser,
+  selectBrowserModel,
+} from "./browser_ocr.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -69,6 +80,14 @@ const I18N = {
     modelSetupDesc: "模型将保存在本地目录，下载完成后即可 100% 离线使用：",
     dlMirror: "中国大陆加速 (hf-mirror)",
     dlOfficial: "HF 官方下载",
+    importLocalModel: "导入本地权重",
+    clearAllCache: "清除浏览器缓存",
+    clearCache: "清缓存",
+    cacheCleared: "已清除浏览器模型缓存",
+    captureScreen: "屏幕截帧",
+    browserModelTitle: "网页版 · 下载轻量公式识别权重（浏览器本地缓存，零上传）",
+    browserModelDesc: "纯浏览器 ONNX 推理（WebGPU / WASM），首次下载后离线可用，随时可一键清除缓存。",
+    browserModelsNote: "权重仅保存在当前浏览器 Cache API 中，不经过任何服务器，可按需切换或一键清除。",
     dlDone: "模型下载并加载完成，已就绪",
     captureStarted: "请框选公式区域，完成后自动复制到 Word",
     watchStarted: "已开启监听：截图后切到 Word 直接 Ctrl+V",
@@ -154,6 +173,14 @@ const I18N = {
     modelSetupDesc: "Weights save locally with resumable download for 100% offline use:",
     dlMirror: "China Mirror (hf-mirror)",
     dlOfficial: "HF Official",
+    importLocalModel: "Import Local Weights",
+    clearAllCache: "Clear Browser Cache",
+    clearCache: "Clear",
+    cacheCleared: "Cleared browser model cache",
+    captureScreen: "Capture Screen",
+    browserModelTitle: "Web Edition · Download lightweight OCR weights (cached locally, zero upload)",
+    browserModelDesc: "Pure-browser ONNX inference (WebGPU / WASM). Stored locally in Cache API and clearable anytime.",
+    browserModelsNote: "Weights stay solely inside your browser Cache API with zero server uploads. Switch or clear anytime.",
     dlDone: "Model downloaded and loaded — ready",
     captureStarted: "Select a formula region — auto-copies for Word",
     watchStarted: "Watcher ON — snip then Ctrl+V straight into Word",
@@ -202,9 +229,11 @@ const TOAST_ICONS = {
 const state = {
   lang: "zh",
   theme: "light",
+  runtimeMode: "detecting",
   engine: "pp_formulanet",
   hasSavedEngine: false,
   downloadTarget: "pp_formulanet",
+  browserStatus: null,
   vlmBaseUrl: "",
   vlmModel: "",
   vlmApiKey: "",
@@ -284,6 +313,7 @@ function applyViewMode() {
   $("studioShell").classList.toggle("view-focus", isFocus);
   $("viewModeSplit").classList.toggle("active", !isFocus);
   $("viewModeFocus").classList.toggle("active", isFocus);
+  positionSegThumb("viewSwitch", "viewThumb", `.vs-btn[data-view="${state.viewMode}"]`);
   requestAnimationFrame(() => positionSegThumb("viewSwitch", "viewThumb", `.vs-btn[data-view="${state.viewMode}"]`));
 }
 
@@ -349,7 +379,7 @@ function loadPrefs() {
     const p = JSON.parse(raw);
     if (p.lang === "en" || p.lang === "zh") state.lang = p.lang;
     if (p.theme === "dark" || p.theme === "light") state.theme = p.theme;
-    if (["pp_formulanet", "texteller", "vlm"].includes(p.engine)) {
+    if (["pp_formulanet", "pp_formulanet_s", "pp_formulanet_l", "texteller", "vlm"].includes(p.engine)) {
       state.engine = p.engine;
       state.hasSavedEngine = true;
     }
@@ -388,15 +418,71 @@ function savePrefs() {
 }
 
 function updateEngineUI() {
-  $("engineSelect").value = state.engine;
+  const sel = $("engineSelect");
+  if (sel.querySelector(`option[value="${state.engine}"]`)) sel.value = state.engine;
   $("engineSegmented").querySelectorAll(".seg-btn").forEach((b) => {
     const on = b.getAttribute("data-engine") === state.engine;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  $("optBeamsWrap").classList.toggle("hidden", state.engine !== "texteller");
+  $("optBeamsWrap").classList.toggle("hidden", state.runtimeMode === "browser" || state.engine !== "texteller");
   updateOptsDot();
+  positionAllThumbs();
   requestAnimationFrame(positionAllThumbs);
+}
+
+function configureBrowserModeUI() {
+  // Rewrite segmented switcher for lightweight Web Edition models
+  const segBtns = $("engineSegmented").querySelectorAll(".seg-btn");
+  const webSpecs = [
+    { id: "pp_formulanet_s", label: "PP+ S" },
+    { id: "pp_formulanet_l", label: "PP+ L" },
+    { id: "vlm", label: "VLM" },
+  ];
+  segBtns.forEach((b, i) => {
+    if (webSpecs[i]) {
+      b.setAttribute("data-engine", webSpecs[i].id);
+      b.textContent = webSpecs[i].label;
+    }
+  });
+  const sel = $("engineSelect");
+  sel.innerHTML = `
+    <option value="pp_formulanet_s">PP-FormulaNet+ S (Web)</option>
+    <option value="pp_formulanet_l">PP-FormulaNet+ L (Web)</option>
+    <option value="vlm">VLM</option>`;
+
+  if (!["pp_formulanet_s", "pp_formulanet_l", "vlm"].includes(state.engine)) {
+    state.engine = "pp_formulanet_s";
+    state.downloadTarget = "pp_formulanet_s";
+  }
+
+  $("watchToggleBtn").classList.add("hidden");
+  $("importLocalModelBtn").classList.remove("hidden");
+  $("browserCacheFooter").classList.remove("hidden");
+  $("modelDirPath").classList.add("hidden");
+
+  if (canCaptureDisplayFrame()) {
+    $("captureBtn").classList.remove("hidden");
+    const capSpan = $("captureBtn").querySelector("[data-i18n='captureBtn']");
+    if (capSpan) capSpan.textContent = t("captureScreen");
+    const kbd = $("captureBtn").querySelector("kbd");
+    if (kbd) kbd.classList.add("hidden");
+  } else {
+    $("captureBtn").classList.add("hidden");
+  }
+
+  const docsLink = $("footerDocsLink");
+  if (docsLink) {
+    docsLink.setAttribute("href", "https://github.com/xdd77/EasyCopyTex");
+    docsLink.setAttribute("title", "GitHub 仓库");
+    docsLink.setAttribute("aria-label", "GitHub 仓库");
+  }
+
+  $("modelSetupTitle").textContent = t("browserModelTitle");
+  const descSpan = $("modelBanner").querySelector("[data-i18n='modelSetupDesc']");
+  if (descSpan) descSpan.textContent = t("browserModelDesc");
+  $("modelsModalNote").textContent = t("browserModelsNote");
+  updateEngineUI();
 }
 
 function applyTheme() {
@@ -417,6 +503,14 @@ function applyLang() {
     const key = el.getAttribute("data-i18n-placeholder");
     if (I18N[state.lang][key]) el.setAttribute("placeholder", I18N[state.lang][key]);
   });
+  if (state.runtimeMode === "browser") {
+    const capSpan = $("captureBtn").querySelector("[data-i18n='captureBtn']");
+    if (capSpan) capSpan.textContent = t("captureScreen");
+    $("modelSetupTitle").textContent = t("browserModelTitle");
+    const descSpan = $("modelBanner").querySelector("[data-i18n='modelSetupDesc']");
+    if (descSpan) descSpan.textContent = t("browserModelDesc");
+    $("modelsModalNote").textContent = t("browserModelsNote");
+  }
   requestAnimationFrame(positionAllThumbs);
 }
 
@@ -557,8 +651,9 @@ function applyCompareVisibility() {
 let dlPoller = null;
 
 async function pollModelDownload() {
+  if (state.runtimeMode === "browser") { await pollHealth(); return; }
   try {
-    const res = await fetch("/api/model/status");
+    const res = await fetch("./api/model/status");
     const s = await res.json();
     if (s.model_dir) $("modelDirPath").textContent = s.model_dir;
 
@@ -597,7 +692,85 @@ async function pollModelDownload() {
   } catch { /* ignore */ }
 }
 
+function showBrowserProgress(p) {
+  if (!p) return;
+  $("dlProgressWrap").classList.remove("hidden");
+  $("dlError").classList.add("hidden");
+  $("dlFill").style.width = `${Math.min(100, p.percent || 0)}%`;
+  if (p.stage === "loading") {
+    $("dlLabel").textContent = `${t("loading")} ${p.file || ""} (${p.percent || 0}%)`;
+    return;
+  }
+  if (p.stage === "ready") {
+    $("dlLabel").textContent = t("ready");
+    return;
+  }
+  const idx = p.total_files ? `(${p.file_index}/${p.total_files}) ` : "";
+  const spd = p.speed_mb_s ? ` · ${p.speed_mb_s} MB/s` : "";
+  const sz = p.total_mb ? `${p.downloaded_mb || 0}/${p.total_mb} MB ` : "";
+  $("dlLabel").textContent = `${idx}${p.file || ""} ${sz}(${p.percent || 0}%)${spd}`;
+}
+
+function syncBrowserHealthUI(status) {
+  state.browserStatus = status;
+  const dot = $("healthDot");
+  const txt = $("healthText");
+  const active = (status?.models || []).find((m) => m.id === (state.engine === "vlm" ? status.active_model : state.engine))
+    || (status?.models || []).find((m) => m.id === status.active_model);
+  if (state.engine === "vlm" && state.vlmBaseUrl && state.vlmModel) {
+    dot.className = "dot ok";
+    txt.textContent = `${t("ready")} · VLM`;
+    $("modelBanner").classList.add("hidden");
+    return;
+  }
+  if (active?.ready) {
+    dot.className = "dot ok";
+    const prov = status?.provider?.replace("?", "") || "WASM";
+    const shortTag = active.id === "pp_formulanet_s" ? "PP+ S" : "PP+ L";
+    txt.textContent = `${t("ready")} · ${shortTag} ${prov}`;
+    $("healthPill").title = `${active.name} · ${prov} · ${active.cached_mb || active.size_mb} MB`;
+    $("modelBanner").classList.add("hidden");
+  } else {
+    dot.className = "dot";
+    txt.textContent = t("needsModel");
+    if (state.engine !== "vlm") {
+      state.downloadTarget = state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s";
+      $("modelBanner").classList.remove("hidden");
+    }
+  }
+}
+
 async function startModelDownload(mirror, modelId = null) {
+  if (state.runtimeMode === "browser") {
+    const targetModel = modelId || (state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s");
+    state.downloadTarget = targetModel;
+    $("modelBanner").classList.remove("hidden");
+    $("dlError").classList.add("hidden");
+    $("dlProgressWrap").classList.remove("hidden");
+    $("dlLabel").textContent = `[${targetModel}] ...`;
+    $("dlMirrorBtn").disabled = true;
+    $("dlOfficialBtn").disabled = true;
+    $("importLocalModelBtn").disabled = true;
+    try {
+      const status = await downloadBrowserModel(targetModel, mirror, showBrowserProgress);
+      state.engine = targetModel;
+      updateEngineUI();
+      savePrefs();
+      syncBrowserHealthUI(status);
+      $("dlProgressWrap").classList.add("hidden");
+      toast(t("dlDone"));
+      if (isModalOpen("modelsModal")) await loadModelsModal();
+    } catch (e) {
+      $("dlError").textContent = String(e.message || e);
+      $("dlError").classList.remove("hidden");
+    } finally {
+      $("dlMirrorBtn").disabled = false;
+      $("dlOfficialBtn").disabled = false;
+      $("importLocalModelBtn").disabled = false;
+    }
+    return;
+  }
+
   const targetModel = modelId || state.downloadTarget || (state.engine === "texteller" ? "texteller" : "pp_formulanet");
   state.downloadTarget = targetModel;
   $("modelBanner").classList.remove("hidden");
@@ -607,7 +780,7 @@ async function startModelDownload(mirror, modelId = null) {
   $("dlMirrorBtn").disabled = true;
   $("dlOfficialBtn").disabled = true;
   try {
-    const res = await fetch("/api/model/download", {
+    const res = await fetch("./api/model/download", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ mirror, model: targetModel }),
@@ -624,9 +797,54 @@ async function startModelDownload(mirror, modelId = null) {
   }
 }
 
-async function selectLocalModel(modelId) {
+async function handleLocalModelImport(fileList) {
+  if (!fileList?.length) return;
+  const targetModel = state.downloadTarget || (state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s");
+  $("modelBanner").classList.remove("hidden");
+  $("dlError").classList.add("hidden");
+  $("dlProgressWrap").classList.remove("hidden");
+  $("dlMirrorBtn").disabled = true;
+  $("dlOfficialBtn").disabled = true;
+  $("importLocalModelBtn").disabled = true;
   try {
-    const res = await fetch("/api/model/select", {
+    const status = await importBrowserModelFiles(targetModel, fileList, showBrowserProgress);
+    state.engine = targetModel;
+    updateEngineUI();
+    savePrefs();
+    syncBrowserHealthUI(status);
+    $("dlProgressWrap").classList.add("hidden");
+    toast(t("dlDone"));
+    if (isModalOpen("modelsModal")) await loadModelsModal();
+  } catch (e) {
+    $("dlError").textContent = String(e.message || e);
+    $("dlError").classList.remove("hidden");
+  } finally {
+    $("dlMirrorBtn").disabled = false;
+    $("dlOfficialBtn").disabled = false;
+    $("importLocalModelBtn").disabled = false;
+  }
+}
+
+async function selectLocalModel(modelId) {
+  if (state.runtimeMode === "browser") {
+    try {
+      const status = await selectBrowserModel(modelId, showBrowserProgress);
+      syncBrowserHealthUI(status);
+      toast(`${t("modelSwitched")}: ${modelId === "pp_formulanet_s" ? "PP-FormulaNet+ S" : "PP-FormulaNet+ L"}`);
+      return true;
+    } catch (e) {
+      if (e.needsDownload) {
+        state.downloadTarget = modelId;
+        $("modelBanner").classList.remove("hidden");
+        if (e.status) syncBrowserHealthUI(e.status);
+        return false;
+      }
+      toast(String(e.message || e), "err");
+      return false;
+    }
+  }
+  try {
+    const res = await fetch("./api/model/select", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: modelId }),
@@ -646,21 +864,87 @@ async function selectLocalModel(modelId) {
 }
 
 async function switchEngine(next) {
-  if (!["pp_formulanet", "texteller", "vlm"].includes(next)) return;
+  const valid = state.runtimeMode === "browser"
+    ? ["pp_formulanet_s", "pp_formulanet_l", "vlm"]
+    : ["pp_formulanet", "texteller", "vlm"];
+  if (!valid.includes(next)) return;
   state.engine = next;
   state.hasSavedEngine = true;
   updateEngineUI();
   savePrefs();
   if (next === "vlm") {
     if (!state.vlmBaseUrl || !state.vlmModel) openVlmModal();
+    else if (state.runtimeMode === "browser" && state.browserStatus) syncBrowserHealthUI(state.browserStatus);
     return;
   }
   await selectLocalModel(next);
 }
 
 async function loadModelsModal() {
+  if (state.runtimeMode === "browser") {
+    try {
+      const data = await getBrowserStatus();
+      syncBrowserHealthUI(data);
+      const wrap = $("modelsList");
+      wrap.innerHTML = "";
+      let totalCached = 0;
+      (data.models || []).forEach((m) => {
+        totalCached += Number(m.cached_mb || 0);
+        const card = document.createElement("div");
+        card.className = `model-card${m.active && state.engine !== "vlm" ? " active" : ""}`;
+        const badge = m.ready
+          ? (m.active && state.engine !== "vlm"
+              ? (state.lang === "zh" ? `使用中 · ${m.cached_mb} MB` : `Active · ${m.cached_mb} MB`)
+              : (state.lang === "zh" ? `已缓存 · ${m.cached_mb} MB` : `Cached · ${m.cached_mb} MB`))
+          : `${state.lang === "zh" ? "未下载" : "Not cached"} (~${m.size_mb} MB)`;
+        card.innerHTML = `<div><div class="model-card-title"></div><div class="model-card-desc"></div></div><div class="model-card-actions"></div>`;
+        card.querySelector(".model-card-title").textContent = `${m.name} (${m.license})`;
+        const desc = card.querySelector(".model-card-desc");
+        desc.textContent = `${state.lang === "zh" ? m.description_zh : m.description_en} · `;
+        const st = document.createElement("strong");
+        st.textContent = badge;
+        desc.appendChild(st);
+        const actions = card.querySelector(".model-card-actions");
+        if (m.ready) {
+          if (!m.active || state.engine === "vlm") {
+            const useBtn = document.createElement("button");
+            useBtn.type = "button"; useBtn.className = "btn btn-xs btn-primary";
+            useBtn.textContent = state.lang === "zh" ? "切换使用" : "Use";
+            useBtn.onclick = async () => { if (await switchEngine(m.id)) closeModal("modelsModal"); };
+            actions.appendChild(useBtn);
+          }
+          const clrBtn = document.createElement("button");
+          clrBtn.type = "button"; clrBtn.className = "btn btn-xs btn-danger-soft";
+          clrBtn.textContent = t("clearCache");
+          clrBtn.onclick = async () => {
+            syncBrowserHealthUI(await clearBrowserModelCache(m.id));
+            toast(t("cacheCleared"), "info");
+            await loadModelsModal();
+          };
+          actions.appendChild(clrBtn);
+        } else {
+          const mBtn = document.createElement("button");
+          mBtn.type = "button"; mBtn.className = "btn btn-xs btn-primary";
+          mBtn.textContent = state.lang === "zh" ? "镜像下载" : "Mirror";
+          mBtn.onclick = () => { closeModal("modelsModal"); startModelDownload(true, m.id); };
+          const oBtn = document.createElement("button");
+          oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
+          oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
+          oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload(false, m.id); };
+          actions.append(mBtn, oBtn);
+        }
+        wrap.appendChild(card);
+      });
+      $("browserCacheSummary").textContent = state.lang === "zh"
+        ? `浏览器本地缓存: ${totalCached.toFixed(1)} MB`
+        : `Browser cache: ${totalCached.toFixed(1)} MB`;
+      $("clearAllCacheBtn").disabled = totalCached <= 0;
+    } catch (e) { toast(String(e.message || e), "err"); }
+    return;
+  }
+
   try {
-    const res = await fetch("/api/models");
+    const res = await fetch("./api/models");
     const data = await res.json();
     const wrap = $("modelsList");
     wrap.innerHTML = "";
@@ -704,8 +988,18 @@ async function loadModelsModal() {
 }
 
 async function pollHealth() {
+  if (state.runtimeMode === "browser") {
+    try {
+      const status = await getBrowserStatus();
+      syncBrowserHealthUI(status);
+    } catch {
+      $("healthDot").className = "dot";
+      $("healthText").textContent = t("needsModel");
+    }
+    return;
+  }
   try {
-    const res = await fetch("/api/health");
+    const res = await fetch("./api/health");
     const data = await res.json();
     const dot = $("healthDot");
     const txt = $("healthText");
@@ -842,9 +1136,10 @@ function addHistoryItem(item) {
 }
 
 function engShortTag(eng) {
-  if (eng === "pp_formulanet") return "PP+ L";
+  if (eng === "pp_formulanet_s") return "PP+ S";
+  if (eng === "pp_formulanet" || eng === "pp_formulanet_l") return "PP+ L";
   if (eng === "texteller") return "TT";
-  if (eng === "vlm") return "VLM";
+  if (eng === "vlm" || String(eng || "").startsWith("vlm:")) return "VLM";
   return "";
 }
 
@@ -854,6 +1149,7 @@ function renderHistory() {
   const pinnedTotal = state.history.filter((h) => h.pinned).length;
   $("historyCount").textContent = String(total);
   $("pinnedCount").textContent = String(pinnedTotal);
+  positionSegThumb("libTabs", "libThumb", `.lib-tab[data-lib-tab="${state.libTab}"]`);
   requestAnimationFrame(() => positionSegThumb("libTabs", "libThumb", `.lib-tab[data-lib-tab="${state.libTab}"]`));
 
   const has = total > 0;
@@ -950,7 +1246,13 @@ function renderHistory() {
 
 /* ==================== Recognition & Metrics ==================== */
 function applyMetrics(data) {
-  const engNames = { pp_formulanet: "PP-FormulaNet+ L", texteller: "TexTeller", vlm: "VLM" };
+  const engNames = {
+    pp_formulanet: "PP-FormulaNet+ L",
+    pp_formulanet_s: "PP-FormulaNet+ S",
+    pp_formulanet_l: "PP-FormulaNet+ L",
+    texteller: "TexTeller",
+    vlm: "VLM",
+  };
   $("metricEngine").textContent = engNames[data.engine] || data.engine || "";
   $("metricEngine").classList.toggle("hidden", !data.engine);
   $("metricTime").textContent = typeof data.elapsed_ms === "number" ? `${Math.round(data.elapsed_ms)} ms` : "";
@@ -973,21 +1275,46 @@ async function recognizeBlob(blob, { autoCopy = true } = {}) {
   }
   updateCompareImage(blob);
 
-  const fd = new FormData();
-  fd.append("file", blob, "formula.png");
-  fd.append("engine", state.engine);
-  fd.append("enhance", $("optEnhance").checked ? "true" : "false");
-  fd.append("beams", state.engine === "texteller" && $("optBeams").checked ? "3" : "1");
-  fd.append("keep_style", $("optStyle").checked ? "true" : "false");
-  if (state.engine === "vlm") {
-    fd.append("vlm_base_url", state.vlmBaseUrl);
-    fd.append("vlm_api_key", state.vlmApiKey);
-    fd.append("vlm_model", state.vlmModel);
-  }
+  let data;
+  if (state.runtimeMode === "browser") {
+    if (state.engine === "vlm") {
+      data = await recognizeVlmInBrowser(blob, {
+        baseUrl: state.vlmBaseUrl,
+        apiKey: state.vlmApiKey,
+        model: state.vlmModel,
+        keepStyle: $("optStyle").checked,
+      });
+    } else {
+      const targetId = state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s";
+      const info = (state.browserStatus?.models || []).find((m) => m.id === targetId);
+      if (!info?.ready) {
+        state.downloadTarget = targetId;
+        $("modelBanner").classList.remove("hidden");
+        throw new Error(state.lang === "zh" ? "请先下载或导入浏览器模型权重" : "Please download or import model weights first");
+      }
+      data = await recognizeInBrowser(blob, {
+        modelId: targetId,
+        enhance: $("optEnhance").checked,
+        keepStyle: $("optStyle").checked,
+      });
+    }
+  } else {
+    const fd = new FormData();
+    fd.append("file", blob, "formula.png");
+    fd.append("engine", state.engine);
+    fd.append("enhance", $("optEnhance").checked ? "true" : "false");
+    fd.append("beams", state.engine === "texteller" && $("optBeams").checked ? "3" : "1");
+    fd.append("keep_style", $("optStyle").checked ? "true" : "false");
+    if (state.engine === "vlm") {
+      fd.append("vlm_base_url", state.vlmBaseUrl);
+      fd.append("vlm_api_key", state.vlmApiKey);
+      fd.append("vlm_model", state.vlmModel);
+    }
 
-  const res = await fetch("/api/recognize", { method: "POST", body: fd });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    const res = await fetch("./api/recognize", { method: "POST", body: fd });
+    data = await res.json();
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  }
 
   $("latexInput").value = data.latex;
   applyMetrics(data);
@@ -1153,8 +1480,9 @@ async function handleWatchLatest(latest) {
 }
 
 async function pollWatchStatus() {
+  if (state.runtimeMode === "browser") return;
   try {
-    const res = await fetch("/api/watch/status");
+    const res = await fetch("./api/watch/status");
     if (res.status === 403) { $("watchToggleBtn").classList.add("hidden"); $("captureBtn").classList.add("hidden"); applyWatchUI(false); return; }
     if (!res.ok) return;
     const data = await res.json();
@@ -1165,8 +1493,9 @@ async function pollWatchStatus() {
 }
 
 async function toggleWatch() {
+  if (state.runtimeMode === "browser") return;
   try {
-    const res = await fetch("/api/watch/toggle", {
+    const res = await fetch("./api/watch/toggle", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1183,8 +1512,18 @@ async function toggleWatch() {
 }
 
 async function triggerCapture() {
+  if (state.runtimeMode === "browser") {
+    try {
+      const blob = await captureDisplayFrame();
+      showPreviewBlob(blob);
+      toast(state.lang === "zh" ? "已截取画面，请在原图上框选公式后点击「识别选区」" : "Frame captured — drag to crop a formula and click Run Crop", "info");
+    } catch (e) {
+      if (e?.name !== "NotAllowedError") toast(String(e.message || e), "err");
+    }
+    return;
+  }
   try {
-    const res = await fetch("/api/capture", {
+    const res = await fetch("./api/capture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -1200,9 +1539,27 @@ async function triggerCapture() {
   } catch (e) { toast(String(e.message || e), "err"); }
 }
 
-async function initServerCapabilities() {
+async function detectRuntimeMode() {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 2500);
   try {
-    const res = await fetch("/api/info");
+    const res = await fetch("./api/health", { cache: "no-store", signal: ctrl.signal });
+    if (res.ok) {
+      const ct = res.headers.get("content-type") || "";
+      if (ct.includes("application/json")) {
+        const data = await res.json();
+        if (data && typeof data.version === "string") return "server";
+      }
+    }
+  } catch { /* static hosting or offline backend */ }
+  finally { clearTimeout(timer); }
+  return "browser";
+}
+
+async function initServerCapabilities() {
+  if (state.runtimeMode === "browser") return;
+  try {
+    const res = await fetch("./api/info");
     if (!res.ok) return;
     const info = await res.json();
     if (!info.capture_supported) $("captureBtn").classList.add("hidden");
@@ -1231,8 +1588,15 @@ function buildCommandList(query) {
     { group: t("cmdGroupActions"), title: zh ? "打开本地模型管理" : "Open Models Manager", keys: "models download onnx 模型", run: () => { openModal("modelsModal"); loadModelsModal(); }, enabled: true },
     { group: t("cmdGroupActions"), title: zh ? "打开 VLM 大模型设置" : "Open VLM Settings", keys: "vlm ollama qwen api 大模型", run: () => openVlmModal(), enabled: true },
     { group: t("cmdGroupActions"), title: zh ? "查看 Word 粘贴说明" : "Open Word Paste Guide", keys: "guide help word 说明", run: () => openModal("guideModal"), enabled: true },
-    { group: t("cmdGroupEngines"), title: "PP-FormulaNet+ L (768px)", keys: "engine pp formulanet 印刷", kbd: state.engine === "pp_formulanet" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("pp_formulanet"), enabled: true },
-    { group: t("cmdGroupEngines"), title: "TexTeller (Handwritten / Beam)", keys: "engine texteller handwritten 手写", kbd: state.engine === "texteller" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("texteller"), enabled: true },
+    ...(state.runtimeMode === "browser"
+      ? [
+          { group: t("cmdGroupEngines"), title: "PP-FormulaNet+ S (384px · Web)", keys: "engine pp small fast 轻量", kbd: state.engine === "pp_formulanet_s" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("pp_formulanet_s"), enabled: true },
+          { group: t("cmdGroupEngines"), title: "PP-FormulaNet+ L (768px · Web)", keys: "engine pp large high 高精度", kbd: state.engine === "pp_formulanet_l" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("pp_formulanet_l"), enabled: true },
+        ]
+      : [
+          { group: t("cmdGroupEngines"), title: "PP-FormulaNet+ L (768px)", keys: "engine pp formulanet 印刷", kbd: state.engine === "pp_formulanet" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("pp_formulanet"), enabled: true },
+          { group: t("cmdGroupEngines"), title: "TexTeller (Handwritten / Beam)", keys: "engine texteller handwritten 手写", kbd: state.engine === "texteller" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("texteller"), enabled: true },
+        ]),
     { group: t("cmdGroupEngines"), title: "Vision LLM (VLM API)", keys: "engine vlm ollama qwen 视觉", kbd: state.engine === "vlm" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("vlm"), enabled: true },
   ];
   const matchedActions = actions.filter((a) => a.enabled && (!q || `${a.title} ${a.keys}`.toLowerCase().includes(q)));
@@ -1538,6 +1902,17 @@ function wireEvents() {
 
   $("dlMirrorBtn").addEventListener("click", () => startModelDownload(true));
   $("dlOfficialBtn").addEventListener("click", () => startModelDownload(false));
+  $("importLocalModelBtn").addEventListener("click", () => $("localModelInput").click());
+  $("localModelInput").addEventListener("change", (e) => {
+    if (e.target.files?.length) handleLocalModelImport(e.target.files);
+    e.target.value = "";
+  });
+  $("clearAllCacheBtn").addEventListener("click", async () => {
+    if (state.runtimeMode !== "browser") return;
+    syncBrowserHealthUI(await clearBrowserModelCache(null));
+    toast(t("cacheCleared"), "info");
+    await loadModelsModal();
+  });
   $("engineSegmented").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-engine]");
     if (btn) switchEngine(btn.getAttribute("data-engine"));
@@ -1566,6 +1941,7 @@ function wireEvents() {
     state.vlmApiKey = $("vlmApiKey").value.trim();
     state.engine = "vlm"; state.hasSavedEngine = true;
     updateEngineUI(); savePrefs(); closeModal("vlmModal");
+    if (state.runtimeMode === "browser") syncBrowserHealthUI(state.browserStatus);
     toast(t("vlmSaved"));
   });
 
@@ -1623,5 +1999,14 @@ updateEngineUI();
 loadHistory();
 setupCropper();
 wireEvents();
-pollHealth();
-initServerCapabilities();
+
+(async () => {
+  state.runtimeMode = await detectRuntimeMode();
+  if (state.runtimeMode === "browser") {
+    configureBrowserModeUI();
+    await pollHealth();
+  } else {
+    await pollHealth();
+    await initServerCapabilities();
+  }
+})();

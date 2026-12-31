@@ -1,22 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
-    <linearGradient id="ectBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0071E3"/>
-      <stop offset="52%" stop-color="#1E60E8"/>
-      <stop offset="100%" stop-color="#4F46E5"/>
+    <linearGradient id="ectBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A84FF"/>
+      <stop offset="52%" stop-color="#1B5BF0"/>
+      <stop offset="100%" stop-color="#4338CA"/>
     </linearGradient>
-    <linearGradient id="ectSheen" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
-      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    <radialGradient id="ectGlow" cx="25%" cy="16%" r="68%">
+      <stop offset="0%" stop-color="#8CCDFF" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ectSheen" x1="0" y1="2" x2="0" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
       <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="ectRim" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="#000000" stop-opacity="0.16"/>
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.22"/>
     </linearGradient>
+    <linearGradient id="ectSigma" x1="0" y1="19" x2="0" y2="45" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EAF2FF"/>
+    </linearGradient>
+    <filter id="ectDrop" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="1.8" stdDeviation="1.5" flood-color="#0A1642" flood-opacity="0.32"/>
+    </filter>
   </defs>
-  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#ectBg)"/>
-  <rect x="2" y="2" width="60" height="31" rx="16" fill="url(#ectSheen)"/>
-  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" fill="none" stroke="url(#ectRim)" stroke-width="1.5"/>
-  <path d="M43.5 17.5H20.5L32.8 32 20.5 46.5h23v-5.6H31.2l8.6-8.9-8.6-8.9h12.3v-5.6z" fill="#FFFFFF"/>
+  <rect x="2" y="2" width="60" height="60" rx="15.5" fill="url(#ectBg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="15.5" fill="url(#ectGlow)"/>
+  <rect x="2" y="2" width="60" height="60" rx="15.5" fill="url(#ectSheen)"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="15" fill="none" stroke="url(#ectRim)" stroke-width="1.05"/>
+  <g fill="none" stroke="#FFFFFF" stroke-opacity="0.78" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13.3 20.4V15.8C13.3 14.42 14.42 13.3 15.8 13.3H20.4"/>
+    <path d="M43.6 13.3H48.2C49.58 13.3 50.7 14.42 50.7 15.8V20.4"/>
+    <path d="M13.3 43.6V48.2C13.3 49.58 14.42 50.7 15.8 50.7H20.4"/>
+    <path d="M43.6 50.7H48.2C49.58 50.7 50.7 49.58 50.7 48.2V43.6"/>
+  </g>
+  <path filter="url(#ectDrop)" fill="url(#ectSigma)" d="M42.2 19H22.2C21.35 19 20.92 20.02 21.52 20.68L31.4 32L21.52 43.32C20.92 43.98 21.35 45 22.2 45H42.2C42.75 45 43.2 44.55 43.2 44V40.2C43.2 39.65 42.75 39.2 42.2 39.2H30.9L37.05 32.68C37.42 32.29 37.42 31.71 37.05 31.32L30.9 24.8H42.2C42.75 24.8 43.2 24.35 43.2 23.8V20C43.2 19.45 42.75 19 42.2 19Z"/>
 </svg>

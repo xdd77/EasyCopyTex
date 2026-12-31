@@ -7,16 +7,23 @@
 <p><strong>Open-Source High-Accuracy Formula OCR &amp; Zero-Friction Screenshot-to-Word Workbench</strong></p>
 
 <p>
+  <a href="https://xdd77.github.io/EasyCopyTex/"><img src="https://img.shields.io/badge/Live%20Web%20App-Try%20Now-0A84FF?style=for-the-badge" alt="Live Web App" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/badge/Desktop%20App-v2.5.0-16a34a?style=for-the-badge" alt="Desktop Download" /></a>
+</p>
+
+<p>
   <a href="https://github.com/xdd77/EasyCopyTex/actions/workflows/ci.yml"><img src="https://github.com/xdd77/EasyCopyTex/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/actions/workflows/pages.yml"><img src="https://github.com/xdd77/EasyCopyTex/actions/workflows/pages.yml/badge.svg" alt="Web Pages" /></a>
   <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/github/v/release/xdd77/EasyCopyTex?color=2563eb" alt="Release" /></a>
   <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/github/downloads/xdd77/EasyCopyTex/total?color=16a34a" alt="Downloads" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/xdd77/EasyCopyTex?color=blue" alt="License" /></a>
   <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB" alt="Python 3.10+" />
   <img src="https://img.shields.io/badge/Inference-ONNX%20Runtime-005CED" alt="ONNX Runtime" />
-  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-64748b" alt="Platforms" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Web-64748b" alt="Platforms" />
 </p>
 
 <p>
+  <a href="https://xdd77.github.io/EasyCopyTex/"><b>Live Web App</b></a> ·
   <a href="#highlights">Highlights</a> ·
   <a href="#screenshots">Screenshots</a> ·
   <a href="#benchmarks-linxylatex_ocr-cpu-fp32">Benchmarks</a> ·
@@ -27,45 +34,53 @@
 
 <br/>
 
-![EasyCopyTex v2.4 Live Demo](assets/showcase/demo-v24-en.gif)
+![EasyCopyTex v2.5 Live Demo](assets/showcase/demo-v25-en.gif)
 
 </div>
 
-**EasyCopyTex v2.4** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench for **Windows / macOS / Linux** featuring an **Apple-Inspired Minimalist Studio Workbench** layout: translucent vibrancy sidebar library, dot-grid canvas, floating liquid-glass Action Dock, tactile micro-bevel buttons, unified spring-sliding switches, and a dark LaTeX inspector drawer. Powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), hot-swappable **`TexTeller`**, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
+**EasyCopyTex v2.5** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench available as both a **standalone desktop app (Windows / macOS / Linux)** and a **zero-server pure-browser Web Edition ([xdd77.github.io/EasyCopyTex](https://xdd77.github.io/EasyCopyTex/))**. It features a **Minimalist Split-Pane Formula Workbench** with a unified optical viewfinder + `Σ` brand mark, dot-grid canvas, floating glass Action Dock, tactile micro-bevel buttons, unified spring-sliding switches, and a dark LaTeX code drawer.
 
 ## Screenshots
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-v24-light.png" alt="Light Split Studio View (v2.4)" />
+      <img src="assets/showcase/web-edition-v25.png" alt="Zero-Server Browser Web Edition (v2.5)" />
       <br/>
-      <sub><b>Light Split Studio (v2.4)</b> · Tactile Micro-Bevel Controls, Sidebar Library, Glass Dock &amp; Code Copy</sub>
+      <sub><b>Web Edition (v2.5)</b> · Zero-server ONNX Runtime Web, cached ~234 MB weights, local import &amp; cache clear</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-v24-dark.png" alt="OLED Dark Mode and Pinned Library (v2.4)" />
+      <img src="assets/showcase/preview-v25-light.png" alt="Light Split Workbench (v2.5)" />
       <br/>
-      <sub><b>OLED Dark Mode (v2.4)</b> · Card Word/TeX/Pin Actions &amp; Batch .docx / Markdown Export</sub>
+      <sub><b>Light Split View (v2.5)</b> · New Viewfinder Σ Icon, Sidebar Library, Glass Dock &amp; Code Copy</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/focus-v24-light.png" alt="Focus View Hero Canvas (v2.4)" />
+      <img src="assets/showcase/preview-v25-dark.png" alt="OLED Dark Mode and Pinned Library (v2.5)" />
       <br/>
-      <sub><b>Focus View (Ctrl+/)</b> · Spring Sliding Switch &amp; Distraction-Free Hero Canvas</sub>
+      <sub><b>OLED Dark Mode (v2.5)</b> · Card Word/TeX/Pin Actions &amp; Batch .docx / Markdown Export</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/command-palette-v24.png" alt="Spotlight Command Palette (Ctrl+K / ⌘K)" />
+      <img src="assets/showcase/focus-v25-light.png" alt="Focus View Hero Canvas (v2.5)" />
       <br/>
-      <sub><b>Command Palette (Ctrl+K / ⌘K)</b> · Search Actions, Toggle Layout, Switch Engines &amp; History</sub>
+      <sub><b>Focus View (Ctrl+/)</b> · Spring Sliding Switch &amp; Distraction-Free Hero Canvas</sub>
     </td>
   </tr>
 </table>
 
+<p align="center">
+  <img src="assets/showcase/command-palette-v25.png" width="76%" alt="Command Palette (Ctrl+K / ⌘K)" />
+  <br/>
+  <sub><b>Command Palette (Ctrl+K / ⌘K)</b> · Search Actions, Toggle Layout, Switch Engines &amp; History</sub>
+</p>
+
 ## Highlights
 
-- **Apple-Inspired Minimalist Studio Workbench (v2.4, Windows / macOS / Linux)**: Full-viewport `100vh` split layout with refined tactile buttons (directional micro-bevel gradients, top specular rims, sapphire focus rings), shared inline SVG icon sprite, unified spring sliding thumbs across **Engine**, **All / Saved**, and **Split / Focus** switches, embedded watch `.mini-switch`, one-click LaTeX **Copy** button with emerald checkmark morph, sidebar card `Word` / `TeX` / `★` / `×` micro-actions, frosted Options popover, `Ctrl+K` / `⌘K` Command Palette, and 100% offline zero-CDN operation.
-- **Lean Packaging & Compact Media**: Stripped unused native binaries and enabled `compresslevel=9` ZIP packaging — shrinking the Windows standalone bundle from `53.51 MB` to **`46.79 MB`** (`44.62 MiB`, **`-12.6%`**) and compressing README demo GIFs by **`85.2%`** (`348–353 KB`).
+- **Dual-Mode: Standalone Desktop + Zero-Server Web Edition (v2.5)**:
+  - **Web Edition ([Open App](https://xdd77.github.io/EasyCopyTex/))**: Static GitHub Pages site running pure-browser **ONNX Runtime Web** (`WebGPU` preferred, `WASM SIMD` fallback). Downloads lightweight **`PP-FormulaNet+ S` (~234 MB, MTP-3 parallel decoding)** into persistent browser Cache API, with optional **`PP-FormulaNet+ L` (~730 MB)**, **local `.onnx` import**, **0-MB VLM API**, screen-frame capture (`getDisplayMedia`), and one-click cache clearing.
+  - **Desktop App (Windows / macOS / Linux)**: Dedicated window + tray icon with global `Alt+Shift+S` snip-to-Word hotkey; compact `44.76 MiB` Windows archive.
+- **Minimalist Split-Pane Formula Workbench**: Full-viewport `100vh` layout with tactile micro-bevel buttons, shared inline SVG sprite, synchronous spring sliding thumbs across **Engine**, **All / Saved**, and **Split / Focus** switches, embedded watch `.mini-switch`, one-click LaTeX **Copy** button with emerald checkmark morph, `Ctrl+K` / `⌘K` Command Palette, and zero-upload privacy.
 
 - **Dual Local ONNX Engines + VLM API**:
   - **PP-FormulaNet+ L (Default, ~697 MB)**: `768×768` SOTA printed formula, matrix, multi-line `cases`/`aligned`, and CJK formula accuracy.
@@ -89,9 +104,15 @@
 
 ## Quick Start
 
-### Option 1: Standalone Desktop App (Recommended)
+### Option 1: Live Web Edition (Zero-Server, Instant Access)
 
-Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.4.0-win64.zip`, ~46.8 MB), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
+Open **[https://xdd77.github.io/EasyCopyTex/](https://xdd77.github.io/EasyCopyTex/)** directly in Chrome / Edge:
+- Runs 100% locally in your browser via **ONNX Runtime Web** (`WebGPU` preferred, `WASM SIMD` fallback) — zero uploads, zero server bottlenecks.
+- Downloads lightweight **`PP-FormulaNet+ S` (~234 MB)** once into browser Cache API (also supports **`PP-FormulaNet+ L`**, local `.onnx` file import, **0-MB VLM API**, and one-click cache clear).
+
+### Option 2: Standalone Desktop App (Recommended for Daily Writing)
+
+Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.5.0-win64.zip`, ~44.8 MiB), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
 - Runs in a dedicated app window + system tray icon with global **`Alt+Shift+S` Snip → Word** hotkey, desktop toast notifications, and archive temp-folder launch protection.
 - On first launch, click one button inside the UI to download `PP-FormulaNet+ L` ONNX weights (~697 MB, supports `hf-mirror.com`), then work 100% offline.
 
@@ -102,7 +123,7 @@ pip install -e ".[desktop]"
 python scripts/build_app.py
 ```
 
-### Option 2: From Source
+### Option 3: From Source
 
 ```bash
 python -m venv .venv
@@ -154,9 +175,10 @@ See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/xdd77/
 
 | Version | Date | Highlights |
 | :--- | :---: | :--- |
+| **`v2.5.0`** | 2026-12-31 | Zero-server **Browser Web Edition** on GitHub Pages (`ONNX Runtime Web`, `PP-FormulaNet+ S` 234 MB default, optional `PP-FormulaNet+ L`, local weight import, 0-MB VLM, Cache API clear), upgraded viewfinder `Σ` brand logo, relative asset paths & sync sliding thumbs |
 | **`v2.4.0`** | 2026-12-31 | Refined tactile button optics, inline SVG sprite, unified sliding thumbs, embedded watch switch, drawer Copy button & sidebar `TeX` action; slimmed desktop ZIP `-12.6%` (`53.51 MB` → `46.79 MB`) and demo GIFs `-85.2%` (`348–353 KB`) |
-| **`v2.3.0`** | 2026-12-31 | Apple-Inspired Minimalist Studio Workbench redesign (vibrancy sidebar + dot-grid canvas + liquid-glass Action Dock + dark code drawer + Split/Focus views), fixed tray toast callback & data-URL decoding |
-| **`v2.2.0`** | 2026-12-30 | Apple-inspired minimalist UI redesign, frosted glass & spring motion, optical scan sweep, `Ctrl+K` Command Palette, preview zoom/compare, live LaTeX linter & tidy, history search/pinning |
+| **`v2.3.0`** | 2026-12-31 | Minimalist split-pane workbench redesign (vibrancy sidebar + dot-grid canvas + liquid-glass Action Dock + dark code drawer + Split/Focus views), fixed tray toast callback & data-URL decoding |
+| **`v2.2.0`** | 2026-12-30 | Minimalist UI redesign, frosted glass & spring motion, optical scan sweep, `Ctrl+K` Command Palette, preview zoom/compare, live LaTeX linter & tidy, history search/pinning |
 | **`v2.1.0`** | 2026-12-18 | Global `Alt+Shift+S` snip-to-Word hotkey, native tray alerts, `tidy_latex` spacing cleaner, universal INT8 quantization, archive-temp launch guard |
 | **`v2.0.0`** | 2026-12-17 | Default `PP-FormulaNet+ L (768px)` engine, multi-model manager, VLM API support, clipboard screenshot-to-Word watcher, 2x image enhance & syntax auto-retry |
 | **`v1.0.1`** | 2026-12-17 | Normalized Word n-ary MathML `<mrow>` operands to eliminate dotted placeholder boxes (`⬚`) |

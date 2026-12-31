@@ -25,3 +25,5 @@ jobs:
         run: pytest -v
       - name: Verify Word (.docx / OMML) export
         run: node tests/test_word_export.mjs
+      - name: Verify browser OCR tokenizer & postprocess
+        run: node tests/test_browser_ocr.mjs
