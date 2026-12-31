@@ -28,12 +28,12 @@
 
 <br/>
 
-![EasyCopyTex v2.3 实机演示](assets/showcase/demo-v23-zh.gif)
+![EasyCopyTex v2.4 实机演示](assets/showcase/demo-v24-zh.gif)
 
 </div>
 
-**EasyCopyTex v2.3** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）桌面工作台**。  
-全新升级 **原生 macOS Studio 布局**（左侧半透明毛玻璃公式库侧栏 + Apple Freeform 点阵画布 + 悬浮液态玻璃操作坞 + Xcode 风格 LaTeX 代码抽屉），默认采用高精度 **`768×768` `PP-FormulaNet_plus-L`**（Apache-2.0）并支持滑动热切 **`TexTeller`** 与可选 **视觉大模型 VLM API**。全程基于纯 **ONNX Runtime** 轻量化推理（零 PyTorch / PaddlePaddle 依赖，100% 离线零外部 CDN）。
+**EasyCopyTex v2.4** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）跨平台桌面工作台**（支持 Windows / macOS / Linux）。  
+采用 **苹果风格极简分栏工作台** 形式（左侧半透明毛玻璃公式库侧栏 + 点阵画布 + 悬浮液态玻璃操作坞 + 深色 LaTeX 代码抽屉），全按钮配备细腻微高光质感、统一滑动分段控件与内嵌开关；默认采用高精度 **`768×768` `PP-FormulaNet_plus-L`**（Apache-2.0）并支持滑动热切 **`TexTeller`** 与可选 **视觉大模型 VLM API**。全程基于纯 **ONNX Runtime** 轻量化推理（零 PyTorch / PaddlePaddle 依赖，100% 离线零外部 CDN）。
 
 ---
 
@@ -42,24 +42,24 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-v23-light.png" alt="macOS Studio 浅色对照视图" />
+      <img src="assets/showcase/preview-v24-light.png" alt="浅色对照工作台 (v2.4)" />
       <br/>
-      <sub><b>浅色对照视图 (v2.3)</b> · 左侧公式库侧栏 + 点阵画布 + 液态玻璃操作坞 + Xcode 代码抽屉</sub>
+      <sub><b>浅色对照视图 (v2.4)</b> · 微高光按钮体系 + 左侧公式库侧栏 + 悬浮液态玻璃坞 + 源码复制</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-v23-dark.png" alt="OLED 深色模式与侧栏收藏" />
+      <img src="assets/showcase/preview-v24-dark.png" alt="OLED 深色模式与侧栏收藏 (v2.4)" />
       <br/>
-      <sub><b>OLED 深色模式 (v2.3)</b> · 侧栏搜索/收藏置顶 &amp; 一键批量导出 .docx / Markdown</sub>
+      <sub><b>OLED 深色模式 (v2.4)</b> · 侧栏 Word/TeX/星标快捷操作 &amp; 批量导出 .docx / Markdown</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/focus-v23-light.png" alt="专注大画布视图" />
+      <img src="assets/showcase/focus-v24-light.png" alt="专注大画布视图 (v2.4)" />
       <br/>
-      <sub><b>专注视图 (Ctrl+/)</b> · 隐藏原图窗口，沉浸校对大幅渲染公式与源码</sub>
+      <sub><b>专注视图 (Ctrl+/)</b> · 滑动切换对照/专注，沉浸校对大幅渲染公式与源码</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/command-palette-v23.png" alt="Spotlight 命令面板 (Ctrl+K / ⌘K)" />
+      <img src="assets/showcase/command-palette-v24.png" alt="Spotlight 命令面板 (Ctrl+K / ⌘K)" />
       <br/>
       <sub><b>命令面板 (Ctrl+K / ⌘K)</b> · 键盘极速执行命令、切换侧栏/视图/引擎或直达历史公式</sub>
     </td>
@@ -70,9 +70,10 @@
 
 ## 核心特性
 
-- **原生 macOS Studio 桌面架构与效率动效（v2.3）**：
-  - 全屏 `100vh` 分栏布局：左侧毛玻璃公式库侧栏（支持 `Ctrl+B` 收起/展开、全部/收藏筛选、搜索与快速导出），右侧 Freeform 点阵画布 + 悬浮液态玻璃操作坞 + Xcode 风格深色 LaTeX 代码抽屉。
-  - **对照 / 专注双视图（`Ctrl+/`）**、**偏好设置气泡菜单**、**光学扫描光束 + 实时计时**、**翠绿勾形复制变形**、**Spotlight 命令面板（`Ctrl+K` / `⌘K`）**、**原图对比 & 自由缩放（75%–180%）**，完整支持浅色/OLED 深色主题及 `prefers-reduced-motion`。
+- **苹果风格极简分栏工作台与精细化控件（v2.4，跨平台 Windows / macOS / Linux）**：
+  - 全屏 `100vh` 分栏布局：左侧毛玻璃公式库侧栏（支持 `Ctrl+B` 收起/展开、滑动切换「全部 / 收藏」、内嵌监听开关、卡片级 `Word` / `TeX` / `★` / `×` 微按钮与导出坞），右侧点阵画布 + 悬浮液态玻璃操作坞 + 深色 LaTeX 代码抽屉（新增一键 **复制源码** 翠绿勾形变形）。
+  - 全站按钮统一微高光渐变、顶沿高光描边、弹簧按压回弹与聚焦光环；三组分段控件（引擎、全部/收藏、对照/专注）共享丝滑滑动滑块；并保留光学扫描光束、`Ctrl+K` / `⌘K` 命令面板、原图对比缩放与 `prefers-reduced-motion` 无障碍支持。
+  - **轻量化打包与体积瘦身**：剔除未使用的原生二进制依赖，Windows 发行包体积由 `53.51 MB` 降至 **`46.79 MB`**（`44.62 MiB`，**-12.6%**），README 演示动图瘦身 **85.2%**（仅 `353 KB`）。
 - **双本地 SOTA 引擎 + VLM 大模型**：
   - **PP-FormulaNet+ L（默认推荐，~697 MB）**：`768×768` 高分辨率输入，擅长复杂公式、多行 `cases`/`aligned`、大型矩阵、微积分与中文文本混合公式。
   - **TexTeller（热切换备选）**：448px 通用/手写公式引擎，支持 Beam Search（`beams=3`）与 token 置信度输出。
@@ -89,7 +90,7 @@
 
 ## 与 SimpleTex / MathType 对比
 
-| 特性 | EasyCopyTex v2.3 (本项目) | SimpleTex | MathType |
+| 特性 | EasyCopyTex v2.4 (本项目) | SimpleTex | MathType |
 | :--- | :--- | :--- | :--- |
 | 开源协议 | **Apache-2.0 完全开源** | 闭源免费额度 / 商业版 | 商业付费软件 |
 | 部署方式 | **本地 / 内网 / Docker 私有化** | 云端 / 客户端 | 桌面插件 |
@@ -123,7 +124,7 @@
 
 ### 方式一：直接下载免安装桌面应用（推荐普通用户）
 
-无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.3.0-win64.zip`）：
+无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.4.0-win64.zip`，仅 ~46.8 MB）：
 
 1. **完整解压到一个固定文件夹**后双击 **`EasyCopyTex.exe`**（内置压缩包临时目录防误点保护与系统托盘图标）。
 2. 首次打开会提示下载默认的 **`PP-FormulaNet+ L`** 高精度权重（约 697 MB），点击 **「中国大陆加速下载 (hf-mirror)」** 或 **「Hugging Face 官方下载」**，完成后即可 100% 离线使用；也可在顶栏 **「模型」** 中按需下载切换 `TexTeller`。
@@ -309,7 +310,8 @@ EasyCopyTex/
 
 | 版本 | 日期 | 核心迭代内容 |
 | :--- | :---: | :--- |
-| **`v2.3.0`** | 2026-12-31 | 原生 macOS Studio 全屏架构（左侧毛玻璃侧栏 + Freeform 点阵画布 + 悬浮液态玻璃操作坞 + Xcode 代码抽屉 + 对照/专注视图），修复托盘通知回调与 data-URL 解码，重制动态演示 GIF |
+| **`v2.4.0`** | 2026-12-31 | 全站按钮与图标精细化（内联 SVG 精灵、微高光质感、三组统一滑动分段控件、内嵌监听开关、代码抽屉一键复制与侧栏快捷 `TeX` 按钮）；桌面发行包瘦身 `-12.6%`（`53.51 MB` → `46.79 MB`），演示 GIF 瘦身 `-85.2%`（`353 KB`） |
+| **`v2.3.0`** | 2026-12-31 | 苹果风格极简分栏工作台重构（左侧毛玻璃侧栏 + 点阵画布 + 悬浮液态玻璃操作坞 + 深色代码抽屉 + 对照/专注视图），修复托盘通知回调与 data-URL 解码 |
 | **`v2.2.0`** | 2026-12-30 | Apple 风格极简 UI 重塑、磨砂玻璃与弹簧微动效、扫描光束反馈、`Ctrl+K` 命令面板、原图对比/缩放、实时 LaTeX 校验与排版清理、历史搜索与星标置顶 |
 | **`v2.1.0`** | 2026-12-18 | 全局截图快捷键 `Alt+Shift+S`、桌面通知、`tidy_latex` 排版清理、通用 INT8 量化、压缩包临时目录防误点保护 |
 | **`v2.0.0`** | 2026-12-17 | 默认升级 `PP-FormulaNet+ L (768px)`，新增多引擎管理、VLM 大模型、后台「截图自动进 Word」、图像 `2x` 增强与语法自愈重试 |

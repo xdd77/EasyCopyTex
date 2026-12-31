@@ -88,7 +88,7 @@ def main() -> int:
         archive = release_dir / f"{base_name}.zip"
         tmp_archive = release_dir / f"{base_name}.zip.tmp"
         print(f"Creating {archive} ...")
-        with zipfile.ZipFile(tmp_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        with zipfile.ZipFile(tmp_archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
             for file in sorted(dist_app.rglob("*")):
                 if file.is_file():
                     arcname = Path("EasyCopyTex") / file.relative_to(dist_app)

@@ -24,8 +24,6 @@ hiddenimports = [
     "uvicorn.protocols",
     "uvicorn.protocols.http",
     "uvicorn.protocols.http.auto",
-    "uvicorn.protocols.websockets",
-    "uvicorn.protocols.websockets.auto",
     "uvicorn.lifespan",
     "uvicorn.lifespan.on",
     "multipart",
@@ -55,6 +53,25 @@ excludes = [
     "unittest",
     "cv2",
     "pydoc",
+    "PIL._avif",
+    "PIL.AvifImagePlugin",
+    "PIL._imagingcms",
+    "PIL.ImageCms",
+    "PIL._imagingtk",
+    "PIL.ImageTk",
+    "PIL.ImageQt",
+    "PIL._imagingft",
+    "PIL.ImageFont",
+    "watchfiles",
+    "websockets",
+    "yaml",
+    "httptools",
+    "numpy.testing",
+    "numpy.f2py",
+    "doctest",
+    "pdb",
+    "xmlrpc",
+    "lib2to3",
 ]
 
 a = Analysis(
@@ -69,6 +86,13 @@ a = Analysis(
     excludes=excludes,
     noarchive=False,
 )
+
+# Defensively drop large unused transitive shared libraries (Pillow extras & watchfiles)
+_DROP_BIN_SUBSTRINGS = ("_avif", "_imagingft", "_imagingcms", "_imagingtk", "_rust_notify")
+a.binaries = [
+    b for b in a.binaries
+    if not any(tok in b[0].lower().replace("\\", "/") for tok in _DROP_BIN_SUBSTRINGS)
+]
 
 pyz = PYZ(a.pure)
 

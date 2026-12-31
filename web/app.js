@@ -13,13 +13,13 @@ const $ = (id) => document.getElementById(id);
 const I18N = {
   zh: {
     captureBtn: "截图识别",
-    watchOff: "后台监听截图自动进 Word",
-    watchOn: "监听截图中 · 自动进 Word",
+    watchOff: "截图自动进 Word",
+    watchOn: "监听中 · 自动进 Word",
     historySearchPlaceholder: "搜索公式库...",
     tabAll: "全部",
     tabPinned: "收藏",
     exportAllShort: ".docx",
-    copyAllShort: "复制全部",
+    copyAllShort: "复制",
     clearShort: "清空",
     historyEmpty: "暂无历史记录",
     historyNoMatch: "没有匹配公式",
@@ -55,6 +55,8 @@ const I18N = {
     copyWord: "复制到 Word",
     copyWordDone: "已复制到 Word",
     copyOmmlShort: "OMML",
+    copyCodeShort: "复制",
+    copyCodeDone: "已复制",
     tidyBtn: "排版清理",
     tidyDone: "已清理多余空格与算子格式",
     lintOk: "语法完整",
@@ -96,13 +98,13 @@ const I18N = {
   },
   en: {
     captureBtn: "Snip Formula",
-    watchOff: "Auto-sync snips to Word",
-    watchOn: "Watching snips → Word",
+    watchOff: "Auto-sync to Word",
+    watchOn: "Watching → Word",
     historySearchPlaceholder: "Search library...",
     tabAll: "All",
     tabPinned: "Saved",
     exportAllShort: ".docx",
-    copyAllShort: "Copy All",
+    copyAllShort: "Copy",
     clearShort: "Clear",
     historyEmpty: "No formulas yet",
     historyNoMatch: "No matches",
@@ -138,6 +140,8 @@ const I18N = {
     copyWord: "Copy for Word",
     copyWordDone: "Copied!",
     copyOmmlShort: "OMML",
+    copyCodeShort: "Copy",
+    copyCodeDone: "Copied",
     tidyBtn: "Tidy",
     tidyDone: "Cleaned LaTeX spacing & operators",
     lintOk: "Valid syntax",
@@ -190,9 +194,9 @@ const VLM_PRESETS = {
 };
 
 const TOAST_ICONS = {
-  ok: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
-  err: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>`,
-  info: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>`,
+  ok: `<svg width="15" height="15"><use href="#ico-check"/></svg>`,
+  err: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/></svg>`,
+  info: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>`,
 };
 
 const state = {
@@ -240,6 +244,23 @@ function toast(msg, kind = "ok") {
   }, 2600);
 }
 
+/* ==================== Universal Spring Sliding Segmented Thumbs ==================== */
+function positionSegThumb(containerId, thumbId, activeSelector) {
+  const container = $(containerId);
+  const thumb = $(thumbId);
+  if (!container || !thumb) return;
+  const active = container.querySelector(activeSelector) || container.querySelector(".seg-item");
+  if (!active || active.offsetWidth === 0) return;
+  thumb.style.width = `${active.offsetWidth}px`;
+  thumb.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
+function positionAllThumbs() {
+  positionSegThumb("engineSegmented", "engineThumb", `.seg-btn[data-engine="${state.engine}"]`);
+  positionSegThumb("libTabs", "libThumb", `.lib-tab[data-lib-tab="${state.libTab}"]`);
+  positionSegThumb("viewSwitch", "viewThumb", `.vs-btn[data-view="${state.viewMode}"]`);
+}
+
 /* ==================== Stage, Sidebar, View Mode & Popover Helpers ==================== */
 function setStageActive(active) {
   $("emptyStage").classList.toggle("hidden", active);
@@ -249,7 +270,7 @@ function setStageActive(active) {
 function applySidebarState() {
   $("studioShell").classList.toggle("sidebar-collapsed", state.sidebarCollapsed);
   $("sidebarExpandBtn").classList.toggle("hidden", !state.sidebarCollapsed);
-  requestAnimationFrame(positionEngineThumb);
+  requestAnimationFrame(positionAllThumbs);
 }
 
 function toggleSidebar() {
@@ -263,6 +284,7 @@ function applyViewMode() {
   $("studioShell").classList.toggle("view-focus", isFocus);
   $("viewModeSplit").classList.toggle("active", !isFocus);
   $("viewModeFocus").classList.toggle("active", isFocus);
+  requestAnimationFrame(() => positionSegThumb("viewSwitch", "viewThumb", `.vs-btn[data-view="${state.viewMode}"]`));
 }
 
 function setViewMode(mode) {
@@ -365,26 +387,16 @@ function savePrefs() {
   );
 }
 
-function positionEngineThumb() {
-  const seg = $("engineSegmented");
-  const thumb = $("engineThumb");
-  if (!seg || !thumb) return;
-  const active = seg.querySelector(`.seg-btn[data-engine="${state.engine}"]`) || seg.querySelector(".seg-btn");
-  if (!active) return;
-  seg.querySelectorAll(".seg-btn").forEach((b) => {
-    const on = b === active;
+function updateEngineUI() {
+  $("engineSelect").value = state.engine;
+  $("engineSegmented").querySelectorAll(".seg-btn").forEach((b) => {
+    const on = b.getAttribute("data-engine") === state.engine;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
   });
-  thumb.style.width = `${active.offsetWidth}px`;
-  thumb.style.transform = `translateX(${active.offsetLeft}px)`;
-}
-
-function updateEngineUI() {
-  $("engineSelect").value = state.engine;
   $("optBeamsWrap").classList.toggle("hidden", state.engine !== "texteller");
   updateOptsDot();
-  requestAnimationFrame(positionEngineThumb);
+  requestAnimationFrame(positionAllThumbs);
 }
 
 function applyTheme() {
@@ -405,10 +417,10 @@ function applyLang() {
     const key = el.getAttribute("data-i18n-placeholder");
     if (I18N[state.lang][key]) el.setAttribute("placeholder", I18N[state.lang][key]);
   });
-  requestAnimationFrame(positionEngineThumb);
+  requestAnimationFrame(positionAllThumbs);
 }
 
-/* ==================== Optical Scan Sweep & Copy Morph ==================== */
+/* ==================== Optical Scan Sweep & Copy Checkmark Morph ==================== */
 function setScanning(active) {
   $("cropContainer").classList.toggle("is-scanning", active);
   $("loadingOverlay").classList.toggle("hidden", !active);
@@ -427,21 +439,17 @@ function setScanning(active) {
 }
 
 const _copyTimers = new WeakMap();
-function flashCopied(btn, duration = 1600) {
+function flashCopied(btn, duration = 1500, labelEl = null, doneText = "", resetKey = "") {
   if (!btn) return;
   const prev = _copyTimers.get(btn);
   if (prev) clearTimeout(prev);
   btn.classList.add("copied");
-  if (btn.id === "copyWordBtn") {
-    $("copyWordLabel").textContent = t("copyWordDone");
-  }
+  if (labelEl && doneText) labelEl.textContent = doneText;
   _copyTimers.set(
     btn,
     setTimeout(() => {
       btn.classList.remove("copied");
-      if (btn.id === "copyWordBtn") {
-        $("copyWordLabel").textContent = t("copyWord");
-      }
+      if (labelEl && resetKey) labelEl.textContent = t(resetKey);
       _copyTimers.delete(btn);
     }, duration)
   );
@@ -454,16 +462,10 @@ function lintLatex(tex) {
   const warns = [];
   let depth = 0;
   for (let i = 0; i < s.length; i++) {
-    if (s[i] === "\\" && i + 1 < s.length) {
-      i++;
-      continue;
-    }
+    if (s[i] === "\\" && i + 1 < s.length) { i++; continue; }
     if (s[i] === "{") depth++;
     else if (s[i] === "}") depth--;
-    if (depth < 0) {
-      warns.push(state.lang === "zh" ? "多余右花括号 }" : "Extra }");
-      break;
-    }
+    if (depth < 0) { warns.push(state.lang === "zh" ? "多余右花括号 }" : "Extra }"); break; }
   }
   if (depth > 0) warns.push(state.lang === "zh" ? `缺少 ${depth} 个 }` : `Missing ${depth} }`);
 
@@ -491,10 +493,7 @@ function lintLatex(tex) {
 function updateLintPill(tex) {
   const pill = $("editorLint");
   const s = (tex || "").trim();
-  if (!s) {
-    pill.classList.add("hidden");
-    return;
-  }
+  if (!s) { pill.classList.add("hidden"); return; }
   const warns = lintLatex(s);
   pill.classList.remove("hidden", "ok", "warn");
   if (warns.length) {
@@ -542,16 +541,9 @@ function applyPreviewZoom() {
 }
 
 function updateCompareImage(blob) {
-  if (state.compareUrl) {
-    URL.revokeObjectURL(state.compareUrl);
-    state.compareUrl = null;
-  }
-  if (blob) {
-    state.compareUrl = URL.createObjectURL(blob);
-    $("compareImg").src = state.compareUrl;
-  } else {
-    $("compareImg").removeAttribute("src");
-  }
+  if (state.compareUrl) { URL.revokeObjectURL(state.compareUrl); state.compareUrl = null; }
+  if (blob) { state.compareUrl = URL.createObjectURL(blob); $("compareImg").src = state.compareUrl; }
+  else { $("compareImg").removeAttribute("src"); }
   applyCompareVisibility();
 }
 
@@ -575,16 +567,11 @@ async function pollModelDownload() {
       $("dlProgressWrap").classList.add("hidden");
       $("dlMirrorBtn").disabled = false;
       $("dlOfficialBtn").disabled = false;
-      if (dlPoller) {
-        clearInterval(dlPoller);
-        dlPoller = null;
-        toast(t("dlDone"));
-      }
+      if (dlPoller) { clearInterval(dlPoller); dlPoller = null; toast(t("dlDone")); }
       pollHealth();
       if (isModalOpen("modelsModal")) loadModelsModal();
       return;
     }
-
     if (s.downloading) {
       $("dlProgressWrap").classList.remove("hidden");
       $("dlError").classList.add("hidden");
@@ -601,18 +588,13 @@ async function pollModelDownload() {
       $("dlError").classList.remove("hidden");
       $("dlMirrorBtn").disabled = false;
       $("dlOfficialBtn").disabled = false;
-      if (dlPoller) {
-        clearInterval(dlPoller);
-        dlPoller = null;
-      }
+      if (dlPoller) { clearInterval(dlPoller); dlPoller = null; }
     } else if (s.ready && !s.loaded) {
       $("dlLabel").textContent = t("loading");
       $("dlFill").style.width = "100%";
       if (!dlPoller) dlPoller = setInterval(pollModelDownload, 1000);
     }
-  } catch {
-    // ignore transient poll error
-  }
+  } catch { /* ignore */ }
 }
 
 async function startModelDownload(mirror, modelId = null) {
@@ -660,10 +642,7 @@ async function selectLocalModel(modelId) {
     toast(`${t("modelSwitched")}: ${modelId === "pp_formulanet" ? "PP-FormulaNet+ L" : "TexTeller"}`);
     pollHealth();
     return true;
-  } catch (e) {
-    toast(String(e.message || e), "err");
-    return false;
-  }
+  } catch (e) { toast(String(e.message || e), "err"); return false; }
 }
 
 async function switchEngine(next) {
@@ -689,9 +668,7 @@ async function loadModelsModal() {
       const card = document.createElement("div");
       card.className = `model-card${m.active ? " active" : ""}`;
       const badge = m.ready
-        ? m.active
-          ? state.lang === "zh" ? "使用中" : "Active"
-          : state.lang === "zh" ? "已就绪" : "Ready"
+        ? (m.active ? (state.lang === "zh" ? "使用中" : "Active") : (state.lang === "zh" ? "已就绪" : "Ready"))
         : `${state.lang === "zh" ? "未下载" : "Missing"} (~${m.size_mb} MB)`;
       card.innerHTML = `<div><div class="model-card-title"></div><div class="model-card-desc"></div></div><div class="model-card-actions"></div>`;
       card.querySelector(".model-card-title").textContent = `${m.name} (${m.license})`;
@@ -700,7 +677,6 @@ async function loadModelsModal() {
       const st = document.createElement("strong");
       st.textContent = badge;
       desc.appendChild(st);
-
       const actions = card.querySelector(".model-card-actions");
       if (m.ready) {
         if (!m.active) {
@@ -708,35 +684,23 @@ async function loadModelsModal() {
           useBtn.type = "button";
           useBtn.className = "btn btn-xs btn-primary";
           useBtn.textContent = state.lang === "zh" ? "切换使用" : "Use";
-          useBtn.onclick = async () => {
-            if (await switchEngine(m.id)) closeModal("modelsModal");
-          };
+          useBtn.onclick = async () => { if (await switchEngine(m.id)) closeModal("modelsModal"); };
           actions.appendChild(useBtn);
         }
       } else {
         const mBtn = document.createElement("button");
-        mBtn.type = "button";
-        mBtn.className = "btn btn-xs btn-primary";
+        mBtn.type = "button"; mBtn.className = "btn btn-xs btn-primary";
         mBtn.textContent = state.lang === "zh" ? "镜像下载" : "Mirror";
-        mBtn.onclick = () => {
-          closeModal("modelsModal");
-          startModelDownload(true, m.id);
-        };
+        mBtn.onclick = () => { closeModal("modelsModal"); startModelDownload(true, m.id); };
         const oBtn = document.createElement("button");
-        oBtn.type = "button";
-        oBtn.className = "btn btn-xs btn-secondary";
+        oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
         oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
-        oBtn.onclick = () => {
-          closeModal("modelsModal");
-          startModelDownload(false, m.id);
-        };
+        oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload(false, m.id); };
         actions.append(mBtn, oBtn);
       }
       wrap.appendChild(card);
     });
-  } catch (e) {
-    toast(String(e.message || e), "err");
-  }
+  } catch (e) { toast(String(e.message || e), "err"); }
 }
 
 async function pollHealth() {
@@ -785,23 +749,15 @@ function setResultControlsEnabled(enabled) {
   $("copySvgBtn").disabled = !enabled;
   $("downloadPngBtn").disabled = !enabled;
   $("previewControls").classList.toggle("hidden", !enabled);
-  document.querySelectorAll("[data-copy]").forEach((b) => {
-    b.disabled = !enabled;
-  });
+  document.querySelectorAll("[data-copy]").forEach((b) => { b.disabled = !enabled; });
 }
 
 async function waitForMathJax() {
   if (window.MathJax && typeof window.MathJax.tex2svg === "function") return;
-  if (window.MathJax?.startup?.promise) {
-    await window.MathJax.startup.promise;
-    return;
-  }
+  if (window.MathJax?.startup?.promise) { await window.MathJax.startup.promise; return; }
   await new Promise((resolve) => {
     const iv = setInterval(() => {
-      if (window.MathJax && typeof window.MathJax.tex2svg === "function") {
-        clearInterval(iv);
-        resolve();
-      }
+      if (window.MathJax && typeof window.MathJax.tex2svg === "function") { clearInterval(iv); resolve(); }
     }, 50);
   });
 }
@@ -829,11 +785,7 @@ async function renderFormula(latex, { animate = true } = {}) {
     svgWrap.classList.remove("hidden");
     applyPreviewZoom();
     applyCompareVisibility();
-    if (animate) {
-      svgWrap.classList.remove("reveal");
-      void svgWrap.offsetWidth;
-      svgWrap.classList.add("reveal");
-    }
+    if (animate) { svgWrap.classList.remove("reveal"); void svgWrap.offsetWidth; svgWrap.classList.add("reveal"); }
     if (err) {
       $("renderError").textContent = err.getAttribute("data-mjx-error") || "LaTeX syntax warning";
       $("renderError").classList.remove("hidden");
@@ -846,7 +798,7 @@ async function renderFormula(latex, { animate = true } = {}) {
   }
 }
 
-/* ==================== Sidebar Formula Library (Search, Tabs, Pin) ==================== */
+/* ==================== Sidebar Formula Library ==================== */
 async function makeThumbDataUrl(blob) {
   return await new Promise((resolve) => {
     const img = new Image();
@@ -864,29 +816,20 @@ async function makeThumbDataUrl(blob) {
       URL.revokeObjectURL(url);
       resolve(c.toDataURL("image/jpeg", 0.78));
     };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve("");
-    };
+    img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
     img.src = url;
   });
 }
 
 function loadHistory() {
-  try {
-    state.history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-  } catch {
-    state.history = [];
-  }
+  try { state.history = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  catch { state.history = []; }
   renderHistory();
 }
 
 function saveHistory() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history.slice(0, 80)));
-  } catch {
-    // ignore storage quota errors
-  }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history.slice(0, 80))); }
+  catch { /* ignore */ }
 }
 
 function addHistoryItem(item) {
@@ -911,6 +854,7 @@ function renderHistory() {
   const pinnedTotal = state.history.filter((h) => h.pinned).length;
   $("historyCount").textContent = String(total);
   $("pinnedCount").textContent = String(pinnedTotal);
+  requestAnimationFrame(() => positionSegThumb("libTabs", "libThumb", `.lib-tab[data-lib-tab="${state.libTab}"]`));
 
   const has = total > 0;
   $("historyCopyAllBtn").disabled = !has;
@@ -918,28 +862,19 @@ function renderHistory() {
   $("historyMdBtn").disabled = !has;
   $("clearHistoryBtn").disabled = !has;
 
-  if (!has) {
-    list.innerHTML = `<div class="history-empty">${t("historyEmpty")}</div>`;
-    return;
-  }
+  if (!has) { list.innerHTML = `<div class="history-empty">${t("historyEmpty")}</div>`; return; }
 
   const q = state.historyFilter.trim().toLowerCase();
   const entries = state.history
     .map((item, idx) => ({ item, idx }))
     .filter(({ item }) => {
       if (state.libTab === "pinned" && !item.pinned) return false;
-      if (q && !(item.latex || "").toLowerCase().includes(q) && !(item.engine || "").toLowerCase().includes(q)) {
-        return false;
-      }
+      if (q && !(item.latex || "").toLowerCase().includes(q) && !(item.engine || "").toLowerCase().includes(q)) return false;
       return true;
     });
-
   entries.sort((a, b) => Number(!!b.item.pinned) - Number(!!a.item.pinned));
 
-  if (!entries.length) {
-    list.innerHTML = `<div class="history-empty">${t("historyNoMatch")}</div>`;
-    return;
-  }
+  if (!entries.length) { list.innerHTML = `<div class="history-empty">${t("historyNoMatch")}</div>`; return; }
 
   list.innerHTML = "";
   entries.forEach(({ item, idx }) => {
@@ -948,23 +883,22 @@ function renderHistory() {
     card.className = `history-item${item.pinned ? " pinned" : ""}${isActive ? " active" : ""}`;
     const ts = new Date(item.ts || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const eTag = engShortTag(item.engine);
-    const metaExtra = typeof item.conf === "number" ? ` · ${(item.conf * 100).toFixed(0)}%` : "";
-
     card.innerHTML = `
       <div class="history-top">
         ${item.thumb ? `<img class="history-thumb" src="${item.thumb}" alt="" />` : ""}
         <div class="history-code"></div>
       </div>
       <div class="history-foot">
-        <span class="history-meta">${eTag ? `<span class="history-eng">${eTag}</span>` : ""}<span>${ts}${metaExtra}</span></span>
+        <span class="history-meta">${eTag ? `<span class="history-eng">${eTag}</span>` : ""}<span>${ts}</span></span>
         <div class="history-btns">
           <button type="button" class="lib-act pin-btn${item.pinned ? " active" : ""}" data-act="pin" title="${state.lang === "zh" ? "收藏置顶" : "Pin"}">
-            <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-            </svg>
+            <svg width="12" height="12"><use href="#ico-star"/></svg>
           </button>
           <button type="button" class="lib-act lib-act-word" data-act="word">Word</button>
-          <button type="button" class="lib-act" data-act="del" title="${state.lang === "zh" ? "删除" : "Delete"}">×</button>
+          <button type="button" class="lib-act" data-act="tex">TeX</button>
+          <button type="button" class="lib-act lib-act-del" data-act="del" title="${state.lang === "zh" ? "删除" : "Delete"}">
+            <svg width="11" height="11"><use href="#ico-close"/></svg>
+          </button>
         </div>
       </div>`;
     card.querySelector(".history-code").textContent = item.latex;
@@ -973,10 +907,7 @@ function renderHistory() {
       state.activeHistoryTs = item.ts;
       setStageActive(true);
       $("latexInput").value = item.latex;
-      if (item.thumb) {
-        $("previewImg").src = item.thumb;
-        $("compareImg").src = item.thumb;
-      }
+      if (item.thumb) { $("previewImg").src = item.thumb; $("compareImg").src = item.thumb; }
       await renderFormula(item.latex, { animate: true });
       renderHistory();
     });
@@ -986,14 +917,25 @@ function renderHistory() {
       saveHistory();
       renderHistory();
     };
-    card.querySelector('[data-act="word"]').onclick = async (e) => {
+    const wBtn = card.querySelector('[data-act="word"]');
+    wBtn.onclick = async (e) => {
       e.stopPropagation();
       try {
         await copyForWordMathML(item.latex);
+        wBtn.classList.add("copied");
+        wBtn.textContent = "✓";
+        setTimeout(() => { wBtn.classList.remove("copied"); wBtn.textContent = "Word"; }, 1100);
         toast(t("copiedWord"));
-      } catch (err) {
-        toast(String(err.message || err), "err");
-      }
+      } catch (err) { toast(String(err.message || err), "err"); }
+    };
+    const tBtn = card.querySelector('[data-act="tex"]');
+    tBtn.onclick = async (e) => {
+      e.stopPropagation();
+      await copyPlainText(item.latex);
+      tBtn.classList.add("copied");
+      tBtn.textContent = "✓";
+      setTimeout(() => { tBtn.classList.remove("copied"); tBtn.textContent = "TeX"; }, 1100);
+      toast(t("copiedText"));
     };
     card.querySelector('[data-act="del"]').onclick = (e) => {
       e.stopPropagation();
@@ -1052,23 +994,14 @@ async function recognizeBlob(blob, { autoCopy = true } = {}) {
   await renderFormula(data.latex, { animate: true });
 
   const thumb = await makeThumbDataUrl(blob);
-  addHistoryItem({
-    latex: data.latex,
-    conf: data.confidence,
-    engine: data.engine,
-    thumb,
-    ts: Date.now(),
-    pinned: false,
-  });
+  addHistoryItem({ latex: data.latex, conf: data.confidence, engine: data.engine, thumb, ts: Date.now(), pinned: false });
 
   if (autoCopy && $("optAutoWord").checked) {
     try {
       await copyForWordMathML(data.latex);
-      flashCopied($("copyWordBtn"));
+      flashCopied($("copyWordBtn"), 1600, $("copyWordLabel"), t("copyWordDone"), "copyWord");
       toast(t("copiedWord"));
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    }
+    } catch (e) { toast(String(e.message || e), "err"); }
   }
   return data;
 }
@@ -1115,20 +1048,12 @@ async function getCroppedBlob() {
 async function handleFiles(files) {
   const imgs = Array.from(files).filter((f) => f.type.startsWith("image/") || /\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name));
   if (!imgs.length) return;
-
   if (imgs.length === 1) {
     showPreviewBlob(imgs[0]);
     setScanning(true);
-    try {
-      await recognizeBlob(imgs[0]);
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    } finally {
-      setScanning(false);
-    }
+    try { await recognizeBlob(imgs[0]); } catch (e) { toast(String(e.message || e), "err"); } finally { setScanning(false); }
     return;
   }
-
   $("batchProgress").classList.remove("hidden");
   setScanning(true);
   try {
@@ -1139,9 +1064,7 @@ async function handleFiles(files) {
       await recognizeBlob(imgs[i], { autoCopy: false });
     }
     toast(`${imgs.length} / ${imgs.length} OK`);
-  } catch (e) {
-    toast(String(e.message || e), "err");
-  } finally {
+  } catch (e) { toast(String(e.message || e), "err"); } finally {
     setScanning(false);
     setTimeout(() => $("batchProgress").classList.add("hidden"), 900);
   }
@@ -1159,45 +1082,30 @@ function setupCropper() {
     const r = container.getBoundingClientRect();
     start = { x: e.clientX - r.left, y: e.clientY - r.top };
     container.setPointerCapture(e.pointerId);
-    box.classList.remove("hidden");
-    dim.classList.add("hidden");
-    box.style.left = `${start.x}px`;
-    box.style.top = `${start.y}px`;
-    box.style.width = "0px";
-    box.style.height = "0px";
+    box.classList.remove("hidden"); dim.classList.add("hidden");
+    box.style.left = `${start.x}px`; box.style.top = `${start.y}px`;
+    box.style.width = "0px"; box.style.height = "0px";
   });
-
   container.addEventListener("pointermove", (e) => {
     if (!start) return;
     const r = container.getBoundingClientRect();
     const curX = Math.max(0, Math.min(r.width, e.clientX - r.left));
     const curY = Math.max(0, Math.min(r.height, e.clientY - r.top));
-    const x = Math.min(start.x, curX);
-    const y = Math.min(start.y, curY);
-    const w = Math.abs(curX - start.x);
-    const h = Math.abs(curY - start.y);
-    box.style.left = `${x}px`;
-    box.style.top = `${y}px`;
-    box.style.width = `${w}px`;
-    box.style.height = `${h}px`;
+    const x = Math.min(start.x, curX), y = Math.min(start.y, curY);
+    const w = Math.abs(curX - start.x), h = Math.abs(curY - start.y);
+    box.style.left = `${x}px`; box.style.top = `${y}px`;
+    box.style.width = `${w}px`; box.style.height = `${h}px`;
     state.cropRect = { x, y, w, h };
     if (w >= 12 && h >= 12 && img.clientWidth > 0) {
-      const rw = Math.round(w * (img.naturalWidth / img.clientWidth));
-      const rh = Math.round(h * (img.naturalHeight / img.clientHeight));
-      dim.textContent = `${rw} × ${rh}`;
+      dim.textContent = `${Math.round(w * (img.naturalWidth / img.clientWidth))} × ${Math.round(h * (img.naturalHeight / img.clientHeight))}`;
       dim.classList.remove("hidden");
     }
   });
-
   const endDrag = () => {
     if (!start) return;
     start = null;
-    if (!state.cropRect || state.cropRect.w < 12 || state.cropRect.h < 12) {
-      clearCrop();
-    } else {
-      $("applyCropBtn").classList.remove("hidden");
-      $("resetCropBtn").classList.remove("hidden");
-    }
+    if (!state.cropRect || state.cropRect.w < 12 || state.cropRect.h < 12) clearCrop();
+    else { $("applyCropBtn").classList.remove("hidden"); $("resetCropBtn").classList.remove("hidden"); }
   };
   container.addEventListener("pointerup", endDrag);
   container.addEventListener("pointercancel", endDrag);
@@ -1212,31 +1120,23 @@ function openVlmModal() {
 }
 
 let watchPoller = null;
-
 function applyWatchUI(enabled) {
   state.watchEnabled = !!enabled;
   $("watchToggleBtn").classList.toggle("active", state.watchEnabled);
+  $("watchToggleBtn").setAttribute("aria-pressed", state.watchEnabled ? "true" : "false");
   $("watchToggleText").textContent = state.watchEnabled ? t("watchOn") : t("watchOff");
-  if (state.watchEnabled && !watchPoller) {
-    watchPoller = setInterval(pollWatchStatus, 1200);
-  } else if (!state.watchEnabled && watchPoller) {
-    clearInterval(watchPoller);
-    watchPoller = null;
-  }
+  if (state.watchEnabled && !watchPoller) watchPoller = setInterval(pollWatchStatus, 1200);
+  else if (!state.watchEnabled && watchPoller) { clearInterval(watchPoller); watchPoller = null; }
 }
 
 async function handleWatchLatest(latest) {
   if (!latest || !latest.ts || latest.ts === state.lastWatchTs) return;
   state.lastWatchTs = latest.ts;
-  if (latest.error) {
-    toast(latest.error, "err");
-    return;
-  }
+  if (latest.error) { toast(latest.error, "err"); return; }
   if (latest.image_b64) {
     const s = String(latest.image_b64);
     const comma = s.indexOf(",");
-    const rawB64 = comma >= 0 ? s.slice(comma + 1) : s;
-    const bin = atob(rawB64);
+    const bin = atob(comma >= 0 ? s.slice(comma + 1) : s);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const blob = new Blob([bytes], { type: "image/png" });
@@ -1248,30 +1148,20 @@ async function handleWatchLatest(latest) {
   $("latexInput").value = latest.latex || "";
   applyMetrics(latest);
   await renderFormula(latest.latex || "", { animate: true });
-  flashCopied($("copyWordBtn"));
+  flashCopied($("copyWordBtn"), 1600, $("copyWordLabel"), t("copyWordDone"), "copyWord");
   toast(t("watchSynced"));
 }
 
 async function pollWatchStatus() {
   try {
     const res = await fetch("/api/watch/status");
-    if (res.status === 403) {
-      $("watchToggleBtn").classList.add("hidden");
-      $("captureBtn").classList.add("hidden");
-      applyWatchUI(false);
-      return;
-    }
+    if (res.status === 403) { $("watchToggleBtn").classList.add("hidden"); $("captureBtn").classList.add("hidden"); applyWatchUI(false); return; }
     if (!res.ok) return;
     const data = await res.json();
-    if (!data.supported) {
-      $("watchToggleBtn").classList.add("hidden");
-      return;
-    }
+    if (!data.supported) { $("watchToggleBtn").classList.add("hidden"); return; }
     applyWatchUI(data.enabled);
     if (data.latest) await handleWatchLatest(data.latest);
-  } catch {
-    // ignore transient poll error
-  }
+  } catch { /* ignore */ }
 }
 
 async function toggleWatch() {
@@ -1280,26 +1170,16 @@ async function toggleWatch() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        enabled: !state.watchEnabled,
-        format: "word",
-        engine: state.engine,
-        enhance: $("optEnhance").checked,
-        vlm_base_url: state.vlmBaseUrl,
-        vlm_api_key: state.vlmApiKey,
-        vlm_model: state.vlmModel,
+        enabled: !state.watchEnabled, format: "word", engine: state.engine, enhance: $("optEnhance").checked,
+        vlm_base_url: state.vlmBaseUrl, vlm_api_key: state.vlmApiKey, vlm_model: state.vlmModel,
       }),
     });
-    if (res.status === 403) {
-      $("watchToggleBtn").classList.add("hidden");
-      return;
-    }
+    if (res.status === 403) { $("watchToggleBtn").classList.add("hidden"); return; }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     applyWatchUI(data.enabled);
     toast(data.enabled ? t("watchStarted") : t("watchStopped"), data.enabled ? "ok" : "info");
-  } catch (e) {
-    toast(String(e.message || e), "err");
-  }
+  } catch (e) { toast(String(e.message || e), "err"); }
 }
 
 async function triggerCapture() {
@@ -1308,25 +1188,16 @@ async function triggerCapture() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        format: "word",
-        engine: state.engine,
-        enhance: $("optEnhance").checked,
-        vlm_base_url: state.vlmBaseUrl,
-        vlm_api_key: state.vlmApiKey,
-        vlm_model: state.vlmModel,
+        format: "word", engine: state.engine, enhance: $("optEnhance").checked,
+        vlm_base_url: state.vlmBaseUrl, vlm_api_key: state.vlmApiKey, vlm_model: state.vlmModel,
       }),
     });
-    if (res.status === 403 || res.status === 501) {
-      $("captureBtn").classList.add("hidden");
-      return;
-    }
+    if (res.status === 403 || res.status === 501) { $("captureBtn").classList.add("hidden"); return; }
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
     if (data.watch) applyWatchUI(data.watch.enabled);
     toast(t("captureStarted"), "info");
-  } catch (e) {
-    toast(String(e.message || e), "err");
-  }
+  } catch (e) { toast(String(e.message || e), "err"); }
 }
 
 async function initServerCapabilities() {
@@ -1337,9 +1208,7 @@ async function initServerCapabilities() {
     if (!info.capture_supported) $("captureBtn").classList.add("hidden");
     if (!info.clipboard_supported) $("watchToggleBtn").classList.add("hidden");
     else pollWatchStatus();
-  } catch {
-    // ignore
-  }
+  } catch { /* ignore */ }
 }
 
 /* ==================== Spotlight Command Palette ==================== */
@@ -1352,7 +1221,7 @@ function buildCommandList(query) {
     { group: t("cmdGroupActions"), title: state.watchEnabled ? (zh ? "关闭后台截图监听" : "Stop Watcher") : (zh ? "开启后台截图监听" : "Start Watcher"), keys: "watch clipboard 监听 自动", run: () => toggleWatch(), enabled: !$("watchToggleBtn").classList.contains("hidden") },
     { group: t("cmdGroupActions"), title: zh ? "切换侧边栏显示 / 隐藏" : "Toggle Sidebar", keys: "sidebar library 侧栏 历史", kbd: "Ctrl+B", run: () => toggleSidebar(), enabled: true },
     { group: t("cmdGroupActions"), title: state.viewMode === "focus" ? (zh ? "切换到对照视图" : "Switch to Split View") : (zh ? "切换到专注视图" : "Switch to Focus View"), keys: "view focus split 对照 专注", kbd: "Ctrl+/", run: () => setViewMode(state.viewMode === "focus" ? "split" : "focus"), enabled: true },
-    { group: t("cmdGroupActions"), title: zh ? "复制纯 LaTeX 源码" : "Copy Raw LaTeX", keys: "latex tex copy 复制", run: () => document.querySelector('[data-copy="latex"]')?.click(), enabled: !!state.currentLatex },
+    { group: t("cmdGroupActions"), title: zh ? "复制纯 LaTeX 源码" : "Copy Raw LaTeX", keys: "latex tex copy 复制", run: () => $("copyCodeBtn").click(), enabled: !!$("latexInput").value.trim() },
     { group: t("cmdGroupActions"), title: zh ? "导出当前公式为 .docx" : "Export Current as .docx", keys: "docx word export 导出", run: () => $("exportDocxBtn").click(), enabled: !!state.currentLatex },
     { group: t("cmdGroupActions"), title: zh ? "清理 LaTeX 多余空格" : "Tidy LaTeX Spacing", keys: "tidy format clean 清理 排版", run: () => $("tidyBtn").click(), enabled: !!$("latexInput").value.trim() },
     { group: t("cmdGroupActions"), title: zh ? "切换原图对比" : "Toggle Source Compare", keys: "compare original 对比 原图", run: () => $("compareToggleBtn").click(), enabled: !!state.currentLatex },
@@ -1366,7 +1235,6 @@ function buildCommandList(query) {
     { group: t("cmdGroupEngines"), title: "TexTeller (Handwritten / Beam)", keys: "engine texteller handwritten 手写", kbd: state.engine === "texteller" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("texteller"), enabled: true },
     { group: t("cmdGroupEngines"), title: "Vision LLM (VLM API)", keys: "engine vlm ollama qwen 视觉", kbd: state.engine === "vlm" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("vlm"), enabled: true },
   ];
-
   const matchedActions = actions.filter((a) => a.enabled && (!q || `${a.title} ${a.keys}`.toLowerCase().includes(q)));
   const matchedHistory = state.history
     .filter((h) => !q || (h.latex || "").toLowerCase().includes(q))
@@ -1384,11 +1252,9 @@ function buildCommandList(query) {
         renderHistory();
         try {
           await copyForWordMathML(h.latex);
-          flashCopied($("copyWordBtn"));
+          flashCopied($("copyWordBtn"), 1600, $("copyWordLabel"), t("copyWordDone"), "copyWord");
           toast(t("copiedWord"));
-        } catch (e) {
-          toast(String(e.message || e), "err");
-        }
+        } catch (e) { toast(String(e.message || e), "err"); }
       },
     }));
   return [...matchedActions, ...matchedHistory];
@@ -1399,10 +1265,7 @@ function renderCommandList() {
   const items = buildCommandList($("cmdInput").value);
   state.cmdItems = items;
   if (state.cmdSelected >= items.length) state.cmdSelected = Math.max(0, items.length - 1);
-  if (!items.length) {
-    wrap.innerHTML = `<div class="cmd-empty">${t("cmdEmpty")}</div>`;
-    return;
-  }
+  if (!items.length) { wrap.innerHTML = `<div class="cmd-empty">${t("cmdEmpty")}</div>`; return; }
   wrap.innerHTML = "";
   let lastGroup = "";
   items.forEach((it, idx) => {
@@ -1478,31 +1341,18 @@ function wireEvents() {
   const dz = $("dropzone");
   const fi = $("fileInput");
 
-  dz.addEventListener("click", (e) => {
-    if (!e.target.closest("#pickFileHeroBtn")) fi.click();
-  });
+  dz.addEventListener("click", (e) => { if (!e.target.closest("#pickFileHeroBtn")) fi.click(); });
   $("pickFileHeroBtn").addEventListener("click", () => fi.click());
   $("pickOtherBtn").addEventListener("click", () => fi.click());
-  fi.addEventListener("change", (e) => {
-    if (e.target.files?.length) handleFiles(e.target.files);
-    fi.value = "";
-  });
+  fi.addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); fi.value = ""; });
 
   dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
   dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
-  dz.addEventListener("drop", (e) => {
-    e.preventDefault();
-    dz.classList.remove("dragover");
-    if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
-  });
+  dz.addEventListener("drop", (e) => { e.preventDefault(); dz.classList.remove("dragover"); if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
 
-  // Global viewport drag halo (works in BOTH empty & active states)
   let dragDepth = 0;
   window.addEventListener("dragenter", (e) => {
-    if (Array.from(e.dataTransfer?.types || []).includes("Files")) {
-      dragDepth++;
-      $("globalDropOverlay").classList.add("visible");
-    }
+    if (Array.from(e.dataTransfer?.types || []).includes("Files")) { dragDepth++; $("globalDropOverlay").classList.add("visible"); }
   });
   window.addEventListener("dragleave", () => {
     dragDepth = Math.max(0, dragDepth - 1);
@@ -1513,44 +1363,31 @@ function wireEvents() {
     e.preventDefault();
     dragDepth = 0;
     $("globalDropOverlay").classList.remove("visible");
-    if (e.target !== dz && !dz.contains(e.target) && e.dataTransfer?.files?.length) {
-      handleFiles(e.dataTransfer.files);
-    }
+    if (e.target !== dz && !dz.contains(e.target) && e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
   });
 
-  // Global screenshot paste
   document.addEventListener("paste", (e) => {
     const items = e.clipboardData?.items;
     if (!items) return;
     const files = [];
     for (const item of items) {
-      if (item.kind === "file" && item.type.startsWith("image/")) {
-        const f = item.getAsFile();
-        if (f) files.push(f);
-      }
+      if (item.kind === "file" && item.type.startsWith("image/")) { const f = item.getAsFile(); if (f) files.push(f); }
     }
-    if (files.length) {
-      e.preventDefault();
-      handleFiles(files);
-    }
+    if (files.length) { e.preventDefault(); handleFiles(files); }
   });
 
-  // Samples
   $("samplesGrid").addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-sample]");
     if (!btn) return;
-    const url = btn.getAttribute("data-sample");
-    const blob = await (await fetch(url)).blob();
+    const blob = await (await fetch(btn.getAttribute("data-sample"))).blob();
     handleFiles([new File([blob], "sample.png", { type: blob.type || "image/png" })]);
   });
 
-  // Sidebar collapse & view modes
   $("sidebarToggleBtn").addEventListener("click", toggleSidebar);
   $("sidebarExpandBtn").addEventListener("click", toggleSidebar);
   $("viewModeSplit").addEventListener("click", () => setViewMode("split"));
   $("viewModeFocus").addEventListener("click", () => setViewMode("focus"));
 
-  // Sidebar Library Tabs
   document.querySelectorAll("[data-lib-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.libTab = btn.getAttribute("data-lib-tab") || "all";
@@ -1563,7 +1400,6 @@ function wireEvents() {
     });
   });
 
-  // Cropper actions
   $("applyCropBtn").addEventListener("click", async () => {
     if (!state.currentBlob) return;
     const cropped = await getCroppedBlob();
@@ -1578,18 +1414,16 @@ function wireEvents() {
     try { await recognizeBlob(blob); } catch (e) { toast(String(e.message || e), "err"); } finally { setScanning(false); }
   });
 
-  // Preview Zoom & Compare
   $("zoomOutBtn").addEventListener("click", () => { state.previewZoom -= 0.15; applyPreviewZoom(); });
   $("zoomInBtn").addEventListener("click", () => { state.previewZoom += 0.15; applyPreviewZoom(); });
   $("zoomResetBtn").addEventListener("click", () => { state.previewZoom = 1.0; applyPreviewZoom(); });
   $("compareToggleBtn").addEventListener("click", () => { state.compareVisible = !state.compareVisible; applyCompareVisibility(); });
 
-  // Floating Action Dock Copy Buttons
   $("copyWordBtn").addEventListener("click", async () => {
     if (!state.currentLatex) return;
     try {
       await copyForWordMathML(state.currentLatex);
-      flashCopied($("copyWordBtn"));
+      flashCopied($("copyWordBtn"), 1600, $("copyWordLabel"), t("copyWordDone"), "copyWord");
       toast(t("copiedWord"));
     } catch (e) { toast(String(e.message || e), "err"); }
   });
@@ -1617,10 +1451,7 @@ function wireEvents() {
       let payload = tex;
       if (mode === "inline") payload = `$${tex}$`;
       else if (mode === "display") payload = `$$\n${tex}\n$$`;
-      else if (mode === "mathml") {
-        await waitForMathJax();
-        payload = latexToMathML(tex, true);
-      }
+      else if (mode === "mathml") { await waitForMathJax(); payload = latexToMathML(tex, true); }
       await copyPlainText(payload);
       flashCopied(btn, 1200);
       toast(t("copiedText"));
@@ -1639,36 +1470,36 @@ function wireEvents() {
     const blob = await svgToPngBlob(svg, 3);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = "formula.png";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = "formula.png";
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  // Live LaTeX Editor
+  // Code Drawer Copy + Tidy + Snippets
   let editTimer = null;
   $("latexInput").addEventListener("input", () => {
     clearTimeout(editTimer);
     editTimer = setTimeout(() => renderFormula($("latexInput").value, { animate: false }), 120);
   });
+  $("copyCodeBtn").addEventListener("click", async () => {
+    const tex = $("latexInput").value;
+    if (!tex.trim()) return;
+    await copyPlainText(tex);
+    flashCopied($("copyCodeBtn"), 1400, $("copyCodeLabel"), t("copyCodeDone"), "copyCodeShort");
+    toast(t("copiedText"));
+  });
   $("tidyBtn").addEventListener("click", () => {
     const ta = $("latexInput");
     const cleaned = tidyClientLatex(ta.value);
-    if (cleaned !== ta.value) {
-      ta.value = cleaned;
-      renderFormula(cleaned, { animate: false });
-    }
+    if (cleaned !== ta.value) { ta.value = cleaned; renderFormula(cleaned, { animate: false }); }
     toast(t("tidyDone"), "info");
   });
   $("snippetBar").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-snip]");
-    if (!btn) return;
-    insertSmartSnippet(btn.getAttribute("data-snip"));
+    if (btn) insertSmartSnippet(btn.getAttribute("data-snip"));
   });
 
-  // History actions
+  // History Actions
   $("historySearch").addEventListener("input", (e) => { state.historyFilter = e.target.value || ""; renderHistory(); });
   $("historyCopyAllBtn").addEventListener("click", async () => {
     if (!state.history.length) return;
@@ -1678,23 +1509,17 @@ function wireEvents() {
   $("historyDocxBtn").addEventListener("click", async () => {
     if (!state.history.length) return;
     await waitForMathJax();
-    const items = state.history.map((h) => {
-      try { return { latex: h.latex, omml: latexToOmml(h.latex, true) }; } catch { return { latex: h.latex }; }
-    });
+    const items = state.history.map((h) => { try { return { latex: h.latex, omml: latexToOmml(h.latex, true) }; } catch { return { latex: h.latex }; } });
     downloadDocx(items, "easycopytex-formulas.docx");
     toast(t("exportedDocx"));
   });
   $("historyMdBtn").addEventListener("click", () => {
     if (!state.history.length) return;
-    const md = state.history.map((h) => `$$\n${h.latex}\n$$`).join("\n\n");
-    const blob = new Blob([md + "\n"], { type: "text/markdown;charset=utf-8" });
+    const blob = new Blob([state.history.map((h) => `$$\n${h.latex}\n$$`).join("\n\n") + "\n"], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url;
-    a.download = "easycopytex-formulas.md";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = "easycopytex-formulas.md";
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   $("clearHistoryBtn").addEventListener("click", () => {
@@ -1711,7 +1536,6 @@ function wireEvents() {
     renderHistory();
   });
 
-  // Model Download, Switcher, Popovers & Modals
   $("dlMirrorBtn").addEventListener("click", () => startModelDownload(true));
   $("dlOfficialBtn").addEventListener("click", () => startModelDownload(false));
   $("engineSegmented").addEventListener("click", (e) => {
@@ -1740,11 +1564,8 @@ function wireEvents() {
     state.vlmBaseUrl = $("vlmBaseUrl").value.trim();
     state.vlmModel = $("vlmModel").value.trim();
     state.vlmApiKey = $("vlmApiKey").value.trim();
-    state.engine = "vlm";
-    state.hasSavedEngine = true;
-    updateEngineUI();
-    savePrefs();
-    closeModal("vlmModal");
+    state.engine = "vlm"; state.hasSavedEngine = true;
+    updateEngineUI(); savePrefs(); closeModal("vlmModal");
     toast(t("vlmSaved"));
   });
 
@@ -1752,70 +1573,45 @@ function wireEvents() {
   $("closeGuideBtn").addEventListener("click", () => closeModal("guideModal"));
   $("guideModal").addEventListener("click", (e) => { if (e.target === $("guideModal")) closeModal("guideModal"); });
 
-  // Command Palette
   $("cmdPaletteBtn").addEventListener("click", openCommandPalette);
   $("cmdModal").addEventListener("click", (e) => { if (e.target === $("cmdModal")) closeModal("cmdModal"); });
   $("cmdInput").addEventListener("input", () => { state.cmdSelected = 0; renderCommandList(); });
   $("cmdInput").addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      if (state.cmdItems.length) { state.cmdSelected = (state.cmdSelected + 1) % state.cmdItems.length; renderCommandList(); }
-    } else if (e.key === "ArrowUp") {
-      e.preventDefault();
-      if (state.cmdItems.length) { state.cmdSelected = (state.cmdSelected - 1 + state.cmdItems.length) % state.cmdItems.length; renderCommandList(); }
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      runSelectedCommand();
-    }
+    if (e.key === "ArrowDown") { e.preventDefault(); if (state.cmdItems.length) { state.cmdSelected = (state.cmdSelected + 1) % state.cmdItems.length; renderCommandList(); } }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (state.cmdItems.length) { state.cmdSelected = (state.cmdSelected - 1 + state.cmdItems.length) % state.cmdItems.length; renderCommandList(); } }
+    else if (e.key === "Enter") { e.preventDefault(); runSelectedCommand(); }
   });
 
-  // Capture & Watch
   $("captureBtn").addEventListener("click", triggerCapture);
   $("watchToggleBtn").addEventListener("click", toggleWatch);
 
-  // Preferences, Theme & Language
   ["optEnhance", "optBeams", "optStyle", "optAutoWord"].forEach((id) =>
     $(id).addEventListener("change", () => { updateOptsDot(); savePrefs(); })
   );
   $("themeBtn").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
-    applyTheme();
-    savePrefs();
-    requestAnimationFrame(positionEngineThumb);
+    applyTheme(); savePrefs();
+    requestAnimationFrame(positionAllThumbs);
   });
   $("langBtn").addEventListener("click", () => {
     state.lang = state.lang === "zh" ? "en" : "zh";
-    applyLang();
-    applyWatchUI(state.watchEnabled);
-    renderHistory();
-    updateLintPill(state.currentLatex);
-    pollHealth();
-    savePrefs();
+    applyLang(); applyWatchUI(state.watchEnabled); renderHistory(); updateLintPill(state.currentLatex); pollHealth(); savePrefs();
   });
 
-  // Global keyboard shortcuts
   document.addEventListener("keydown", (e) => {
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (isModalOpen("cmdModal")) closeModal("cmdModal");
       else openCommandPalette();
-    } else if (mod && e.key.toLowerCase() === "b") {
-      e.preventDefault();
-      toggleSidebar();
-    } else if (mod && e.key === "/") {
-      e.preventDefault();
-      setViewMode(state.viewMode === "focus" ? "split" : "focus");
-    } else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "c" && state.currentLatex) {
-      e.preventDefault();
-      $("copyWordBtn").click();
-    } else if (e.key === "Escape") {
-      closeAllModals();
-    }
+    } else if (mod && e.key.toLowerCase() === "b") { e.preventDefault(); toggleSidebar(); }
+    else if (mod && e.key === "/") { e.preventDefault(); setViewMode(state.viewMode === "focus" ? "split" : "focus"); }
+    else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "c" && state.currentLatex) { e.preventDefault(); $("copyWordBtn").click(); }
+    else if (e.key === "Escape") closeAllModals();
   });
 
-  window.addEventListener("resize", () => requestAnimationFrame(positionEngineThumb));
-  if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(positionEngineThumb));
+  window.addEventListener("resize", () => requestAnimationFrame(positionAllThumbs));
+  if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(positionAllThumbs));
 }
 
 loadPrefs();

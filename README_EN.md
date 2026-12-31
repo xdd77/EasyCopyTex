@@ -27,35 +27,35 @@
 
 <br/>
 
-![EasyCopyTex v2.3 Live Demo](assets/showcase/demo-v23-en.gif)
+![EasyCopyTex v2.4 Live Demo](assets/showcase/demo-v24-en.gif)
 
 </div>
 
-**EasyCopyTex v2.3** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench featuring a **full-viewport native macOS Studio architecture**: translucent vibrancy sidebar library, Apple Freeform dot-grid canvas, floating liquid-glass Action Dock, and Xcode-style LaTeX inspector drawer. Powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), sliding-switch **`TexTeller`**, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
+**EasyCopyTex v2.4** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench for **Windows / macOS / Linux** featuring an **Apple-Inspired Minimalist Studio Workbench** layout: translucent vibrancy sidebar library, dot-grid canvas, floating liquid-glass Action Dock, tactile micro-bevel buttons, unified spring-sliding switches, and a dark LaTeX inspector drawer. Powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), hot-swappable **`TexTeller`**, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
 
 ## Screenshots
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-v23-light.png" alt="macOS Studio Light Split View (v2.3)" />
+      <img src="assets/showcase/preview-v24-light.png" alt="Light Split Studio View (v2.4)" />
       <br/>
-      <sub><b>Light Split Studio (v2.3)</b> · Vibrancy Sidebar, Dot-Grid Canvas, Floating Glass Dock &amp; Code Drawer</sub>
+      <sub><b>Light Split Studio (v2.4)</b> · Tactile Micro-Bevel Controls, Sidebar Library, Glass Dock &amp; Code Copy</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-v23-dark.png" alt="OLED Dark Mode and Pinned Library (v2.3)" />
+      <img src="assets/showcase/preview-v24-dark.png" alt="OLED Dark Mode and Pinned Library (v2.4)" />
       <br/>
-      <sub><b>OLED Dark Mode (v2.3)</b> · Sidebar Search/Favorites &amp; Batch .docx / Markdown Export</sub>
+      <sub><b>OLED Dark Mode (v2.4)</b> · Card Word/TeX/Pin Actions &amp; Batch .docx / Markdown Export</sub>
     </td>
   </tr>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/focus-v23-light.png" alt="Focus View Hero Canvas" />
+      <img src="assets/showcase/focus-v24-light.png" alt="Focus View Hero Canvas (v2.4)" />
       <br/>
-      <sub><b>Focus View (Ctrl+/)</b> · Distraction-Free Hero Equation Canvas</sub>
+      <sub><b>Focus View (Ctrl+/)</b> · Spring Sliding Switch &amp; Distraction-Free Hero Canvas</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/command-palette-v23.png" alt="Spotlight Command Palette (Ctrl+K / ⌘K)" />
+      <img src="assets/showcase/command-palette-v24.png" alt="Spotlight Command Palette (Ctrl+K / ⌘K)" />
       <br/>
       <sub><b>Command Palette (Ctrl+K / ⌘K)</b> · Search Actions, Toggle Layout, Switch Engines &amp; History</sub>
     </td>
@@ -64,7 +64,8 @@
 
 ## Highlights
 
-- **Native macOS Studio Architecture (v2.3)**: Full-viewport `100vh` split layout with collapsible left sidebar (`Ctrl+B`), Freeform dot-grid canvas, **Split / Focus** view switcher (`Ctrl+/`), floating **Liquid-Glass Action Dock**, Xcode-style dark LaTeX drawer, frosted Options popover, optical scan sweep, emerald checkmark morph, `Ctrl+K` / `⌘K` Command Palette, preview zoom & compare, and 100% offline zero-CDN operation.
+- **Apple-Inspired Minimalist Studio Workbench (v2.4, Windows / macOS / Linux)**: Full-viewport `100vh` split layout with refined tactile buttons (directional micro-bevel gradients, top specular rims, sapphire focus rings), shared inline SVG icon sprite, unified spring sliding thumbs across **Engine**, **All / Saved**, and **Split / Focus** switches, embedded watch `.mini-switch`, one-click LaTeX **Copy** button with emerald checkmark morph, sidebar card `Word` / `TeX` / `★` / `×` micro-actions, frosted Options popover, `Ctrl+K` / `⌘K` Command Palette, and 100% offline zero-CDN operation.
+- **Lean Packaging & Compact Media**: Stripped unused native binaries and enabled `compresslevel=9` ZIP packaging — shrinking the Windows standalone bundle from `53.51 MB` to **`46.79 MB`** (`44.62 MiB`, **`-12.6%`**) and compressing README demo GIFs by **`85.2%`** (`348–353 KB`).
 
 - **Dual Local ONNX Engines + VLM API**:
   - **PP-FormulaNet+ L (Default, ~697 MB)**: `768×768` SOTA printed formula, matrix, multi-line `cases`/`aligned`, and CJK formula accuracy.
@@ -90,7 +91,7 @@
 
 ### Option 1: Standalone Desktop App (Recommended)
 
-Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.3.0-win64.zip`), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
+Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.4.0-win64.zip`, ~46.8 MB), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
 - Runs in a dedicated app window + system tray icon with global **`Alt+Shift+S` Snip → Word** hotkey, desktop toast notifications, and archive temp-folder launch protection.
 - On first launch, click one button inside the UI to download `PP-FormulaNet+ L` ONNX weights (~697 MB, supports `hf-mirror.com`), then work 100% offline.
 
@@ -153,7 +154,8 @@ See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/xdd77/
 
 | Version | Date | Highlights |
 | :--- | :---: | :--- |
-| **`v2.3.0`** | 2026-12-31 | Native macOS Studio full-viewport architecture (vibrancy sidebar + dot-grid canvas + liquid-glass Action Dock + Xcode code drawer + Split/Focus views), fixed tray toast callback & data-URL decoding, refreshed animated demo GIFs |
+| **`v2.4.0`** | 2026-12-31 | Refined tactile button optics, inline SVG sprite, unified sliding thumbs, embedded watch switch, drawer Copy button & sidebar `TeX` action; slimmed desktop ZIP `-12.6%` (`53.51 MB` → `46.79 MB`) and demo GIFs `-85.2%` (`348–353 KB`) |
+| **`v2.3.0`** | 2026-12-31 | Apple-Inspired Minimalist Studio Workbench redesign (vibrancy sidebar + dot-grid canvas + liquid-glass Action Dock + dark code drawer + Split/Focus views), fixed tray toast callback & data-URL decoding |
 | **`v2.2.0`** | 2026-12-30 | Apple-inspired minimalist UI redesign, frosted glass & spring motion, optical scan sweep, `Ctrl+K` Command Palette, preview zoom/compare, live LaTeX linter & tidy, history search/pinning |
 | **`v2.1.0`** | 2026-12-18 | Global `Alt+Shift+S` snip-to-Word hotkey, native tray alerts, `tidy_latex` spacing cleaner, universal INT8 quantization, archive-temp launch guard |
 | **`v2.0.0`** | 2026-12-17 | Default `PP-FormulaNet+ L (768px)` engine, multi-model manager, VLM API support, clipboard screenshot-to-Word watcher, 2x image enhance & syntax auto-retry |

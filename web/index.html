@@ -21,8 +21,65 @@
   <script defer src="/vendor/mathjax/tex-svg-full.js"></script>
 </head>
 <body>
+  <!-- Compact Reusable Inline SVG Icon Sprite (Zero CDN) -->
+  <svg class="sr-only" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="ico-sidebar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/>
+      </symbol>
+      <symbol id="ico-crop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>
+      </symbol>
+      <symbol id="ico-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+      </symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path class="check-path" d="M20 6 9 17l-5-5"/>
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"/>
+      </symbol>
+      <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+      </symbol>
+      <symbol id="ico-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 15.3-6.4L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16"/><path d="M8 16H3v5"/>
+      </symbol>
+      <symbol id="ico-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/>
+      </symbol>
+      <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>
+      </symbol>
+      <symbol id="ico-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+      </symbol>
+      <symbol id="ico-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
+      </symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M18 6 6 18M6 6l12 12"/>
+      </symbol>
+      <symbol id="ico-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </symbol>
+      <symbol id="ico-split" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/>
+      </symbol>
+      <symbol id="ico-focus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M8 12h8"/>
+      </symbol>
+      <symbol id="ico-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <div class="studio-shell" id="studioShell">
-    <!-- Left Translucent macOS Vibrancy Sidebar -->
+    <!-- Left Translucent Vibrancy Sidebar -->
     <aside class="studio-sidebar" id="studioSidebar" aria-label="公式库与操作">
       <div class="sidebar-head">
         <a class="brand" href="/" aria-label="EasyCopyTex">
@@ -32,47 +89,40 @@
             </svg>
           </div>
           <span class="brand-name">EasyCopyTex</span>
-          <span class="ver-tag">v2.3</span>
+          <span class="ver-tag">v2.4</span>
         </a>
         <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm" id="sidebarToggleBtn" title="收起侧栏 (Ctrl+B)" aria-label="收起侧栏">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="16" rx="3"/>
-            <line x1="9" y1="4" x2="9" y2="20"/>
-          </svg>
+          <svg width="15" height="15"><use href="#ico-sidebar"/></svg>
         </button>
       </div>
 
-      <!-- Primary Capture & Live Sync Block -->
+      <!-- Primary Capture & Live Sync Toggle -->
       <div class="sidebar-capture">
         <button type="button" class="btn btn-primary btn-block" id="captureBtn" title="框选屏幕公式并自动写入 Word (Alt+Shift+S)">
-          <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 2v14a2 2 0 0 0 2 2h14"/>
-            <path d="M18 22V8a2 2 0 0 0-2-2H2"/>
-          </svg>
+          <svg width="14.5" height="14.5" aria-hidden="true"><use href="#ico-crop"/></svg>
           <span data-i18n="captureBtn">截图识别</span>
           <kbd class="btn-kbd-soft">Alt+⇧S</kbd>
         </button>
-        <button type="button" class="btn btn-watch btn-block-sm" id="watchToggleBtn" title="后台自动监听系统截图并写入 Word 原生公式">
+        <button type="button" class="btn btn-watch btn-block-sm" id="watchToggleBtn" aria-pressed="false" title="后台自动监听系统截图并写入 Word 原生公式">
           <span class="watch-dot" aria-hidden="true"></span>
-          <span id="watchToggleText" data-i18n="watchOff">后台监听截图自动进 Word</span>
+          <span class="watch-label" id="watchToggleText" data-i18n="watchOff">截图自动进 Word</span>
+          <span class="mini-switch" aria-hidden="true"><span class="mini-switch-thumb"></span></span>
         </button>
       </div>
 
-      <!-- Library Search & Tabs -->
+      <!-- Library Search & Sliding Segmented Tabs -->
       <div class="sidebar-filter">
         <div class="search-field">
-          <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/>
-            <path d="m20 20-3.5-3.5"/>
-          </svg>
+          <svg width="13.5" height="13.5" aria-hidden="true"><use href="#ico-search"/></svg>
           <input type="search" id="historySearch" placeholder="搜索公式库..." data-i18n-placeholder="historySearchPlaceholder" autocomplete="off" />
         </div>
-        <div class="lib-tabs" role="tablist" aria-label="历史筛选">
-          <button type="button" class="lib-tab active" data-lib-tab="all" role="tab" aria-selected="true">
+        <div class="lib-tabs seg-container" id="libTabs" role="tablist" aria-label="历史筛选">
+          <span class="seg-thumb" id="libThumb" aria-hidden="true"></span>
+          <button type="button" class="lib-tab seg-item active" data-lib-tab="all" role="tab" aria-selected="true">
             <span data-i18n="tabAll">全部</span>
             <span class="tab-count" id="historyCount">0</span>
           </button>
-          <button type="button" class="lib-tab" data-lib-tab="pinned" role="tab" aria-selected="false">
+          <button type="button" class="lib-tab seg-item" data-lib-tab="pinned" role="tab" aria-selected="false">
             <span data-i18n="tabPinned">收藏</span>
             <span class="tab-count" id="pinnedCount">0</span>
           </button>
@@ -84,18 +134,22 @@
         <div class="history-empty" data-i18n="historyEmpty">暂无历史记录</div>
       </div>
 
-      <!-- Sidebar Export Dock -->
+      <!-- Tactile Sidebar Export Dock -->
       <div class="sidebar-exports">
         <button type="button" class="dock-mini-btn" id="historyDocxBtn" disabled title="全部导出 .docx">
+          <svg width="12" height="12" aria-hidden="true"><use href="#ico-file"/></svg>
           <span data-i18n="exportAllShort">.docx</span>
         </button>
         <button type="button" class="dock-mini-btn" id="historyMdBtn" disabled title="导出 Markdown">
+          <svg width="12" height="12" aria-hidden="true"><use href="#ico-download"/></svg>
           <span>.md</span>
         </button>
         <button type="button" class="dock-mini-btn" id="historyCopyAllBtn" disabled title="复制全部 LaTeX">
-          <span data-i18n="copyAllShort">复制全部</span>
+          <svg width="12" height="12" aria-hidden="true"><use href="#ico-copy"/></svg>
+          <span data-i18n="copyAllShort">复制</span>
         </button>
         <button type="button" class="dock-mini-btn dock-mini-ghost" id="clearHistoryBtn" disabled title="清空未收藏记录">
+          <svg width="12" height="12" aria-hidden="true"><use href="#ico-trash"/></svg>
           <span data-i18n="clearShort">清空</span>
         </button>
       </div>
@@ -130,18 +184,15 @@
       </div>
     </aside>
 
-    <!-- Right Main Apple Freeform Dot-Grid Studio Canvas -->
+    <!-- Right Main Dot-Grid Studio Canvas -->
     <main class="studio-main">
       <input type="file" id="fileInput" accept="image/*" multiple hidden />
 
-      <!-- Minimalist Floating Window Toolbar -->
+      <!-- Minimalist Frosted Toolbar -->
       <header class="studio-toolbar">
         <div class="tb-left">
           <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm hidden" id="sidebarExpandBtn" title="展开侧栏 (Ctrl+B)" aria-label="展开侧栏">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="16" rx="3"/>
-              <line x1="9" y1="4" x2="9" y2="20"/>
-            </svg>
+            <svg width="15" height="15"><use href="#ico-sidebar"/></svg>
           </button>
           <div class="metrics" id="metrics">
             <span class="pill pill-engine hidden" id="metricEngine"></span>
@@ -153,11 +204,11 @@
         </div>
 
         <div class="tb-center">
-          <div class="segmented" id="engineSegmented" role="tablist" aria-label="识别引擎">
+          <div class="segmented seg-container" id="engineSegmented" role="tablist" aria-label="识别引擎">
             <span class="seg-thumb" id="engineThumb" aria-hidden="true"></span>
-            <button type="button" class="seg-btn active" role="tab" aria-selected="true" data-engine="pp_formulanet">PP+ L</button>
-            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-engine="texteller">TexTeller</button>
-            <button type="button" class="seg-btn" role="tab" aria-selected="false" data-engine="vlm">VLM</button>
+            <button type="button" class="seg-btn seg-item active" role="tab" aria-selected="true" data-engine="pp_formulanet">PP+ L</button>
+            <button type="button" class="seg-btn seg-item" role="tab" aria-selected="false" data-engine="texteller">TexTeller</button>
+            <button type="button" class="seg-btn seg-item" role="tab" aria-selected="false" data-engine="vlm">VLM</button>
           </div>
           <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm" id="vlmQuickBtn" title="VLM 大模型设置" aria-label="VLM 设置">
             <svg viewBox="0 0 24 24" width="14.5" height="14.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -173,11 +224,14 @@
         </div>
 
         <div class="tb-right">
-          <div class="view-switch" role="group" aria-label="视图模式">
-            <button type="button" class="vs-btn active" id="viewModeSplit" data-view="split" title="对照视图 (Ctrl+/)">
+          <div class="view-switch seg-container" id="viewSwitch" role="group" aria-label="视图模式">
+            <span class="seg-thumb" id="viewThumb" aria-hidden="true"></span>
+            <button type="button" class="vs-btn seg-item active" id="viewModeSplit" data-view="split" title="对照视图 (Ctrl+/)">
+              <svg width="12" height="12" aria-hidden="true"><use href="#ico-split"/></svg>
               <span data-i18n="viewSplit">对照</span>
             </button>
-            <button type="button" class="vs-btn" id="viewModeFocus" data-view="focus" title="专注视图 (Ctrl+/)">
+            <button type="button" class="vs-btn seg-item" id="viewModeFocus" data-view="focus" title="专注视图 (Ctrl+/)">
+              <svg width="12" height="12" aria-hidden="true"><use href="#ico-focus"/></svg>
               <span data-i18n="viewFocus">专注</span>
             </button>
           </div>
@@ -218,19 +272,14 @@
               </label>
               <div class="menu-sep"></div>
               <button type="button" class="menu-item" id="vlmBtn" role="menuitem">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3z"/>
-                </svg>
+                <svg width="14" height="14" aria-hidden="true"><use href="#ico-sparkle"/></svg>
                 <span data-i18n="vlmBtn">配置 VLM 大模型</span>
               </button>
             </div>
           </div>
 
           <button type="button" class="cmd-trigger" id="cmdPaletteBtn" title="命令面板 (Ctrl+K / ⌘K)" aria-label="命令面板">
-            <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="m20 20-3.5-3.5"/>
-            </svg>
+            <svg width="13.5" height="13.5" aria-hidden="true"><use href="#ico-search"/></svg>
             <span class="cmd-kbd"><span>⌘</span><span>K</span></span>
           </button>
 
@@ -280,16 +329,15 @@
         <section class="empty-stage" id="emptyStage">
           <div class="hero-dropzone" id="dropzone" tabindex="0" role="button" aria-label="上传或拖拽公式图片">
             <div class="hero-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                <polyline points="17 8 12 3 7 8"/>
-                <line x1="12" y1="3" x2="12" y2="15"/>
-              </svg>
+              <svg width="26" height="26"><use href="#ico-upload"/></svg>
             </div>
             <h1 class="hero-title" data-i18n="heroTitle">拖入或粘贴公式截图</h1>
             <p class="hero-sub" data-i18n="heroSub">离线高精度识别，一键直出可编辑 Word 原生公式</p>
             <div class="hero-actions">
-              <button type="button" class="btn btn-primary btn-hero" id="pickFileHeroBtn" data-i18n="pickFile">选择图片</button>
+              <button type="button" class="btn btn-primary btn-hero" id="pickFileHeroBtn">
+                <svg width="15" height="15" aria-hidden="true"><use href="#ico-image"/></svg>
+                <span data-i18n="pickFile">选择图片</span>
+              </button>
               <span class="hero-kbd"><kbd>Ctrl</kbd><kbd>V</kbd> <span data-i18n="pasteHint">粘贴</span></span>
             </div>
           </div>
@@ -316,15 +364,27 @@
         <!-- Active Studio Stage -->
         <section class="active-stage hidden" id="activeStage">
           <div class="stage-grid" id="stageGrid">
-            <!-- Source Image & Cropper Pane (hidden in Focus View) -->
+            <!-- Source Image & Cropper Pane -->
             <div class="stage-pane source-pane" id="sourcePane">
               <div class="pane-head">
                 <span class="pane-title" data-i18n="sourceTitle">原图预览</span>
                 <div class="pane-actions">
-                  <button type="button" class="btn btn-xs btn-primary hidden" id="applyCropBtn" data-i18n="applyCrop">识别选区</button>
-                  <button type="button" class="btn btn-xs btn-ghost hidden" id="resetCropBtn" data-i18n="resetCrop">重置</button>
-                  <button type="button" class="btn btn-xs btn-secondary" id="reRecognizeBtn" data-i18n="reRecognize">重跑</button>
-                  <button type="button" class="btn btn-xs btn-ghost" id="pickOtherBtn" data-i18n="pickOther">换一张</button>
+                  <button type="button" class="btn btn-xs btn-primary hidden" id="applyCropBtn">
+                    <svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-crop"/></svg>
+                    <span data-i18n="applyCrop">识别选区</span>
+                  </button>
+                  <button type="button" class="btn btn-xs btn-ghost hidden" id="resetCropBtn">
+                    <svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-reset"/></svg>
+                    <span data-i18n="resetCrop">重置</span>
+                  </button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="reRecognizeBtn">
+                    <svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-refresh"/></svg>
+                    <span data-i18n="reRecognize">重跑</span>
+                  </button>
+                  <button type="button" class="btn btn-xs btn-secondary" id="pickOtherBtn">
+                    <svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-image"/></svg>
+                    <span data-i18n="pickOther">换一张</span>
+                  </button>
                 </div>
               </div>
               <div class="source-well">
@@ -339,14 +399,11 @@
               </div>
             </div>
 
-            <!-- Centered Rendered Equation Canvas Pane -->
+            <!-- Rendered Equation Hero Pane -->
             <div class="stage-pane equation-pane">
               <div class="preview-controls hidden" id="previewControls">
                 <button type="button" class="preview-ctrl-btn" id="compareToggleBtn" title="原图对比">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="16" rx="2"/>
-                    <line x1="12" y1="4" x2="12" y2="20"/>
-                  </svg>
+                  <svg width="12.5" height="12.5" aria-hidden="true"><use href="#ico-split"/></svg>
                   <span data-i18n="compareBtn">对比</span>
                 </button>
                 <span class="ctrl-divider" aria-hidden="true"></span>
@@ -382,18 +439,16 @@
             </div>
           </div>
 
-          <!-- Signature Floating Liquid-Glass Action Dock -->
+          <!-- Machined Liquid-Glass Action Dock -->
           <div class="action-dock" id="actionDock" role="toolbar" aria-label="导出与复制">
             <button type="button" class="btn btn-primary btn-word dock-primary" id="copyWordBtn" disabled title="Ctrl+Shift+C">
               <span class="btn-glyph glyph-word" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M4 7l3.2 10L12 8.2 16.8 17 20 7"/>
                 </svg>
               </span>
               <span class="btn-glyph glyph-check" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path class="check-path" d="M20 6 9 17l-5-5"/>
-                </svg>
+                <svg width="14.5" height="14.5"><use href="#ico-check"/></svg>
               </span>
               <span id="copyWordLabel" data-i18n="copyWord">复制到 Word</span>
               <kbd class="btn-kbd">⌃⇧C</kbd>
@@ -411,7 +466,7 @@
             <button type="button" class="dock-chip" id="downloadPngBtn" disabled>PNG</button>
           </div>
 
-          <!-- Xcode-Style Live LaTeX Inspector Drawer -->
+          <!-- Dark Recessed Live LaTeX Inspector Drawer -->
           <div class="code-drawer">
             <div class="code-head">
               <div class="editor-title-row">
@@ -419,7 +474,16 @@
                 <span class="lint-pill hidden" id="editorLint"></span>
               </div>
               <div class="editor-tools">
-                <button type="button" class="snip snip-action" id="tidyBtn" title="自动整理多余空格与算子格式" data-i18n="tidyBtn">排版清理</button>
+                <button type="button" class="snip snip-action snip-copy" id="copyCodeBtn" title="复制 LaTeX 源码">
+                  <span class="code-glyph-default"><svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-copy"/></svg></span>
+                  <span class="code-glyph-check"><svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-check"/></svg></span>
+                  <span id="copyCodeLabel" data-i18n="copyCodeShort">复制</span>
+                </button>
+                <button type="button" class="snip snip-action" id="tidyBtn" title="自动整理多余空格与算子格式">
+                  <svg width="11.5" height="11.5" aria-hidden="true"><use href="#ico-sparkle"/></svg>
+                  <span data-i18n="tidyBtn">排版清理</span>
+                </button>
+                <span class="code-sep" aria-hidden="true"></span>
                 <div class="snippet-bar" id="snippetBar">
                   <button type="button" class="snip" data-snip="\frac{|}{}">\frac</button>
                   <button type="button" class="snip" data-snip="\sqrt{|}">\sqrt</button>
@@ -441,11 +505,7 @@
   <!-- Global Drag & Drop Halo -->
   <div class="global-drop-overlay" id="globalDropOverlay" aria-hidden="true">
     <div class="global-drop-card">
-      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-        <polyline points="17 8 12 3 7 8"/>
-        <line x1="12" y1="3" x2="12" y2="15"/>
-      </svg>
+      <svg width="32" height="32"><use href="#ico-upload"/></svg>
       <div data-i18n="globalDropHint">松开以识别公式图片</div>
     </div>
   </div>
@@ -454,10 +514,7 @@
   <div class="modal-backdrop cmd-backdrop" id="cmdModal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="命令面板">
     <div class="modal cmd-modal">
       <div class="cmd-input-wrap">
-        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"/>
-          <path d="m20 20-3.5-3.5"/>
-        </svg>
+        <svg width="17" height="17" aria-hidden="true"><use href="#ico-search"/></svg>
         <input type="text" id="cmdInput" placeholder="搜索命令、切换引擎或历史公式..." data-i18n-placeholder="cmdPlaceholder" autocomplete="off" spellcheck="false" />
         <kbd>ESC</kbd>
       </div>
@@ -475,7 +532,7 @@
       <div class="modal-head">
         <h3 id="guideTitle" data-i18n="guideTitle">如何将公式直接粘贴到 Word / WPS / MathType</h3>
         <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm" id="closeGuideBtn" aria-label="关闭">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg width="15" height="15"><use href="#ico-close"/></svg>
         </button>
       </div>
       <div class="modal-body" id="guideBody">
@@ -499,7 +556,7 @@
       <div class="modal-head">
         <h3 id="modelsModalTitle" data-i18n="modelsModalTitle">本地识别模型管理 (100% 离线 ONNX)</h3>
         <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm" id="closeModelsBtn" aria-label="关闭">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg width="15" height="15"><use href="#ico-close"/></svg>
         </button>
       </div>
       <div class="modal-body">
@@ -515,7 +572,7 @@
       <div class="modal-head">
         <h3 id="vlmModalTitle" data-i18n="vlmModalTitle">视觉大模型 (VLM) 辅助识别设置</h3>
         <button type="button" class="icon-btn icon-btn-subtle icon-btn-sm" id="closeVlmBtn" aria-label="关闭">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          <svg width="15" height="15"><use href="#ico-close"/></svg>
         </button>
       </div>
       <div class="modal-body vlm-form">

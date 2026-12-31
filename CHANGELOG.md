@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.4.0] - 2026-12-31
+
+### Changed
+- **Refined Tactile Controls & Optical Button System (`web/index.html`, `web/style.css`, `web/app.js`)**: Polished every button, switch, icon, and interactive state across the **Apple-Inspired Minimalist Studio Workbench** (cross-platform on Windows / macOS / Linux):
+  - **Shared Inline SVG Sprite**: Consolidated repeated vector icons into a zero-CDN `<svg class="sr-only">` symbol sprite and added sharp icons across the sidebar export dock (`.docx`, `.md`, Copy All, Clear), source pane actions (Crop, Reset, Re-run, Replace), hero picker, Tidy, and View Switch (`Split / Focus`).
+  - **Directional Micro-Bevel Optics & Focus States**: Applied subtle top-to-bottom gradients, top specular inner rims (`inset 0 1px 0`), spring press feedback (`scale(0.972)`), sapphire `:focus-visible` rings, and `[aria-expanded="true"]` active tint on popover triggers.
+  - **Universal Spring Sliding Thumbs**: Unified `#engineSegmented`, `#libTabs` (`All / Saved`), and `#viewSwitch` (`Split / Focus`) onto a single `.seg-container` + `.seg-thumb` engine driven by `positionSegThumb()` / `positionAllThumbs()`.
+  - **Embedded Toggle, Copy-Code Button & Library Micro-Actions**: Embedded a `.mini-switch` track inside the live clipboard watch button, added one-click `#copyCodeBtn` with emerald checkmark draw-in morph inside the LaTeX drawer header, and refined sidebar formula cards with a `3px` sapphire active bar plus crisp `Word` / `TeX` / `★` / `×` micro-buttons.
+- **Slimmed Desktop Bundle & Compact Showcase Media (`packaging/easycopytex.spec`, `scripts/build_app.py`, `assets/showcase/`)**:
+  - Excluded unused Pillow/uvicorn/watchfiles native binaries (`PIL._avif`, `PIL._imagingft`, `PIL._imagingcms`, `PIL._imagingtk`, `watchfiles`, `websockets`, `yaml`, `httptools`, `numpy.testing`, `numpy.f2py`, etc.) and enabled defensive binary stripping + `compresslevel=9` ZIP packaging.
+  - Uncompressed `dist/EasyCopyTex`: **`128.46 MB` → `116.39 MB`** (**`-12.07 MB` / `-9.4%`**).
+  - Windows release archive `EasyCopyTex-v2.4.0-win64.zip`: **`53.51 MB` (`v2.3.0`) → `46.79 MB`** (`44.62 MiB`, **`-6.73 MB` / `-12.6%`**).
+  - Re-encoded GitHub README showcase GIFs (`840×578`, ffmpeg `palettegen=stats_mode=diff` + Bayer dither + rectangle delta frames): `demo-v24-zh.gif` (`2385.5 KB` → **`353.2 KB`**, **`-85.2%`**) and `demo-v24-en.gif` (`2357.5 KB` → **`347.9 KB`**, **`-85.2%`**), removing stale `v23` assets.
+
 ## [2.3.0] - 2026-12-31
 
 ### Changed
