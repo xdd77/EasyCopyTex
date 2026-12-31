@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-12-31
+
+### Changed
+- **Native macOS Studio Architecture Redesign (`web/index.html`, `web/style.css`, `web/app.js`)**: Replaced the scrolling 3-box webpage layout with a full-viewport (`100vh`) native desktop studio:
+  - **Left Translucent Vibrancy Sidebar (`#studioSidebar`, collapsible `Ctrl+B`)**: Finder/Notes-style formula library with capture CTA, live watch button, rounded search, **All / Saved (`★`)** filter tabs, active highlight, compact export dock (`.docx`, `.md`, Copy All, Clear), and bottom health/models/guide/language footer.
+  - **Apple Freeform Dot-Grid Studio Canvas (`.studio-main`)**: Subtle `22px` dot-grid workspace (`#FBFBFD` light / `#0B0C10` OLED dark) with a calm `54px` frosted toolbar containing live metrics, spring sliding segmented engine control (`PP+ L` | `TexTeller` | `VLM`), **Split / Focus** view switch (`Ctrl+/`), frosted **Options Popover** for clean uncluttered layout, `⌘ K` Spotlight trigger, and theme switch.
+  - **Centered Empty Hero Canvas & Active Formula Stage**: Clean hero dropzone with 4 floating sample cards when idle; Split source/equation canvas or centered Focus hero canvas when active.
+  - **Floating Liquid-Glass Action Dock (`#actionDock`)**: Centered frosted capsule anchored between the formula canvas and editor with a dominant Apple-Blue **Copy for Word** pill (animated emerald checkmark morph) and tactile format pills (`OMML`, `.docx`, `LaTeX`, `$…$`, `$$…$$`, `MathML`, `SVG`, `PNG`).
+  - **Xcode-Style Live LaTeX Inspector Drawer (`.code-drawer`)**: Dark recessed code bar with live syntax lint badge, one-click **Tidy**, and cursor-wrapping snippet chips.
+- **Refreshed GitHub Showcase Media**: Generated brand-new cache-busted animated demo GIFs (`demo-v23-zh.gif`, `demo-v23-en.gif`) and 4 full-viewport Studio screenshots (`preview-v23-light.png`, `preview-v23-dark.png`, `focus-v23-light.png`, `command-palette-v23.png`), removing stale v2.0/v2.2 showcase files.
+
+### Fixed
+- **Desktop Tray Notification Delivery (`easycopytex/watcher.py`, `easycopytex/desktop.py`)**: Added `ClipboardWatcher.set_on_result(cb)` invoking the result snapshot dict on every recognition attempt (success or error) and wired `desktop.py` to it instead of the 0-arg `set_on_change` hook so OS toast notifications reliably fire after `Alt+Shift+S` captures.
+- **Watcher Data-URL Base64 Decoding (`web/app.js`)**: Safely strips the `data:image/...;base64,` prefix before calling `atob()` in `handleWatchLatest`.
+
 ## [2.2.0] - 2026-12-30
 
 ### Changed

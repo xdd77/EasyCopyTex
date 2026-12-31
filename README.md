@@ -28,12 +28,12 @@
 
 <br/>
 
-![EasyCopyTex 实机演示](assets/showcase/demo-zh.gif)
+![EasyCopyTex v2.3 实机演示](assets/showcase/demo-v23-zh.gif)
 
 </div>
 
-**EasyCopyTex v2.2** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）工作台**。  
-它搭载 **Apple 风格极简磨砂界面与丝滑微动效**，默认采用 PaddleOCR 高精度 **`768×768` `PP-FormulaNet_plus-L`**（Apache-2.0）公式识别引擎，并支持滑动分段热切换 **`TexTeller`** 本地引擎与可选 **视觉大模型 VLM API**（Ollama 本地 / 阿里云百炼 / SiliconFlow / OpenRouter）。全程基于纯 **ONNX Runtime** 轻量化推理（无需安装 PyTorch / PaddlePaddle），提供一键**「截图即进 Word」**、**`Ctrl+K` 命令面板**、**原图对比与缩放**、**实时语法校验**与原生 `.docx` 导出。
+**EasyCopyTex v2.3** 是一个面向日常科研写作与工程文档的**开源数学公式识别（Image-to-LaTeX / Word）桌面工作台**。  
+全新升级 **原生 macOS Studio 布局**（左侧半透明毛玻璃公式库侧栏 + Apple Freeform 点阵画布 + 悬浮液态玻璃操作坞 + Xcode 风格 LaTeX 代码抽屉），默认采用高精度 **`768×768` `PP-FormulaNet_plus-L`**（Apache-2.0）并支持滑动热切 **`TexTeller`** 与可选 **视觉大模型 VLM API**。全程基于纯 **ONNX Runtime** 轻量化推理（零 PyTorch / PaddlePaddle 依赖，100% 离线零外部 CDN）。
 
 ---
 
@@ -42,21 +42,26 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-light.png" alt="浅色极简工作台" />
+      <img src="assets/showcase/preview-v23-light.png" alt="macOS Studio 浅色对照视图" />
       <br/>
-      <sub><b>浅色工作台 (v2.2)</b> · 磨砂玻璃顶栏、滑动分段引擎栏、原图对比与语法校验</sub>
+      <sub><b>浅色对照视图 (v2.3)</b> · 左侧公式库侧栏 + 点阵画布 + 液态玻璃操作坞 + Xcode 代码抽屉</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-dark.png" alt="深色 OLED 主题与历史置顶" />
+      <img src="assets/showcase/preview-v23-dark.png" alt="OLED 深色模式与侧栏收藏" />
       <br/>
-      <sub><b>深色 OLED 模式 (v2.2)</b> · 历史搜索、星标置顶收藏 &amp; 批量导出 .docx / Markdown</sub>
+      <sub><b>OLED 深色模式 (v2.3)</b> · 侧栏搜索/收藏置顶 &amp; 一键批量导出 .docx / Markdown</sub>
     </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <img src="assets/showcase/command-palette.png" width="76%" alt="Spotlight 命令面板 (Ctrl+K / ⌘K)" />
+    <td width="50%" align="center">
+      <img src="assets/showcase/focus-v23-light.png" alt="专注大画布视图" />
       <br/>
-      <sub><b>命令面板 (Ctrl+K / ⌘K)</b> · 键盘快速搜索命令、切换引擎或直达历史公式</sub>
+      <sub><b>专注视图 (Ctrl+/)</b> · 隐藏原图窗口，沉浸校对大幅渲染公式与源码</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/showcase/command-palette-v23.png" alt="Spotlight 命令面板 (Ctrl+K / ⌘K)" />
+      <br/>
+      <sub><b>命令面板 (Ctrl+K / ⌘K)</b> · 键盘极速执行命令、切换侧栏/视图/引擎或直达历史公式</sub>
     </td>
   </tr>
 </table>
@@ -65,10 +70,9 @@
 
 ## 核心特性
 
-- **Apple 风格极简界面与高效工作流（v2.2）**：
-  - 磨砂玻璃三段式顶栏、弹簧滑动分段引擎切换、识别光束扫描动效、复制绿勾形变反馈、悬浮胶囊 HUD 提示，完整支持浅色与 OLED 深色主题以及 `prefers-reduced-motion` 无障碍适配。
-  - **Spotlight 命令面板（`Ctrl+K` / `⌘K`）**：一站式搜索执行截图/复制/导出/切换引擎/语言主题，或直达历史公式并自动复制到 Word。
-  - **原图对比 & 自由缩放（75%–180%）**、**实时 LaTeX 语法校验**、**一键排版清理**、**包裹选区的智能代码片段**、**历史记录搜索与星标置顶收藏**。
+- **原生 macOS Studio 桌面架构与效率动效（v2.3）**：
+  - 全屏 `100vh` 分栏布局：左侧毛玻璃公式库侧栏（支持 `Ctrl+B` 收起/展开、全部/收藏筛选、搜索与快速导出），右侧 Freeform 点阵画布 + 悬浮液态玻璃操作坞 + Xcode 风格深色 LaTeX 代码抽屉。
+  - **对照 / 专注双视图（`Ctrl+/`）**、**偏好设置气泡菜单**、**光学扫描光束 + 实时计时**、**翠绿勾形复制变形**、**Spotlight 命令面板（`Ctrl+K` / `⌘K`）**、**原图对比 & 自由缩放（75%–180%）**，完整支持浅色/OLED 深色主题及 `prefers-reduced-motion`。
 - **双本地 SOTA 引擎 + VLM 大模型**：
   - **PP-FormulaNet+ L（默认推荐，~697 MB）**：`768×768` 高分辨率输入，擅长复杂公式、多行 `cases`/`aligned`、大型矩阵、微积分与中文文本混合公式。
   - **TexTeller（热切换备选）**：448px 通用/手写公式引擎，支持 Beam Search（`beams=3`）与 token 置信度输出。
@@ -85,7 +89,7 @@
 
 ## 与 SimpleTex / MathType 对比
 
-| 特性 | EasyCopyTex v2.2 (本项目) | SimpleTex | MathType |
+| 特性 | EasyCopyTex v2.3 (本项目) | SimpleTex | MathType |
 | :--- | :--- | :--- | :--- |
 | 开源协议 | **Apache-2.0 完全开源** | 闭源免费额度 / 商业版 | 商业付费软件 |
 | 部署方式 | **本地 / 内网 / Docker 私有化** | 云端 / 客户端 | 桌面插件 |
@@ -119,7 +123,7 @@
 
 ### 方式一：直接下载免安装桌面应用（推荐普通用户）
 
-无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.2.0-win64.zip`）：
+无需配置 Python 环境，从 **GitHub Releases** 下载对应平台的压缩包（例如 `EasyCopyTex-v2.3.0-win64.zip`）：
 
 1. **完整解压到一个固定文件夹**后双击 **`EasyCopyTex.exe`**（内置压缩包临时目录防误点保护与系统托盘图标）。
 2. 首次打开会提示下载默认的 **`PP-FormulaNet+ L`** 高精度权重（约 697 MB），点击 **「中国大陆加速下载 (hf-mirror)」** 或 **「Hugging Face 官方下载」**，完成后即可 100% 离线使用；也可在顶栏 **「模型」** 中按需下载切换 `TexTeller`。
@@ -305,6 +309,7 @@ EasyCopyTex/
 
 | 版本 | 日期 | 核心迭代内容 |
 | :--- | :---: | :--- |
+| **`v2.3.0`** | 2026-12-31 | 原生 macOS Studio 全屏架构（左侧毛玻璃侧栏 + Freeform 点阵画布 + 悬浮液态玻璃操作坞 + Xcode 代码抽屉 + 对照/专注视图），修复托盘通知回调与 data-URL 解码，重制动态演示 GIF |
 | **`v2.2.0`** | 2026-12-30 | Apple 风格极简 UI 重塑、磨砂玻璃与弹簧微动效、扫描光束反馈、`Ctrl+K` 命令面板、原图对比/缩放、实时 LaTeX 校验与排版清理、历史搜索与星标置顶 |
 | **`v2.1.0`** | 2026-12-18 | 全局截图快捷键 `Alt+Shift+S`、桌面通知、`tidy_latex` 排版清理、通用 INT8 量化、压缩包临时目录防误点保护 |
 | **`v2.0.0`** | 2026-12-17 | 默认升级 `PP-FormulaNet+ L (768px)`，新增多引擎管理、VLM 大模型、后台「截图自动进 Word」、图像 `2x` 增强与语法自愈重试 |

@@ -27,41 +27,44 @@
 
 <br/>
 
-![EasyCopyTex Live Demo](assets/showcase/demo-en.gif)
+![EasyCopyTex v2.3 Live Demo](assets/showcase/demo-v23-en.gif)
 
 </div>
 
-**EasyCopyTex v2.2** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench featuring an **Apple-inspired minimalist glass UI with silky spring micro-interactions**. Powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), sliding-switch **`TexTeller`** local ONNX weights, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
-
-It provides **one-click & automatic background "Screenshot → Word" clipboard sync** (generating native editable Microsoft Word / WPS / MathType equations), a **`Ctrl+K` / `⌘K` Command Palette**, **preview zoom & source comparison**, **live LaTeX linting & smart snippets**, history search/pinning, client-side `.docx` export, REST API (`/api/docs`), CLI, desktop tray app, and Docker deployment.
+**EasyCopyTex v2.3** is an open-source mathematical formula recognition (Image-to-LaTeX / Microsoft Word) workbench featuring a **full-viewport native macOS Studio architecture**: translucent vibrancy sidebar library, Apple Freeform dot-grid canvas, floating liquid-glass Action Dock, and Xcode-style LaTeX inspector drawer. Powered by **`768×768` `PP-FormulaNet_plus-L`** (default, Apache-2.0), sliding-switch **`TexTeller`**, and optional **OpenAI-compatible Vision LLMs (VLMs)** — running purely on **ONNX Runtime** with zero PyTorch or PaddlePaddle dependencies.
 
 ## Screenshots
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-light.png" alt="Light Minimalist Workspace (v2.2)" />
+      <img src="assets/showcase/preview-v23-light.png" alt="macOS Studio Light Split View (v2.3)" />
       <br/>
-      <sub><b>Light Mode (v2.2)</b> · Frosted Glass Topbar, Sliding Segmented Switcher &amp; Live Linter</sub>
+      <sub><b>Light Split Studio (v2.3)</b> · Vibrancy Sidebar, Dot-Grid Canvas, Floating Glass Dock &amp; Code Drawer</sub>
     </td>
     <td width="50%" align="center">
-      <img src="assets/showcase/preview-dark.png" alt="Dark OLED Theme and Pinned History (v2.2)" />
+      <img src="assets/showcase/preview-v23-dark.png" alt="OLED Dark Mode and Pinned Library (v2.3)" />
       <br/>
-      <sub><b>Dark OLED Mode (v2.2)</b> · History Search, Star Pinning &amp; Batch .docx / Markdown Export</sub>
+      <sub><b>OLED Dark Mode (v2.3)</b> · Sidebar Search/Favorites &amp; Batch .docx / Markdown Export</sub>
     </td>
   </tr>
   <tr>
-    <td colspan="2" align="center">
-      <img src="assets/showcase/command-palette.png" width="76%" alt="Spotlight Command Palette (Ctrl+K / ⌘K)" />
+    <td width="50%" align="center">
+      <img src="assets/showcase/focus-v23-light.png" alt="Focus View Hero Canvas" />
       <br/>
-      <sub><b>Command Palette (Ctrl+K / ⌘K)</b> · Search Actions, Switch Engines &amp; Jump to History</sub>
+      <sub><b>Focus View (Ctrl+/)</b> · Distraction-Free Hero Equation Canvas</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="assets/showcase/command-palette-v23.png" alt="Spotlight Command Palette (Ctrl+K / ⌘K)" />
+      <br/>
+      <sub><b>Command Palette (Ctrl+K / ⌘K)</b> · Search Actions, Toggle Layout, Switch Engines &amp; History</sub>
     </td>
   </tr>
 </table>
 
 ## Highlights
 
-- **Apple-Inspired Minimalist UI & Motion (v2.2)**: Frosted 3-zone topbar, spring sliding segmented engine switcher, luminous optical scan sweep with live timer, copy-to-Word emerald checkmark morph, floating HUD pill toasts, OLED dark theme, `Ctrl+K` / `⌘K` Command Palette, preview zoom (`75%–180%`) & original-image compare, live LaTeX linter, one-click tidy, smart cursor-aware snippets, and history search/pinning — 100% offline with zero external CDNs.
+- **Native macOS Studio Architecture (v2.3)**: Full-viewport `100vh` split layout with collapsible left sidebar (`Ctrl+B`), Freeform dot-grid canvas, **Split / Focus** view switcher (`Ctrl+/`), floating **Liquid-Glass Action Dock**, Xcode-style dark LaTeX drawer, frosted Options popover, optical scan sweep, emerald checkmark morph, `Ctrl+K` / `⌘K` Command Palette, preview zoom & compare, and 100% offline zero-CDN operation.
 
 - **Dual Local ONNX Engines + VLM API**:
   - **PP-FormulaNet+ L (Default, ~697 MB)**: `768×768` SOTA printed formula, matrix, multi-line `cases`/`aligned`, and CJK formula accuracy.
@@ -87,7 +90,7 @@ It provides **one-click & automatic background "Screenshot → Word" clipboard s
 
 ### Option 1: Standalone Desktop App (Recommended)
 
-Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.2.0-win64.zip`), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
+Download the prebuilt archive from **GitHub Releases** (e.g. `EasyCopyTex-v2.3.0-win64.zip`), **extract to a permanent folder**, and double-click **`EasyCopyTex.exe`**:
 - Runs in a dedicated app window + system tray icon with global **`Alt+Shift+S` Snip → Word** hotkey, desktop toast notifications, and archive temp-folder launch protection.
 - On first launch, click one button inside the UI to download `PP-FormulaNet+ L` ONNX weights (~697 MB, supports `hf-mirror.com`), then work 100% offline.
 
@@ -150,6 +153,7 @@ See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/xdd77/
 
 | Version | Date | Highlights |
 | :--- | :---: | :--- |
+| **`v2.3.0`** | 2026-12-31 | Native macOS Studio full-viewport architecture (vibrancy sidebar + dot-grid canvas + liquid-glass Action Dock + Xcode code drawer + Split/Focus views), fixed tray toast callback & data-URL decoding, refreshed animated demo GIFs |
 | **`v2.2.0`** | 2026-12-30 | Apple-inspired minimalist UI redesign, frosted glass & spring motion, optical scan sweep, `Ctrl+K` Command Palette, preview zoom/compare, live LaTeX linter & tidy, history search/pinning |
 | **`v2.1.0`** | 2026-12-18 | Global `Alt+Shift+S` snip-to-Word hotkey, native tray alerts, `tidy_latex` spacing cleaner, universal INT8 quantization, archive-temp launch guard |
 | **`v2.0.0`** | 2026-12-17 | Default `PP-FormulaNet+ L (768px)` engine, multi-model manager, VLM API support, clipboard screenshot-to-Word watcher, 2x image enhance & syntax auto-retry |
