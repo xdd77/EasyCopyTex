@@ -12,170 +12,161 @@ const $ = (id) => document.getElementById(id);
 
 const I18N = {
   zh: {
-    guideBtn: "Word 粘贴说明",
-    apiDocs: "API 接口文档",
-    inputTitle: "公式截图 / 上传图片",
-    pasteHint: "粘贴",
-    dropMain: "拖拽图片、点击选择，或按 Ctrl+V 粘贴截图",
-    dropSub: "支持 PNG / JPG / WebP · 透明公式与深色截图自动适配 · 支持批量识别",
-    cropTip: "在图片上拖拽可框选公式区域",
-    applyCrop: "识别选区",
-    resetCrop: "重置选区",
-    reRecognize: "重新识别",
-    pickOther: "换一张",
-    optBeams: "高精度 Beam=3",
-    optEnhance: "图像增强",
-    optStyle: "保留粗斜体",
-    optAutoWord: "识别后复制 Word",
-    watchOff: "自动进 Word",
-    watchOn: "监听截图中",
     captureBtn: "截图识别",
-    captureStarted: "请框选公式区域，完成后自动复制到 Word",
-    vlmBtn: "VLM 大模型设置",
-    modelsBtn: "模型管理",
+    watchOff: "后台监听截图自动进 Word",
+    watchOn: "监听截图中 · 自动进 Word",
+    historySearchPlaceholder: "搜索公式库...",
+    tabAll: "全部",
+    tabPinned: "收藏",
+    exportAllShort: ".docx",
+    copyAllShort: "复制全部",
+    clearShort: "清空",
+    historyEmpty: "暂无历史记录",
+    historyNoMatch: "没有匹配公式",
+    viewSplit: "对照",
+    viewFocus: "专注",
+    optsTitle: "识别偏好",
+    optEnhance: "图像增强 (模糊/深色)",
+    optBeams: "高精度 Beam=3",
+    optStyle: "保留粗斜体",
+    optAutoWord: "识别后自动复制 Word",
+    vlmBtn: "配置 VLM 大模型",
     modelsModalTitle: "本地识别模型管理 (100% 离线 ONNX)",
     modelsModalNote: "模型仅保存于本地，支持随时切换引擎，按需下载。",
     vlmModalTitle: "视觉大模型 (VLM) 辅助识别设置",
     vlmModalNote: "支持任何 OpenAI 兼容视觉接口（Ollama 本地 Qwen2.5-VL、阿里云百炼、SiliconFlow、OpenRouter）。密钥仅保存在当前浏览器。",
     vlmKeyHint: "(Ollama 本地可留空)",
     saveVlmBtn: "保存并启用 VLM",
-    watchStarted: "已开启截图监听：截图后可直接 Ctrl+V 粘贴至 Word",
+    heroTitle: "拖入或粘贴公式截图",
+    heroSub: "离线高精度识别，一键直出可编辑 Word 原生公式",
+    pickFile: "选择图片",
+    pasteHint: "粘贴",
+    samplesLabel: "或点选示例立即体验",
+    sourceTitle: "原图预览",
+    applyCrop: "识别选区",
+    resetCrop: "重置",
+    reRecognize: "重跑",
+    pickOther: "换一张",
+    cropTip: "拖拽可框选局部公式区域",
+    compareBtn: "对比",
+    origImage: "原图",
+    renderEmpty: "上传或粘贴公式图片后，此处实时渲染预览",
+    recognizing: "正在识别",
+    copyWord: "复制到 Word",
+    copyWordDone: "已复制到 Word",
+    copyOmmlShort: "OMML",
+    tidyBtn: "排版清理",
+    tidyDone: "已清理多余空格与算子格式",
+    lintOk: "语法完整",
+    syntaxWarn: "语法提示",
+    ready: "就绪",
+    loading: "加载中",
+    offline: "未连接",
+    needsModel: "需下模型",
+    modelSetupTitle: "需要下载本地识别模型权重（支持断点续传，仅需一次）",
+    modelSetupDesc: "模型将保存在本地目录，下载完成后即可 100% 离线使用：",
+    dlMirror: "中国大陆加速 (hf-mirror)",
+    dlOfficial: "HF 官方下载",
+    dlDone: "模型下载并加载完成，已就绪",
+    captureStarted: "请框选公式区域，完成后自动复制到 Word",
+    watchStarted: "已开启监听：截图后切到 Word 直接 Ctrl+V",
     watchStopped: "已关闭剪贴板截图监听",
     watchSynced: "已识别新截图并写入 Word 公式",
     vlmSaved: "VLM 配置已保存并切换",
     vlmNotConfigured: "请先配置 VLM Base URL 和 Model ID",
     modelSwitched: "已切换识别模型",
-    syntaxWarn: "语法提示",
-    lintOk: "语法完整",
-    tidyBtn: "排版清理",
-    tidyDone: "已清理多余空格与算子格式",
-    compareBtn: "原图对比",
-    origImage: "原图",
-    samplesLabel: "示例公式",
-    outputTitle: "识别结果与 Word 导出",
-    renderEmpty: "上传或粘贴公式图片后，此处将实时渲染预览",
-    recognizing: "正在识别公式",
-    copyWord: "复制到 Word (推荐)",
-    copyWordDone: "已复制到 Word",
-    copyOmmlHtml: "富文本 (OMML)",
-    exportDocx: "导出 .docx",
-    copySvg: "复制 SVG",
-    downloadPng: "下载 PNG",
-    latexSource: "LaTeX 源码",
-    historyTitle: "识别历史",
-    historySearchPlaceholder: "筛选历史公式...",
-    copyAllLatex: "复制全部 LaTeX",
-    exportAllDocx: "全部导出 .docx",
-    exportMd: "导出 Markdown",
-    clearHistory: "清空历史",
-    clearedUnpinned: "已清空未置顶记录（保留置顶收藏）",
-    clearedAll: "已清空全部历史记录",
-    historyEmpty: "暂无历史记录",
-    historyNoMatch: "没有匹配的历史公式",
-    guideTitle: "如何将公式直接粘贴到 Word / WPS / MathType",
-    ready: "就绪",
-    loading: "加载模型中",
-    offline: "未连接",
-    needsModel: "需下载模型",
-    copiedWord: "已复制 Word 公式，切回 Word 按 Ctrl+V 即可编辑",
+    copiedWord: "已复制 Word 公式，切到 Word 按 Ctrl+V 即可编辑",
     copiedOmml: "已复制 Word 富文本公式 (OMML)",
     copiedFallback: "当前为非 HTTPS 环境，已自动降级为 MathML 复制",
     copiedText: "已复制到剪贴板",
     copiedAllLatex: "已复制全部历史 LaTeX",
     exportedDocx: "已导出 .docx Word 文档",
-    modelSetupTitle: "需要下载本地识别模型权重（支持断点续传，仅需一次）",
-    modelSetupDesc: "模型将保存在本地目录并支持断点续传，下载完成后即可 100% 离线使用：",
-    dlMirror: "中国大陆加速下载 (hf-mirror)",
-    dlOfficial: "Hugging Face 官方下载",
-    dlDone: "模型下载并加载完成，已就绪",
+    clearedUnpinned: "已清空未收藏记录（保留星标收藏）",
+    clearedAll: "已清空全部历史记录",
+    guideTitle: "如何将公式直接粘贴到 Word / WPS / MathType",
     globalDropHint: "松开以识别公式图片",
     cmdPlaceholder: "搜索命令、切换引擎或历史公式...",
     cmdNav: "选择",
     cmdExec: "执行",
-    cmdEmpty: "没有找到匹配的命令或历史公式",
+    cmdEmpty: "没有找到匹配的命令或公式",
     cmdGroupActions: "快捷命令",
     cmdGroupEngines: "切换引擎",
-    cmdGroupHistory: "历史公式（回车载入并复制 Word）",
-    langSwitchLabel: "English",
-    pinnedLabel: "已置顶",
+    cmdGroupHistory: "公式库（回车载入并复制 Word）",
+    langBtnText: "EN",
   },
   en: {
-    guideBtn: "Word Paste Guide",
-    apiDocs: "API Docs",
-    inputTitle: "Screenshot / Upload",
-    pasteHint: "paste",
-    dropMain: "Drop images, click to browse, or press Ctrl+V",
-    dropSub: "PNG / JPG / WebP · auto dark-mode & alpha handling · batch upload",
-    cropTip: "Drag on the image to crop a formula region",
-    applyCrop: "Recognize Crop",
-    resetCrop: "Reset Crop",
-    reRecognize: "Re-run",
-    pickOther: "Change",
+    captureBtn: "Snip Formula",
+    watchOff: "Auto-sync snips to Word",
+    watchOn: "Watching snips → Word",
+    historySearchPlaceholder: "Search library...",
+    tabAll: "All",
+    tabPinned: "Saved",
+    exportAllShort: ".docx",
+    copyAllShort: "Copy All",
+    clearShort: "Clear",
+    historyEmpty: "No formulas yet",
+    historyNoMatch: "No matches",
+    viewSplit: "Split",
+    viewFocus: "Focus",
+    optsTitle: "Preferences",
+    optEnhance: "Enhance Image (Blur/Dark)",
     optBeams: "High Acc (Beam=3)",
-    optEnhance: "Enhance Image",
-    optStyle: "Keep Bold/Italic",
-    optAutoWord: "Auto-copy Word",
-    watchOff: "Auto → Word",
-    watchOn: "Watching...",
-    captureBtn: "Snip → Word",
-    captureStarted: "Select a formula region — auto-copies for Word",
-    vlmBtn: "VLM Settings",
-    modelsBtn: "Models",
+    optStyle: "Keep Bold / Italic",
+    optAutoWord: "Auto-copy for Word",
+    vlmBtn: "Configure VLM API",
     modelsModalTitle: "Local ONNX Models (100% Offline)",
     modelsModalNote: "Weights are stored locally; download on demand and switch anytime.",
     vlmModalTitle: "Vision LLM (VLM) API Settings",
     vlmModalNote: "Supports any OpenAI-compatible Vision API (Ollama Qwen2.5-VL, DashScope, SiliconFlow, OpenRouter). Stored only in your browser.",
     vlmKeyHint: "(optional for local Ollama)",
     saveVlmBtn: "Save & Use VLM",
-    watchStarted: "Clipboard watcher ON — snip and Ctrl+V right into Word",
-    watchStopped: "Clipboard watcher stopped",
-    watchSynced: "Synced screenshot & copied for Word",
-    vlmSaved: "VLM settings saved",
-    vlmNotConfigured: "Configure VLM Base URL and Model ID first",
-    modelSwitched: "Switched recognition model",
-    syntaxWarn: "Syntax warning",
-    lintOk: "Valid syntax",
-    tidyBtn: "Tidy",
-    tidyDone: "Cleaned LaTeX spacing & operators",
+    heroTitle: "Drop or paste a formula",
+    heroSub: "Offline high-accuracy OCR with one-click native Word equations",
+    pickFile: "Choose Image",
+    pasteHint: "paste",
+    samplesLabel: "Or click a sample to try instantly",
+    sourceTitle: "Source",
+    applyCrop: "Run Crop",
+    resetCrop: "Reset",
+    reRecognize: "Re-run",
+    pickOther: "Replace",
+    cropTip: "Drag on image to crop a sub-region",
     compareBtn: "Compare",
     origImage: "Source",
-    samplesLabel: "Sample formulas",
-    outputTitle: "Result & Word Export",
-    renderEmpty: "Upload or paste a formula image to see the live equation",
+    renderEmpty: "Upload or paste a formula image to preview here",
     recognizing: "Recognizing",
     copyWord: "Copy for Word",
-    copyWordDone: "Copied for Word",
-    copyOmmlHtml: "Rich Text (OMML)",
-    exportDocx: "Export .docx",
-    copySvg: "Copy SVG",
-    downloadPng: "Download PNG",
-    latexSource: "LaTeX Source",
-    historyTitle: "History",
-    historySearchPlaceholder: "Filter history...",
-    copyAllLatex: "Copy All LaTeX",
-    exportAllDocx: "Export All .docx",
-    exportMd: "Export Markdown",
-    clearHistory: "Clear",
-    clearedUnpinned: "Cleared unpinned items (kept pinned favorites)",
-    clearedAll: "Cleared all history",
-    historyEmpty: "No history yet",
-    historyNoMatch: "No matching formulas",
-    guideTitle: "How to Paste Native Equations into Word / WPS / MathType",
+    copyWordDone: "Copied!",
+    copyOmmlShort: "OMML",
+    tidyBtn: "Tidy",
+    tidyDone: "Cleaned LaTeX spacing & operators",
+    lintOk: "Valid syntax",
+    syntaxWarn: "Syntax hint",
     ready: "Ready",
     loading: "Loading",
     offline: "Offline",
     needsModel: "Model Needed",
+    modelSetupTitle: "First-run setup: download local ONNX model weights",
+    modelSetupDesc: "Weights save locally with resumable download for 100% offline use:",
+    dlMirror: "China Mirror (hf-mirror)",
+    dlOfficial: "HF Official",
+    dlDone: "Model downloaded and loaded — ready",
+    captureStarted: "Select a formula region — auto-copies for Word",
+    watchStarted: "Watcher ON — snip then Ctrl+V straight into Word",
+    watchStopped: "Clipboard watcher stopped",
+    watchSynced: "Synced new screenshot & copied for Word",
+    vlmSaved: "VLM settings saved",
+    vlmNotConfigured: "Configure VLM Base URL and Model ID first",
+    modelSwitched: "Switched recognition model",
     copiedWord: "Copied Word MathML — press Ctrl+V in Word",
     copiedOmml: "Copied Word Rich OMML equation",
     copiedFallback: "Non-HTTPS origin: fell back to MathML copy",
     copiedText: "Copied to clipboard",
     copiedAllLatex: "Copied all history LaTeX",
     exportedDocx: "Exported .docx document",
-    modelSetupTitle: "First-run setup: download local ONNX model weights",
-    modelSetupDesc: "Weights are saved locally with resumable download for 100% offline use:",
-    dlMirror: "China Mirror (hf-mirror)",
-    dlOfficial: "Hugging Face Official",
-    dlDone: "Model downloaded and loaded — ready",
+    clearedUnpinned: "Cleared unpinned items (kept favorites)",
+    clearedAll: "Cleared all history",
+    guideTitle: "How to Paste Native Equations into Word / WPS / MathType",
     globalDropHint: "Release to recognize formula image",
     cmdPlaceholder: "Search commands, engines, or history...",
     cmdNav: "Select",
@@ -183,9 +174,8 @@ const I18N = {
     cmdEmpty: "No matching commands or formulas",
     cmdGroupActions: "Quick Actions",
     cmdGroupEngines: "Switch Engine",
-    cmdGroupHistory: "History (Enter to load & copy Word)",
-    langSwitchLabel: "中文",
-    pinnedLabel: "Pinned",
+    cmdGroupHistory: "Library (Enter to load & copy Word)",
+    langBtnText: "中",
   },
 };
 
@@ -221,14 +211,17 @@ const state = {
   compareVisible: false,
   previewZoom: 1.0,
   currentLatex: "",
+  activeHistoryTs: null,
   cropRect: null,
   history: [],
   historyFilter: "",
+  libTab: "all",
+  sidebarCollapsed: false,
+  viewMode: "split",
   scanTimerId: null,
   scanStartMs: 0,
   cmdItems: [],
   cmdSelected: 0,
-  lastServerStatus: null,
 };
 
 function t(key) {
@@ -244,12 +237,51 @@ function toast(msg, kind = "ok") {
   setTimeout(() => {
     el.classList.add("out");
     setTimeout(() => el.remove(), 220);
-  }, 2700);
+  }, 2600);
 }
 
-/* ==================== Modal & Popover Helpers ==================== */
+/* ==================== Stage, Sidebar, View Mode & Popover Helpers ==================== */
+function setStageActive(active) {
+  $("emptyStage").classList.toggle("hidden", active);
+  $("activeStage").classList.toggle("hidden", !active);
+}
+
+function applySidebarState() {
+  $("studioShell").classList.toggle("sidebar-collapsed", state.sidebarCollapsed);
+  $("sidebarExpandBtn").classList.toggle("hidden", !state.sidebarCollapsed);
+  requestAnimationFrame(positionEngineThumb);
+}
+
+function toggleSidebar() {
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  applySidebarState();
+  savePrefs();
+}
+
+function applyViewMode() {
+  const isFocus = state.viewMode === "focus";
+  $("studioShell").classList.toggle("view-focus", isFocus);
+  $("viewModeSplit").classList.toggle("active", !isFocus);
+  $("viewModeFocus").classList.toggle("active", isFocus);
+}
+
+function setViewMode(mode) {
+  state.viewMode = mode === "focus" ? "focus" : "split";
+  applyViewMode();
+  savePrefs();
+}
+
+function updateOptsDot() {
+  const active =
+    $("optEnhance").checked ||
+    ($("engineSelect").value === "texteller" && $("optBeams").checked) ||
+    $("optStyle").checked ||
+    $("optAutoWord").checked;
+  $("optsActiveDot").classList.toggle("hidden", !active);
+}
+
 function openModal(id) {
-  closeMoreMenu();
+  closeOptsMenu();
   const el = $(id);
   if (!el) return;
   el.classList.add("open");
@@ -265,27 +297,27 @@ function closeModal(id) {
 
 function closeAllModals() {
   ["cmdModal", "guideModal", "modelsModal", "vlmModal"].forEach(closeModal);
-  closeMoreMenu();
+  closeOptsMenu();
 }
 
 function isModalOpen(id) {
   return !!$(id)?.classList.contains("open");
 }
 
-function toggleMoreMenu() {
-  const menu = $("moreMenu");
+function toggleOptsMenu() {
+  const menu = $("optsMenu");
   const open = !menu.classList.contains("open");
   menu.classList.toggle("open", open);
   menu.setAttribute("aria-hidden", open ? "false" : "true");
-  $("moreMenuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  $("optsMenuBtn").setAttribute("aria-expanded", open ? "true" : "false");
 }
 
-function closeMoreMenu() {
-  const menu = $("moreMenu");
+function closeOptsMenu() {
+  const menu = $("optsMenu");
   if (!menu) return;
   menu.classList.remove("open");
   menu.setAttribute("aria-hidden", "true");
-  $("moreMenuBtn")?.setAttribute("aria-expanded", "false");
+  $("optsMenuBtn")?.setAttribute("aria-expanded", "false");
 }
 
 /* ==================== Preferences, Theme & Language ==================== */
@@ -299,6 +331,8 @@ function loadPrefs() {
       state.engine = p.engine;
       state.hasSavedEngine = true;
     }
+    if (p.viewMode === "focus" || p.viewMode === "split") state.viewMode = p.viewMode;
+    if (typeof p.sidebarCollapsed === "boolean") state.sidebarCollapsed = p.sidebarCollapsed;
     state.vlmBaseUrl = p.vlmBaseUrl || "";
     state.vlmModel = p.vlmModel || "";
     state.vlmApiKey = p.vlmApiKey || "";
@@ -318,6 +352,8 @@ function savePrefs() {
       lang: state.lang,
       theme: state.theme,
       engine: state.engine,
+      viewMode: state.viewMode,
+      sidebarCollapsed: state.sidebarCollapsed,
       vlmBaseUrl: state.vlmBaseUrl,
       vlmModel: state.vlmModel,
       vlmApiKey: state.vlmApiKey,
@@ -347,6 +383,7 @@ function positionEngineThumb() {
 function updateEngineUI() {
   $("engineSelect").value = state.engine;
   $("optBeamsWrap").classList.toggle("hidden", state.engine !== "texteller");
+  updateOptsDot();
   requestAnimationFrame(positionEngineThumb);
 }
 
@@ -357,7 +394,7 @@ function applyTheme() {
 
 function applyLang() {
   document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
-  $("langLabel").textContent = t("langSwitchLabel");
+  $("langBtn").textContent = t("langBtnText");
   $("guideZh").classList.toggle("hidden", state.lang !== "zh");
   $("guideEn").classList.toggle("hidden", state.lang !== "en");
   document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -415,7 +452,6 @@ function lintLatex(tex) {
   const s = (tex || "").trim();
   if (!s) return [];
   const warns = [];
-
   let depth = 0;
   for (let i = 0; i < s.length; i++) {
     if (s[i] === "\\" && i + 1 < s.length) {
@@ -425,7 +461,7 @@ function lintLatex(tex) {
     if (s[i] === "{") depth++;
     else if (s[i] === "}") depth--;
     if (depth < 0) {
-      warns.push(state.lang === "zh" ? "多余右花括号 }" : "Extra closing }");
+      warns.push(state.lang === "zh" ? "多余右花括号 }" : "Extra }");
       break;
     }
   }
@@ -433,9 +469,7 @@ function lintLatex(tex) {
 
   const lefts = (s.match(/\\left(?![a-zA-Z])/g) || []).length;
   const rights = (s.match(/\\right(?![a-zA-Z])/g) || []).length;
-  if (lefts !== rights) {
-    warns.push(state.lang === "zh" ? "\\left / \\right 不匹配" : "Unmatched \\left/\\right");
-  }
+  if (lefts !== rights) warns.push(state.lang === "zh" ? "\\left/\\right 不匹配" : "Unmatched \\left/\\right");
 
   const stack = [];
   const envRe = /\\(begin|end)\s*\{([^}]+)\}/g;
@@ -450,9 +484,7 @@ function lintLatex(tex) {
       }
     }
   }
-  if (stack.length) {
-    warns.push(state.lang === "zh" ? `未闭合环境: ${stack[stack.length - 1]}` : `Unclosed ${stack[stack.length - 1]}`);
-  }
+  if (stack.length) warns.push(state.lang === "zh" ? `未闭合 ${stack[stack.length - 1]}` : `Unclosed ${stack[stack.length - 1]}`);
   return warns;
 }
 
@@ -497,15 +529,15 @@ function tidyClientLatex(tex) {
     .replace(/\{\s+/g, "{")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
-  s = s.replace(/__ECT_TXT_(\d+)__/g, (_, i) => saved[Number(i)]);
-  return s;
+  return s.replace(/__ECT_TXT_(\d+)__/g, (_, i) => saved[Number(i)]);
 }
 
 /* ==================== Preview Zoom & Compare ==================== */
 function applyPreviewZoom() {
   const z = Math.max(0.75, Math.min(1.8, state.previewZoom));
   state.previewZoom = Math.round(z * 100) / 100;
-  $("renderSvg").style.fontSize = `${(1.28 * state.previewZoom).toFixed(3)}em`;
+  const base = state.viewMode === "focus" ? 1.85 : 1.48;
+  $("renderSvg").style.fontSize = `${(base * state.previewZoom).toFixed(3)}em`;
   $("zoomLabel").textContent = `${Math.round(state.previewZoom * 100)}%`;
 }
 
@@ -656,14 +688,12 @@ async function loadModelsModal() {
     (data.models || []).forEach((m) => {
       const card = document.createElement("div");
       card.className = `model-card${m.active ? " active" : ""}`;
-      const badge = m.ready ? (m.active ? (state.lang === "zh" ? "使用中" : "Active") : (state.lang === "zh" ? "已就绪" : "Ready")) : `${state.lang === "zh" ? "未下载" : "Not installed"} (~${m.size_mb} MB)`;
-      card.innerHTML = `
-        <div>
-          <div class="model-card-title"></div>
-          <div class="model-card-desc"></div>
-        </div>
-        <div class="model-card-actions"></div>
-      `;
+      const badge = m.ready
+        ? m.active
+          ? state.lang === "zh" ? "使用中" : "Active"
+          : state.lang === "zh" ? "已就绪" : "Ready"
+        : `${state.lang === "zh" ? "未下载" : "Missing"} (~${m.size_mb} MB)`;
+      card.innerHTML = `<div><div class="model-card-title"></div><div class="model-card-desc"></div></div><div class="model-card-actions"></div>`;
       card.querySelector(".model-card-title").textContent = `${m.name} (${m.license})`;
       const desc = card.querySelector(".model-card-desc");
       desc.textContent = `${m.description} · `;
@@ -687,7 +717,7 @@ async function loadModelsModal() {
         const mBtn = document.createElement("button");
         mBtn.type = "button";
         mBtn.className = "btn btn-xs btn-primary";
-        mBtn.textContent = state.lang === "zh" ? "国内镜像下载" : "Mirror DL";
+        mBtn.textContent = state.lang === "zh" ? "镜像下载" : "Mirror";
         mBtn.onclick = () => {
           closeModal("modelsModal");
           startModelDownload(true, m.id);
@@ -695,7 +725,7 @@ async function loadModelsModal() {
         const oBtn = document.createElement("button");
         oBtn.type = "button";
         oBtn.className = "btn btn-xs btn-secondary";
-        oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF Official";
+        oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
         oBtn.onclick = () => {
           closeModal("modelsModal");
           startModelDownload(false, m.id);
@@ -713,7 +743,6 @@ async function pollHealth() {
   try {
     const res = await fetch("/api/health");
     const data = await res.json();
-    state.lastServerStatus = data;
     const dot = $("healthDot");
     const txt = $("healthText");
     if (data.status === "ok") {
@@ -726,12 +755,8 @@ async function pollHealth() {
       const prec = data.model?.encoder?.includes("int8") ? "INT8" : "FP32";
       const label = data.active_model === "pp_formulanet" ? "PP+" : "TT";
       txt.textContent = data.model ? `${t("ready")} · ${prec} ${prov}` : t("ready");
-      $("healthPill").title = data.model
-        ? `${label} · ${prec} · ${prov} (${state.lang === "zh" ? "点击管理模型" : "click to manage models"})`
-        : state.lang === "zh" ? "点击管理模型" : "Click to manage models";
-      if (state.engine === "vlm" || data.model_ready) {
-        $("modelBanner").classList.add("hidden");
-      }
+      $("healthPill").title = `${label} · ${prec} · ${prov}`;
+      if (state.engine === "vlm" || data.model_ready) $("modelBanner").classList.add("hidden");
     } else if (data.status === "needs_model") {
       dot.className = "dot";
       txt.textContent = t("needsModel");
@@ -821,13 +846,13 @@ async function renderFormula(latex, { animate = true } = {}) {
   }
 }
 
-/* ==================== History (Search, Pinning, Batch Copy) ==================== */
+/* ==================== Sidebar Formula Library (Search, Tabs, Pin) ==================== */
 async function makeThumbDataUrl(blob) {
   return await new Promise((resolve) => {
     const img = new Image();
     const url = URL.createObjectURL(blob);
     img.onload = () => {
-      const maxW = 180;
+      const maxW = 160;
       const scale = Math.min(1, maxW / img.width);
       const c = document.createElement("canvas");
       c.width = Math.max(1, Math.round(img.width * scale));
@@ -865,7 +890,9 @@ function saveHistory() {
 }
 
 function addHistoryItem(item) {
-  state.history.unshift({ ...item, pinned: !!item.pinned });
+  const rec = { ...item, pinned: !!item.pinned };
+  state.history.unshift(rec);
+  state.activeHistoryTs = rec.ts;
   if (state.history.length > 80) state.history.length = 80;
   saveHistory();
   renderHistory();
@@ -881,7 +908,10 @@ function engShortTag(eng) {
 function renderHistory() {
   const list = $("historyList");
   const total = state.history.length;
+  const pinnedTotal = state.history.filter((h) => h.pinned).length;
   $("historyCount").textContent = String(total);
+  $("pinnedCount").textContent = String(pinnedTotal);
+
   const has = total > 0;
   $("historyCopyAllBtn").disabled = !has;
   $("historyDocxBtn").disabled = !has;
@@ -896,7 +926,13 @@ function renderHistory() {
   const q = state.historyFilter.trim().toLowerCase();
   const entries = state.history
     .map((item, idx) => ({ item, idx }))
-    .filter(({ item }) => !q || (item.latex || "").toLowerCase().includes(q) || (item.engine || "").toLowerCase().includes(q));
+    .filter(({ item }) => {
+      if (state.libTab === "pinned" && !item.pinned) return false;
+      if (q && !(item.latex || "").toLowerCase().includes(q) && !(item.engine || "").toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
 
   entries.sort((a, b) => Number(!!b.item.pinned) - Number(!!a.item.pinned));
 
@@ -908,7 +944,8 @@ function renderHistory() {
   list.innerHTML = "";
   entries.forEach(({ item, idx }) => {
     const card = document.createElement("div");
-    card.className = `history-item${item.pinned ? " pinned" : ""}`;
+    const isActive = item.ts && item.ts === state.activeHistoryTs;
+    card.className = `history-item${item.pinned ? " pinned" : ""}${isActive ? " active" : ""}`;
     const ts = new Date(item.ts || Date.now()).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     const eTag = engShortTag(item.engine);
     const metaExtra = typeof item.conf === "number" ? ` · ${(item.conf * 100).toFixed(0)}%` : "";
@@ -921,41 +958,47 @@ function renderHistory() {
       <div class="history-foot">
         <span class="history-meta">${eTag ? `<span class="history-eng">${eTag}</span>` : ""}<span>${ts}${metaExtra}</span></span>
         <div class="history-btns">
-          <button type="button" class="pin-btn${item.pinned ? " active" : ""}" data-act="pin" title="${state.lang === "zh" ? "置顶收藏" : "Pin"}">
-            <svg viewBox="0 0 24 24" width="13.5" height="13.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <button type="button" class="lib-act pin-btn${item.pinned ? " active" : ""}" data-act="pin" title="${state.lang === "zh" ? "收藏置顶" : "Pin"}">
+            <svg viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
           </button>
-          <button type="button" class="btn btn-xs btn-primary" data-act="word">Word</button>
-          <button type="button" class="btn btn-xs btn-secondary" data-act="latex">TeX</button>
-          <button type="button" class="btn btn-xs btn-ghost" data-act="load" title="${state.lang === "zh" ? "载入到编辑器" : "Load"}">↗</button>
-          <button type="button" class="btn btn-xs btn-ghost" data-act="del" title="${state.lang === "zh" ? "删除" : "Delete"}">×</button>
+          <button type="button" class="lib-act lib-act-word" data-act="word">Word</button>
+          <button type="button" class="lib-act" data-act="del" title="${state.lang === "zh" ? "删除" : "Delete"}">×</button>
         </div>
       </div>`;
     card.querySelector(".history-code").textContent = item.latex;
-    card.querySelector('[data-act="pin"]').onclick = () => {
+    card.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-act]")) return;
+      state.activeHistoryTs = item.ts;
+      setStageActive(true);
+      $("latexInput").value = item.latex;
+      if (item.thumb) {
+        $("previewImg").src = item.thumb;
+        $("compareImg").src = item.thumb;
+      }
+      await renderFormula(item.latex, { animate: true });
+      renderHistory();
+    });
+    card.querySelector('[data-act="pin"]').onclick = (e) => {
+      e.stopPropagation();
       state.history[idx].pinned = !state.history[idx].pinned;
       saveHistory();
       renderHistory();
     };
-    card.querySelector('[data-act="word"]').onclick = async () => {
+    card.querySelector('[data-act="word"]').onclick = async (e) => {
+      e.stopPropagation();
       try {
         await copyForWordMathML(item.latex);
         toast(t("copiedWord"));
-      } catch (e) {
-        toast(String(e.message || e), "err");
+      } catch (err) {
+        toast(String(err.message || err), "err");
       }
     };
-    card.querySelector('[data-act="latex"]').onclick = async () => {
-      await copyPlainText(item.latex);
-      toast(t("copiedText"));
-    };
-    card.querySelector('[data-act="load"]').onclick = async () => {
-      $("latexInput").value = item.latex;
-      await renderFormula(item.latex);
-    };
-    card.querySelector('[data-act="del"]').onclick = () => {
-      state.history.splice(idx, 1);
+    card.querySelector('[data-act="del"]').onclick = (e) => {
+      e.stopPropagation();
+      const removed = state.history.splice(idx, 1)[0];
+      if (removed?.ts === state.activeHistoryTs) state.activeHistoryTs = null;
       saveHistory();
       renderHistory();
     };
@@ -966,34 +1009,18 @@ function renderHistory() {
 /* ==================== Recognition & Metrics ==================== */
 function applyMetrics(data) {
   const engNames = { pp_formulanet: "PP-FormulaNet+ L", texteller: "TexTeller", vlm: "VLM" };
-  if (data.engine) {
-    $("metricEngine").textContent = engNames[data.engine] || data.engine;
-    $("metricEngine").classList.remove("hidden");
-  } else {
-    $("metricEngine").classList.add("hidden");
-  }
-  if (typeof data.confidence === "number") {
-    $("metricConf").textContent = `${(data.confidence * 100).toFixed(1)}%`;
-    $("metricConf").classList.remove("hidden");
-  } else {
-    $("metricConf").classList.add("hidden");
-  }
-  if (typeof data.elapsed_ms === "number") {
-    $("metricTime").textContent = `${Math.round(data.elapsed_ms)} ms`;
-    $("metricTime").classList.remove("hidden");
-  }
-  if (typeof data.tokens === "number") {
-    $("metricTokens").textContent = `${data.tokens} tok`;
-    $("metricTokens").classList.remove("hidden");
-  }
+  $("metricEngine").textContent = engNames[data.engine] || data.engine || "";
+  $("metricEngine").classList.toggle("hidden", !data.engine);
+  $("metricTime").textContent = typeof data.elapsed_ms === "number" ? `${Math.round(data.elapsed_ms)} ms` : "";
+  $("metricTime").classList.toggle("hidden", typeof data.elapsed_ms !== "number");
+  $("metricTokens").textContent = typeof data.tokens === "number" ? `${data.tokens} tok` : "";
+  $("metricTokens").classList.toggle("hidden", typeof data.tokens !== "number");
+  $("metricConf").textContent = typeof data.confidence === "number" ? `${(data.confidence * 100).toFixed(1)}%` : "";
+  $("metricConf").classList.toggle("hidden", typeof data.confidence !== "number");
   const warns = Array.isArray(data.warnings) ? data.warnings : [];
-  if (warns.length) {
-    $("metricWarn").textContent = t("syntaxWarn");
-    $("metricWarn").title = warns.join("; ");
-    $("metricWarn").classList.remove("hidden");
-  } else {
-    $("metricWarn").classList.add("hidden");
-  }
+  $("metricWarn").textContent = warns.length ? t("syntaxWarn") : "";
+  $("metricWarn").title = warns.join("; ");
+  $("metricWarn").classList.toggle("hidden", !warns.length);
 }
 
 async function recognizeBlob(blob, { autoCopy = true } = {}) {
@@ -1049,12 +1076,11 @@ async function recognizeBlob(blob, { autoCopy = true } = {}) {
 function showPreviewBlob(blob) {
   state.currentBlob = blob;
   clearCrop();
+  setStageActive(true);
   const url = URL.createObjectURL(blob);
   const img = $("previewImg");
   img.onload = () => URL.revokeObjectURL(url);
   img.src = url;
-  $("dropEmpty").classList.add("hidden");
-  $("previewStage").classList.remove("hidden");
   updateCompareImage(blob);
 }
 
@@ -1207,7 +1233,10 @@ async function handleWatchLatest(latest) {
     return;
   }
   if (latest.image_b64) {
-    const bin = atob(latest.image_b64);
+    const s = String(latest.image_b64);
+    const comma = s.indexOf(",");
+    const rawB64 = comma >= 0 ? s.slice(comma + 1) : s;
+    const bin = atob(rawB64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const blob = new Blob([bytes], { type: "image/png" });
@@ -1215,6 +1244,7 @@ async function handleWatchLatest(latest) {
     const thumb = await makeThumbDataUrl(blob);
     addHistoryItem({ latex: latest.latex, conf: latest.confidence, engine: latest.engine, thumb, ts: Date.now(), pinned: false });
   }
+  setStageActive(true);
   $("latexInput").value = latest.latex || "";
   applyMetrics(latest);
   await renderFormula(latest.latex || "", { animate: true });
@@ -1305,148 +1335,39 @@ async function initServerCapabilities() {
     if (!res.ok) return;
     const info = await res.json();
     if (!info.capture_supported) $("captureBtn").classList.add("hidden");
-    if (!info.clipboard_supported) {
-      $("watchToggleBtn").classList.add("hidden");
-    } else {
-      pollWatchStatus();
-    }
+    if (!info.clipboard_supported) $("watchToggleBtn").classList.add("hidden");
+    else pollWatchStatus();
   } catch {
     // ignore
   }
 }
 
-/* ==================== Spotlight Command Palette (Ctrl+K / ⌘K) ==================== */
+/* ==================== Spotlight Command Palette ==================== */
 function buildCommandList(query) {
   const q = (query || "").trim().toLowerCase();
   const zh = state.lang === "zh";
   const actions = [
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "复制到 Word 原生公式 (MathML)" : "Copy for Word (MathML)",
-      keys: "word copy mathml 复制",
-      kbd: "⌃⇧C",
-      run: () => $("copyWordBtn").click(),
-      enabled: !!state.currentLatex,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "截图识别并自动复制到 Word" : "Snip Screen → Word",
-      keys: "capture snip screenshot 截图",
-      kbd: "Alt+Shift+S",
-      run: () => triggerCapture(),
-      enabled: !$("captureBtn").classList.contains("hidden"),
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: state.watchEnabled ? (zh ? "关闭后台截图监听" : "Stop Clipboard Watcher") : (zh ? "开启后台截图监听（自动进 Word）" : "Start Clipboard Watcher"),
-      keys: "watch clipboard 监听 自动",
-      run: () => toggleWatch(),
-      enabled: !$("watchToggleBtn").classList.contains("hidden"),
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "复制纯 LaTeX 源码" : "Copy Raw LaTeX",
-      keys: "latex tex copy 复制",
-      run: () => document.querySelector('[data-copy="latex"]')?.click(),
-      enabled: !!state.currentLatex,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "导出当前公式为 .docx" : "Export Current as .docx",
-      keys: "docx word export 导出",
-      run: () => $("exportDocxBtn").click(),
-      enabled: !!state.currentLatex,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "清理 LaTeX 多余空格" : "Tidy LaTeX Spacing",
-      keys: "tidy format clean 清理 排版",
-      run: () => $("tidyBtn").click(),
-      enabled: !!$("latexInput").value.trim(),
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "切换原图对比" : "Toggle Original Image Compare",
-      keys: "compare original 对比 原图",
-      run: () => $("compareToggleBtn").click(),
-      enabled: !!state.currentLatex,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "切换图像增强 (模糊/深色图)" : "Toggle Image Enhancement",
-      keys: "enhance blur dark 增强",
-      run: () => {
-        $("optEnhance").checked = !$("optEnhance").checked;
-        savePrefs();
-      },
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "切换深色 / 浅色主题" : "Toggle Dark / Light Theme",
-      keys: "theme dark light 主题 深色 浅色",
-      run: () => $("themeBtn").click(),
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "切换界面语言 (中文 / English)" : "Switch Language (中文 / English)",
-      keys: "language lang english chinese 语言",
-      run: () => $("langBtn").click(),
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "打开本地模型管理" : "Open Models Manager",
-      keys: "models download onnx 模型 下载",
-      run: () => {
-        openModal("modelsModal");
-        loadModelsModal();
-      },
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "打开 VLM 大模型设置" : "Open VLM API Settings",
-      keys: "vlm ollama qwen api 大模型",
-      run: () => openVlmModal(),
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupActions"),
-      title: zh ? "查看 Word 粘贴说明" : "Open Word Paste Guide",
-      keys: "guide help word 说明",
-      run: () => openModal("guideModal"),
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupEngines"),
-      title: "PP-FormulaNet+ L (768px)",
-      keys: "engine pp formulanet 印刷 引擎",
-      kbd: state.engine === "pp_formulanet" ? (zh ? "当前" : "Active") : "",
-      run: () => switchEngine("pp_formulanet"),
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupEngines"),
-      title: "TexTeller (Handwritten / Beam)",
-      keys: "engine texteller handwritten 手写 引擎",
-      kbd: state.engine === "texteller" ? (zh ? "当前" : "Active") : "",
-      run: () => switchEngine("texteller"),
-      enabled: true,
-    },
-    {
-      group: t("cmdGroupEngines"),
-      title: "Vision LLM (VLM API)",
-      keys: "engine vlm ollama qwen 视觉 大模型",
-      kbd: state.engine === "vlm" ? (zh ? "当前" : "Active") : "",
-      run: () => switchEngine("vlm"),
-      enabled: true,
-    },
+    { group: t("cmdGroupActions"), title: zh ? "复制到 Word 原生公式 (MathML)" : "Copy for Word (MathML)", keys: "word copy mathml 复制", kbd: "⌃⇧C", run: () => $("copyWordBtn").click(), enabled: !!state.currentLatex },
+    { group: t("cmdGroupActions"), title: zh ? "截图识别并自动复制到 Word" : "Snip Screen → Word", keys: "capture snip screenshot 截图", kbd: "Alt+Shift+S", run: () => triggerCapture(), enabled: !$("captureBtn").classList.contains("hidden") },
+    { group: t("cmdGroupActions"), title: state.watchEnabled ? (zh ? "关闭后台截图监听" : "Stop Watcher") : (zh ? "开启后台截图监听" : "Start Watcher"), keys: "watch clipboard 监听 自动", run: () => toggleWatch(), enabled: !$("watchToggleBtn").classList.contains("hidden") },
+    { group: t("cmdGroupActions"), title: zh ? "切换侧边栏显示 / 隐藏" : "Toggle Sidebar", keys: "sidebar library 侧栏 历史", kbd: "Ctrl+B", run: () => toggleSidebar(), enabled: true },
+    { group: t("cmdGroupActions"), title: state.viewMode === "focus" ? (zh ? "切换到对照视图" : "Switch to Split View") : (zh ? "切换到专注视图" : "Switch to Focus View"), keys: "view focus split 对照 专注", kbd: "Ctrl+/", run: () => setViewMode(state.viewMode === "focus" ? "split" : "focus"), enabled: true },
+    { group: t("cmdGroupActions"), title: zh ? "复制纯 LaTeX 源码" : "Copy Raw LaTeX", keys: "latex tex copy 复制", run: () => document.querySelector('[data-copy="latex"]')?.click(), enabled: !!state.currentLatex },
+    { group: t("cmdGroupActions"), title: zh ? "导出当前公式为 .docx" : "Export Current as .docx", keys: "docx word export 导出", run: () => $("exportDocxBtn").click(), enabled: !!state.currentLatex },
+    { group: t("cmdGroupActions"), title: zh ? "清理 LaTeX 多余空格" : "Tidy LaTeX Spacing", keys: "tidy format clean 清理 排版", run: () => $("tidyBtn").click(), enabled: !!$("latexInput").value.trim() },
+    { group: t("cmdGroupActions"), title: zh ? "切换原图对比" : "Toggle Source Compare", keys: "compare original 对比 原图", run: () => $("compareToggleBtn").click(), enabled: !!state.currentLatex },
+    { group: t("cmdGroupActions"), title: zh ? "切换图像增强 (模糊/深色图)" : "Toggle Image Enhancement", keys: "enhance blur dark 增强", run: () => { $("optEnhance").checked = !$("optEnhance").checked; updateOptsDot(); savePrefs(); }, enabled: true },
+    { group: t("cmdGroupActions"), title: zh ? "切换深色 / 浅色主题" : "Toggle Dark / Light Theme", keys: "theme dark light 主题 深色 浅色", run: () => $("themeBtn").click(), enabled: true },
+    { group: t("cmdGroupActions"), title: zh ? "切换界面语言 (中文 / English)" : "Switch Language", keys: "language lang english chinese 语言", run: () => $("langBtn").click(), enabled: true },
+    { group: t("cmdGroupActions"), title: zh ? "打开本地模型管理" : "Open Models Manager", keys: "models download onnx 模型", run: () => { openModal("modelsModal"); loadModelsModal(); }, enabled: true },
+    { group: t("cmdGroupActions"), title: zh ? "打开 VLM 大模型设置" : "Open VLM Settings", keys: "vlm ollama qwen api 大模型", run: () => openVlmModal(), enabled: true },
+    { group: t("cmdGroupActions"), title: zh ? "查看 Word 粘贴说明" : "Open Word Paste Guide", keys: "guide help word 说明", run: () => openModal("guideModal"), enabled: true },
+    { group: t("cmdGroupEngines"), title: "PP-FormulaNet+ L (768px)", keys: "engine pp formulanet 印刷", kbd: state.engine === "pp_formulanet" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("pp_formulanet"), enabled: true },
+    { group: t("cmdGroupEngines"), title: "TexTeller (Handwritten / Beam)", keys: "engine texteller handwritten 手写", kbd: state.engine === "texteller" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("texteller"), enabled: true },
+    { group: t("cmdGroupEngines"), title: "Vision LLM (VLM API)", keys: "engine vlm ollama qwen 视觉", kbd: state.engine === "vlm" ? (zh ? "当前" : "Active") : "", run: () => switchEngine("vlm"), enabled: true },
   ];
 
   const matchedActions = actions.filter((a) => a.enabled && (!q || `${a.title} ${a.keys}`.toLowerCase().includes(q)));
-
   const matchedHistory = state.history
     .filter((h) => !q || (h.latex || "").toLowerCase().includes(q))
     .slice(0, q ? 8 : 4)
@@ -1456,8 +1377,11 @@ function buildCommandList(query) {
       sub: h.pinned ? `★ ${engShortTag(h.engine)}` : engShortTag(h.engine),
       isMono: true,
       run: async () => {
+        state.activeHistoryTs = h.ts;
+        setStageActive(true);
         $("latexInput").value = h.latex;
         await renderFormula(h.latex, { animate: true });
+        renderHistory();
         try {
           await copyForWordMathML(h.latex);
           flashCopied($("copyWordBtn"));
@@ -1467,7 +1391,6 @@ function buildCommandList(query) {
         }
       },
     }));
-
   return [...matchedActions, ...matchedHistory];
 }
 
@@ -1476,7 +1399,6 @@ function renderCommandList() {
   const items = buildCommandList($("cmdInput").value);
   state.cmdItems = items;
   if (state.cmdSelected >= items.length) state.cmdSelected = Math.max(0, items.length - 1);
-
   if (!items.length) {
     wrap.innerHTML = `<div class="cmd-empty">${t("cmdEmpty")}</div>`;
     return;
@@ -1502,14 +1424,12 @@ function renderCommandList() {
     title.textContent = it.title;
     left.appendChild(title);
     btn.appendChild(left);
-
     if (it.kbd || it.sub) {
       const right = document.createElement(it.kbd ? "kbd" : "span");
       if (!it.kbd) right.className = "cmd-item-sub";
       right.textContent = it.kbd || it.sub;
       btn.appendChild(right);
     }
-
     btn.addEventListener("mouseenter", () => {
       state.cmdSelected = idx;
       wrap.querySelectorAll(".cmd-item").forEach((el, i) => el.classList.toggle("selected", i === idx));
@@ -1543,7 +1463,6 @@ function insertSmartSnippet(rawSnip) {
   const marker = rawSnip.indexOf("|");
   let insertText = rawSnip;
   let caretPos = start + rawSnip.length;
-
   if (marker !== -1) {
     insertText = rawSnip.slice(0, marker) + selected + rawSnip.slice(marker + 1);
     caretPos = start + marker + selected.length;
@@ -1554,22 +1473,22 @@ function insertSmartSnippet(rawSnip) {
   renderFormula(ta.value, { animate: false });
 }
 
-/* ==================== Wire All Events ==================== */
+/* ==================== Wire Events ==================== */
 function wireEvents() {
   const dz = $("dropzone");
   const fi = $("fileInput");
 
-  $("dropEmpty").addEventListener("click", () => fi.click());
+  dz.addEventListener("click", (e) => {
+    if (!e.target.closest("#pickFileHeroBtn")) fi.click();
+  });
+  $("pickFileHeroBtn").addEventListener("click", () => fi.click());
   $("pickOtherBtn").addEventListener("click", () => fi.click());
   fi.addEventListener("change", (e) => {
     if (e.target.files?.length) handleFiles(e.target.files);
     fi.value = "";
   });
 
-  dz.addEventListener("dragover", (e) => {
-    e.preventDefault();
-    dz.classList.add("dragover");
-  });
+  dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("dragover"); });
   dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
   dz.addEventListener("drop", (e) => {
     e.preventDefault();
@@ -1577,7 +1496,7 @@ function wireEvents() {
     if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
   });
 
-  // Global drag halo across viewport
+  // Global viewport drag halo (works in BOTH empty & active states)
   let dragDepth = 0;
   window.addEventListener("dragenter", (e) => {
     if (Array.from(e.dataTransfer?.types || []).includes("Files")) {
@@ -1625,86 +1544,71 @@ function wireEvents() {
     handleFiles([new File([blob], "sample.png", { type: blob.type || "image/png" })]);
   });
 
-  // Cropper buttons
+  // Sidebar collapse & view modes
+  $("sidebarToggleBtn").addEventListener("click", toggleSidebar);
+  $("sidebarExpandBtn").addEventListener("click", toggleSidebar);
+  $("viewModeSplit").addEventListener("click", () => setViewMode("split"));
+  $("viewModeFocus").addEventListener("click", () => setViewMode("focus"));
+
+  // Sidebar Library Tabs
+  document.querySelectorAll("[data-lib-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.libTab = btn.getAttribute("data-lib-tab") || "all";
+      document.querySelectorAll("[data-lib-tab]").forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      renderHistory();
+    });
+  });
+
+  // Cropper actions
   $("applyCropBtn").addEventListener("click", async () => {
     if (!state.currentBlob) return;
     const cropped = await getCroppedBlob();
     setScanning(true);
-    try {
-      await recognizeBlob(cropped);
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    } finally {
-      setScanning(false);
-    }
+    try { await recognizeBlob(cropped); } catch (e) { toast(String(e.message || e), "err"); } finally { setScanning(false); }
   });
   $("resetCropBtn").addEventListener("click", clearCrop);
   $("reRecognizeBtn").addEventListener("click", async () => {
     if (!state.currentBlob) return;
     const blob = state.cropRect ? await getCroppedBlob() : state.currentBlob;
     setScanning(true);
-    try {
-      await recognizeBlob(blob);
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    } finally {
-      setScanning(false);
-    }
+    try { await recognizeBlob(blob); } catch (e) { toast(String(e.message || e), "err"); } finally { setScanning(false); }
   });
 
   // Preview Zoom & Compare
-  $("zoomOutBtn").addEventListener("click", () => {
-    state.previewZoom -= 0.15;
-    applyPreviewZoom();
-  });
-  $("zoomInBtn").addEventListener("click", () => {
-    state.previewZoom += 0.15;
-    applyPreviewZoom();
-  });
-  $("zoomResetBtn").addEventListener("click", () => {
-    state.previewZoom = 1.0;
-    applyPreviewZoom();
-  });
-  $("compareToggleBtn").addEventListener("click", () => {
-    state.compareVisible = !state.compareVisible;
-    applyCompareVisibility();
-  });
+  $("zoomOutBtn").addEventListener("click", () => { state.previewZoom -= 0.15; applyPreviewZoom(); });
+  $("zoomInBtn").addEventListener("click", () => { state.previewZoom += 0.15; applyPreviewZoom(); });
+  $("zoomResetBtn").addEventListener("click", () => { state.previewZoom = 1.0; applyPreviewZoom(); });
+  $("compareToggleBtn").addEventListener("click", () => { state.compareVisible = !state.compareVisible; applyCompareVisibility(); });
 
-  // Word Copy buttons
+  // Floating Action Dock Copy Buttons
   $("copyWordBtn").addEventListener("click", async () => {
     if (!state.currentLatex) return;
     try {
       await copyForWordMathML(state.currentLatex);
       flashCopied($("copyWordBtn"));
       toast(t("copiedWord"));
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    }
+    } catch (e) { toast(String(e.message || e), "err"); }
   });
-
   $("copyOmmlHtmlBtn").addEventListener("click", async () => {
     if (!state.currentLatex) return;
     try {
       const res = await copyForWordOmmlHtml(state.currentLatex);
-      flashCopied($("copyOmmlHtmlBtn"));
+      flashCopied($("copyOmmlHtmlBtn"), 1200);
       toast(res.mode === "omml-html" ? t("copiedOmml") : t("copiedFallback"));
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    }
+    } catch (e) { toast(String(e.message || e), "err"); }
   });
-
   $("exportDocxBtn").addEventListener("click", async () => {
     if (!state.currentLatex) return;
     try {
       await waitForMathJax();
-      const omml = latexToOmml(state.currentLatex, true);
-      downloadDocx([{ latex: state.currentLatex, omml }], "formula.docx");
+      downloadDocx([{ latex: state.currentLatex, omml: latexToOmml(state.currentLatex, true) }], "formula.docx");
       toast(t("exportedDocx"));
-    } catch (e) {
-      toast(String(e.message || e), "err");
-    }
+    } catch (e) { toast(String(e.message || e), "err"); }
   });
-
   document.querySelectorAll("[data-copy]").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const tex = state.currentLatex;
@@ -1722,7 +1626,6 @@ function wireEvents() {
       toast(t("copiedText"));
     });
   });
-
   $("copySvgBtn").addEventListener("click", async () => {
     const svg = $("renderSvg").querySelector("svg");
     if (!svg) return;
@@ -1730,7 +1633,6 @@ function wireEvents() {
     flashCopied($("copySvgBtn"), 1200);
     toast(t("copiedText"));
   });
-
   $("downloadPngBtn").addEventListener("click", async () => {
     const svg = $("renderSvg").querySelector("svg");
     if (!svg) return;
@@ -1745,13 +1647,12 @@ function wireEvents() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 
-  // Live LaTeX edit & Tidy
+  // Live LaTeX Editor
   let editTimer = null;
   $("latexInput").addEventListener("input", () => {
     clearTimeout(editTimer);
     editTimer = setTimeout(() => renderFormula($("latexInput").value, { animate: false }), 120);
   });
-
   $("tidyBtn").addEventListener("click", () => {
     const ta = $("latexInput");
     const cleaned = tidyClientLatex(ta.value);
@@ -1761,7 +1662,6 @@ function wireEvents() {
     }
     toast(t("tidyDone"), "info");
   });
-
   $("snippetBar").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-snip]");
     if (!btn) return;
@@ -1769,32 +1669,21 @@ function wireEvents() {
   });
 
   // History actions
-  $("historySearch").addEventListener("input", (e) => {
-    state.historyFilter = e.target.value || "";
-    renderHistory();
-  });
-
+  $("historySearch").addEventListener("input", (e) => { state.historyFilter = e.target.value || ""; renderHistory(); });
   $("historyCopyAllBtn").addEventListener("click", async () => {
     if (!state.history.length) return;
-    const allTex = state.history.map((h) => `$$\n${h.latex}\n$$`).join("\n\n");
-    await copyPlainText(allTex);
+    await copyPlainText(state.history.map((h) => `$$\n${h.latex}\n$$`).join("\n\n"));
     toast(t("copiedAllLatex"));
   });
-
   $("historyDocxBtn").addEventListener("click", async () => {
     if (!state.history.length) return;
     await waitForMathJax();
     const items = state.history.map((h) => {
-      try {
-        return { latex: h.latex, omml: latexToOmml(h.latex, true) };
-      } catch {
-        return { latex: h.latex };
-      }
+      try { return { latex: h.latex, omml: latexToOmml(h.latex, true) }; } catch { return { latex: h.latex }; }
     });
     downloadDocx(items, "easycopytex-formulas.docx");
     toast(t("exportedDocx"));
   });
-
   $("historyMdBtn").addEventListener("click", () => {
     if (!state.history.length) return;
     const md = state.history.map((h) => `$$\n${h.latex}\n$$`).join("\n\n");
@@ -1808,7 +1697,6 @@ function wireEvents() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
-
   $("clearHistoryBtn").addEventListener("click", () => {
     const hasUnpinned = state.history.some((h) => !h.pinned);
     if (hasUnpinned) {
@@ -1818,58 +1706,35 @@ function wireEvents() {
       state.history = [];
       toast(t("clearedAll"), "info");
     }
+    if (!state.history.some((h) => h.ts === state.activeHistoryTs)) state.activeHistoryTs = null;
     saveHistory();
     renderHistory();
   });
 
-  // Model download buttons
+  // Model Download, Switcher, Popovers & Modals
   $("dlMirrorBtn").addEventListener("click", () => startModelDownload(true));
   $("dlOfficialBtn").addEventListener("click", () => startModelDownload(false));
-
-  // Sliding segmented engine switcher + fallback select
   $("engineSegmented").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-engine]");
-    if (!btn) return;
-    switchEngine(btn.getAttribute("data-engine"));
+    if (btn) switchEngine(btn.getAttribute("data-engine"));
   });
   $("engineSelect").addEventListener("change", (e) => switchEngine(e.target.value));
   $("vlmQuickBtn").addEventListener("click", openVlmModal);
-  $("healthPill").addEventListener("click", () => {
-    openModal("modelsModal");
-    loadModelsModal();
-  });
-
-  // Popover Menu
-  $("moreMenuBtn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    toggleMoreMenu();
-  });
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".menu-wrap")) closeMoreMenu();
-  });
-
-  $("modelsBtn").addEventListener("click", () => {
-    openModal("modelsModal");
-    loadModelsModal();
-  });
+  $("healthPill").addEventListener("click", () => { openModal("modelsModal"); loadModelsModal(); });
+  $("modelsBtn").addEventListener("click", () => { openModal("modelsModal"); loadModelsModal(); });
   $("closeModelsBtn").addEventListener("click", () => closeModal("modelsModal"));
-  $("modelsModal").addEventListener("click", (e) => {
-    if (e.target === $("modelsModal")) closeModal("modelsModal");
-  });
+  $("modelsModal").addEventListener("click", (e) => { if (e.target === $("modelsModal")) closeModal("modelsModal"); });
+
+  $("optsMenuBtn").addEventListener("click", (e) => { e.stopPropagation(); toggleOptsMenu(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".menu-wrap")) closeOptsMenu(); });
 
   $("vlmBtn").addEventListener("click", openVlmModal);
   $("closeVlmBtn").addEventListener("click", () => closeModal("vlmModal"));
-  $("vlmModal").addEventListener("click", (e) => {
-    if (e.target === $("vlmModal")) closeModal("vlmModal");
-  });
+  $("vlmModal").addEventListener("click", (e) => { if (e.target === $("vlmModal")) closeModal("vlmModal"); });
   $("vlmPresets").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-preset]");
-    if (!btn) return;
-    const p = VLM_PRESETS[btn.getAttribute("data-preset")];
-    if (p) {
-      $("vlmBaseUrl").value = p.baseUrl;
-      $("vlmModel").value = p.model;
-    }
+    const p = btn ? VLM_PRESETS[btn.getAttribute("data-preset")] : null;
+    if (p) { $("vlmBaseUrl").value = p.baseUrl; $("vlmModel").value = p.model; }
   });
   $("saveVlmBtn").addEventListener("click", () => {
     state.vlmBaseUrl = $("vlmBaseUrl").value.trim();
@@ -1885,32 +1750,19 @@ function wireEvents() {
 
   $("guideBtn").addEventListener("click", () => openModal("guideModal"));
   $("closeGuideBtn").addEventListener("click", () => closeModal("guideModal"));
-  $("guideModal").addEventListener("click", (e) => {
-    if (e.target === $("guideModal")) closeModal("guideModal");
-  });
+  $("guideModal").addEventListener("click", (e) => { if (e.target === $("guideModal")) closeModal("guideModal"); });
 
   // Command Palette
   $("cmdPaletteBtn").addEventListener("click", openCommandPalette);
-  $("cmdModal").addEventListener("click", (e) => {
-    if (e.target === $("cmdModal")) closeModal("cmdModal");
-  });
-  $("cmdInput").addEventListener("input", () => {
-    state.cmdSelected = 0;
-    renderCommandList();
-  });
+  $("cmdModal").addEventListener("click", (e) => { if (e.target === $("cmdModal")) closeModal("cmdModal"); });
+  $("cmdInput").addEventListener("input", () => { state.cmdSelected = 0; renderCommandList(); });
   $("cmdInput").addEventListener("keydown", (e) => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      if (state.cmdItems.length) {
-        state.cmdSelected = (state.cmdSelected + 1) % state.cmdItems.length;
-        renderCommandList();
-      }
+      if (state.cmdItems.length) { state.cmdSelected = (state.cmdSelected + 1) % state.cmdItems.length; renderCommandList(); }
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      if (state.cmdItems.length) {
-        state.cmdSelected = (state.cmdSelected - 1 + state.cmdItems.length) % state.cmdItems.length;
-        renderCommandList();
-      }
+      if (state.cmdItems.length) { state.cmdSelected = (state.cmdSelected - 1 + state.cmdItems.length) % state.cmdItems.length; renderCommandList(); }
     } else if (e.key === "Enter") {
       e.preventDefault();
       runSelectedCommand();
@@ -1921,8 +1773,10 @@ function wireEvents() {
   $("captureBtn").addEventListener("click", triggerCapture);
   $("watchToggleBtn").addEventListener("click", toggleWatch);
 
-  // Preferences, Theme, Language
-  ["optEnhance", "optBeams", "optStyle", "optAutoWord"].forEach((id) => $(id).addEventListener("change", savePrefs));
+  // Preferences, Theme & Language
+  ["optEnhance", "optBeams", "optStyle", "optAutoWord"].forEach((id) =>
+    $(id).addEventListener("change", () => { updateOptsDot(); savePrefs(); })
+  );
   $("themeBtn").addEventListener("click", () => {
     state.theme = state.theme === "dark" ? "light" : "dark";
     applyTheme();
@@ -1930,7 +1784,6 @@ function wireEvents() {
     requestAnimationFrame(positionEngineThumb);
   });
   $("langBtn").addEventListener("click", () => {
-    closeMoreMenu();
     state.lang = state.lang === "zh" ? "en" : "zh";
     applyLang();
     applyWatchUI(state.watchEnabled);
@@ -1942,10 +1795,17 @@ function wireEvents() {
 
   // Global keyboard shortcuts
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (isModalOpen("cmdModal")) closeModal("cmdModal");
       else openCommandPalette();
+    } else if (mod && e.key.toLowerCase() === "b") {
+      e.preventDefault();
+      toggleSidebar();
+    } else if (mod && e.key === "/") {
+      e.preventDefault();
+      setViewMode(state.viewMode === "focus" ? "split" : "focus");
     } else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "c" && state.currentLatex) {
       e.preventDefault();
       $("copyWordBtn").click();
@@ -1955,14 +1815,14 @@ function wireEvents() {
   });
 
   window.addEventListener("resize", () => requestAnimationFrame(positionEngineThumb));
-  if (document.fonts?.ready) {
-    document.fonts.ready.then(() => requestAnimationFrame(positionEngineThumb));
-  }
+  if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(positionEngineThumb));
 }
 
 loadPrefs();
 applyTheme();
 applyLang();
+applySidebarState();
+applyViewMode();
 updateEngineUI();
 loadHistory();
 setupCropper();
