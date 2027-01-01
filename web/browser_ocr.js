@@ -91,8 +91,8 @@ export async function getBrowserStatus() {
   return res.status;
 }
 
-export async function downloadBrowserModel(modelId, mirror, onProgress) {
-  const res = await callWorker({ type: "download", modelId, mirror }, { onProgress });
+export async function downloadBrowserModel(modelId, source, onProgress) {
+  const res = await callWorker({ type: "download", modelId, source }, { onProgress });
   return res.status;
 }
 

@@ -80,6 +80,9 @@ const I18N = {
     modelSetupDesc: "模型将保存在本地目录，下载完成后即可 100% 离线使用：",
     dlMirror: "中国大陆加速 (hf-mirror)",
     dlOfficial: "HF 官方下载",
+    dlDirect: "站点直连下载 (~234 MB · 免翻墙)",
+    dlDirectShort: "站点直连",
+    importLocalShort: "导入本地",
     importLocalModel: "导入本地权重",
     clearAllCache: "清除浏览器缓存",
     clearCache: "清缓存",
@@ -173,6 +176,9 @@ const I18N = {
     modelSetupDesc: "Weights save locally with resumable download for 100% offline use:",
     dlMirror: "China Mirror (hf-mirror)",
     dlOfficial: "HF Official",
+    dlDirect: "Direct Download (~234 MB)",
+    dlDirectShort: "Direct",
+    importLocalShort: "Import",
     importLocalModel: "Import Local Weights",
     clearAllCache: "Clear Browser Cache",
     clearCache: "Clear",
@@ -510,6 +516,7 @@ function applyLang() {
     const descSpan = $("modelBanner").querySelector("[data-i18n='modelSetupDesc']");
     if (descSpan) descSpan.textContent = t("browserModelDesc");
     $("modelsModalNote").textContent = t("browserModelsNote");
+    updateBrowserBannerButtons();
   }
   requestAnimationFrame(positionAllThumbs);
 }
@@ -711,12 +718,25 @@ function showBrowserProgress(p) {
   $("dlLabel").textContent = `${idx}${p.file || ""} ${sz}(${p.percent || 0}%)${spd}`;
 }
 
+function updateBrowserBannerButtons() {
+  if (state.runtimeMode !== "browser") return;
+  const target = state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s";
+  const btn = $("dlMirrorBtn");
+  if (target === "pp_formulanet_s") {
+    btn.classList.remove("hidden");
+    btn.textContent = t("dlDirect");
+  } else {
+    btn.classList.add("hidden");
+  }
+}
+
 function syncBrowserHealthUI(status) {
   state.browserStatus = status;
   const dot = $("healthDot");
   const txt = $("healthText");
   const active = (status?.models || []).find((m) => m.id === (state.engine === "vlm" ? status.active_model : state.engine))
     || (status?.models || []).find((m) => m.id === status.active_model);
+  updateBrowserBannerButtons();
   if (state.engine === "vlm" && state.vlmBaseUrl && state.vlmModel) {
     dot.className = "dot ok";
     txt.textContent = `${t("ready")} · VLM`;
@@ -740,10 +760,13 @@ function syncBrowserHealthUI(status) {
   }
 }
 
-async function startModelDownload(mirror, modelId = null) {
+async function startModelDownload(sourceOrMirror, modelId = null) {
   if (state.runtimeMode === "browser") {
     const targetModel = modelId || (state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s");
     state.downloadTarget = targetModel;
+    const source = typeof sourceOrMirror === "string"
+      ? sourceOrMirror
+      : (sourceOrMirror && targetModel === "pp_formulanet_s" ? "site" : "hf");
     $("modelBanner").classList.remove("hidden");
     $("dlError").classList.add("hidden");
     $("dlProgressWrap").classList.remove("hidden");
@@ -752,7 +775,7 @@ async function startModelDownload(mirror, modelId = null) {
     $("dlOfficialBtn").disabled = true;
     $("importLocalModelBtn").disabled = true;
     try {
-      const status = await downloadBrowserModel(targetModel, mirror, showBrowserProgress);
+      const status = await downloadBrowserModel(targetModel, source, showBrowserProgress);
       state.engine = targetModel;
       updateEngineUI();
       savePrefs();
@@ -771,6 +794,7 @@ async function startModelDownload(mirror, modelId = null) {
     return;
   }
 
+  const mirror = sourceOrMirror === true || sourceOrMirror === "mirror" || sourceOrMirror === "site";
   const targetModel = modelId || state.downloadTarget || (state.engine === "texteller" ? "texteller" : "pp_formulanet");
   state.downloadTarget = targetModel;
   $("modelBanner").classList.remove("hidden");
@@ -923,15 +947,31 @@ async function loadModelsModal() {
           };
           actions.appendChild(clrBtn);
         } else {
-          const mBtn = document.createElement("button");
-          mBtn.type = "button"; mBtn.className = "btn btn-xs btn-primary";
-          mBtn.textContent = state.lang === "zh" ? "镜像下载" : "Mirror";
-          mBtn.onclick = () => { closeModal("modelsModal"); startModelDownload(true, m.id); };
-          const oBtn = document.createElement("button");
-          oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
-          oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
-          oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload(false, m.id); };
-          actions.append(mBtn, oBtn);
+          if (m.id === "pp_formulanet_s") {
+            const dBtn = document.createElement("button");
+            dBtn.type = "button"; dBtn.className = "btn btn-xs btn-primary";
+            dBtn.textContent = t("dlDirectShort");
+            dBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("site", m.id); };
+            const oBtn = document.createElement("button");
+            oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
+            oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
+            oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("hf", m.id); };
+            actions.append(dBtn, oBtn);
+          } else {
+            const oBtn = document.createElement("button");
+            oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
+            oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
+            oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("hf", m.id); };
+            const iBtn = document.createElement("button");
+            iBtn.type = "button"; iBtn.className = "btn btn-xs btn-primary";
+            iBtn.textContent = t("importLocalShort");
+            iBtn.onclick = () => {
+              state.downloadTarget = m.id;
+              closeModal("modelsModal");
+              $("localModelInput").click();
+            };
+            actions.append(oBtn, iBtn);
+          }
         }
         wrap.appendChild(card);
       });
@@ -1900,8 +1940,8 @@ function wireEvents() {
     renderHistory();
   });
 
-  $("dlMirrorBtn").addEventListener("click", () => startModelDownload(true));
-  $("dlOfficialBtn").addEventListener("click", () => startModelDownload(false));
+  $("dlMirrorBtn").addEventListener("click", () => startModelDownload(state.runtimeMode === "browser" ? "site" : true));
+  $("dlOfficialBtn").addEventListener("click", () => startModelDownload(state.runtimeMode === "browser" ? "hf" : false));
   $("importLocalModelBtn").addEventListener("click", () => $("localModelInput").click());
   $("localModelInput").addEventListener("change", (e) => {
     if (e.target.files?.length) handleLocalModelImport(e.target.files);

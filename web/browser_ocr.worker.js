@@ -12,6 +12,7 @@ import { createByteLevelDecoder, postprocessBrowserLatex, repetitionCut } from "
 const CACHE_NAME = "easycopytex-models-v1";
 const ORT_VERSION = "1.31.1";
 const LOCAL_ORT_BASE = new URL("./vendor/ort/", self.location.href).href;
+const LOCAL_MODELS_BASE = new URL("./models/", self.location.href).href;
 const CDN_ORT_BASE = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_VERSION}/dist/`;
 
 const BROWSER_MODELS = {
@@ -19,20 +20,22 @@ const BROWSER_MODELS = {
     id: "pp_formulanet_s",
     name: "PP-FormulaNet+ S",
     repo: "m92/pp-formulanet-plus-s-onnx",
+    same_origin: true,
     license: "Apache-2.0",
     size_mb: 234,
-    description_zh: "384px 轻量极速版 · MTP-3 并行解码 · 网页默认推荐",
-    description_en: "384px lightweight model · MTP-3 parallel decode · Web default",
+    description_zh: "384px 轻量极速版 · MTP-3 并行解码 · 网页默认推荐（支持站点直连免翻墙）",
+    description_en: "384px lightweight model · MTP-3 parallel decode · Web default (same-origin direct download)",
     files: ["config.json", "tokenizer.json", "encoder.onnx", "decoder.onnx"],
   },
   pp_formulanet_l: {
     id: "pp_formulanet_l",
     name: "PP-FormulaNet+ L",
     repo: "ningpp/PP-FormulaNet_plus-L-ONNX",
+    same_origin: false,
     license: "Apache-2.0",
     size_mb: 730,
-    description_zh: "768px 高精度旗舰版 · 适合桌面浏览器与复杂长公式",
-    description_en: "768px high-accuracy model · Best on desktop browsers",
+    description_zh: "768px 高精度旗舰版 · 可从 HF 官方下载或导入本地权重",
+    description_en: "768px high-accuracy model · Download from HF or import local weights",
     files: ["config.json", "generation_config.json", "tokenizer.json", "encoder.onnx", "decoder_model_merged.onnx"],
   },
 };
@@ -205,94 +208,231 @@ async function loadModel(modelId, progress) {
   return await getStatus();
 }
 
-async function downloadModel(modelId, mirror, onProgress) {
+async function streamResponseToBytes(res, onChunkBytes) {
+  if (!res.body) {
+    const ab = await res.arrayBuffer();
+    onChunkBytes?.(ab.byteLength);
+    return new Uint8Array(ab);
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onChunkBytes?.(value.byteLength);
+  }
+  const merged = new Uint8Array(received);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.byteLength;
+  }
+  return merged;
+}
+
+async function downloadFromSameOriginManifest(modelId, onProgress) {
+  const spec = BROWSER_MODELS[modelId];
+  if (!spec?.same_origin) return false;
+  const manifestUrl = `${LOCAL_MODELS_BASE}${modelId}/manifest.json`;
+  let manifestRes;
+  try {
+    manifestRes = await fetch(manifestUrl, { cache: "no-store" });
+  } catch {
+    return false;
+  }
+  if (!manifestRes.ok) return false;
+  const manifest = await manifestRes.json();
+  const filesMap = manifest?.files || {};
+  const cache = await openCache();
+
+  let grandTotal = 0;
+  const pendingFiles = [];
+  for (const name of spec.files) {
+    const entry = filesMap[name];
+    if (!entry) return false;
+    if (await cache.match(cacheKey(modelId, name))) continue;
+    grandTotal += Number(entry.size || 0);
+    pendingFiles.push({ name, entry });
+  }
+
+  let downloadedAll = 0;
+  const t0 = performance.now();
+  let lastEmit = 0;
+  const emit = (file, fileIndex, force = false) => {
+    const now = performance.now();
+    if (!force && now - lastEmit < 120) return;
+    lastEmit = now;
+    const elapsedSec = Math.max((now - t0) / 1000, 1e-3);
+    onProgress({
+      model: modelId,
+      file,
+      file_index: fileIndex,
+      total_files: spec.files.length,
+      downloaded_mb: Math.round((downloadedAll / 1e6) * 10) / 10,
+      total_mb: Math.round((grandTotal / 1e6) * 10) / 10,
+      percent: grandTotal > 0 ? Math.min(100, Math.round((downloadedAll / grandTotal) * 1000) / 10) : 50,
+      speed_mb_s: Math.round(((downloadedAll / 1e6) / elapsedSec) * 10) / 10,
+    });
+  };
+
+  for (let i = 0; i < pendingFiles.length; i++) {
+    const { name, entry } = pendingFiles[i];
+    const parts = Array.isArray(entry.parts) && entry.parts.length ? entry.parts : [name];
+    const expectedSize = Number(entry.size || 0);
+    const fileIdx = spec.files.indexOf(name) + 1;
+    const partBuffers = [];
+    let fileBytes = 0;
+
+    for (const partName of parts) {
+      const partUrl = `${LOCAL_MODELS_BASE}${modelId}/${partName}`;
+      const res = await fetch(partUrl, { cache: "default" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${partName}`);
+      const buf = await streamResponseToBytes(res, (n) => {
+        downloadedAll += n;
+        emit(name, fileIdx, false);
+      });
+      partBuffers.push(buf);
+      fileBytes += buf.byteLength;
+    }
+
+    const merged = new Uint8Array(fileBytes);
+    let off = 0;
+    for (const b of partBuffers) {
+      merged.set(b, off);
+      off += b.byteLength;
+    }
+    if (expectedSize > 0 && merged.byteLength !== expectedSize) {
+      throw new Error(`Size mismatch for ${name}: ${merged.byteLength} != ${expectedSize}`);
+    }
+    const ctype = name.endsWith(".json") ? "application/json" : "application/octet-stream";
+    await cache.put(
+      cacheKey(modelId, name),
+      new Response(merged, {
+        headers: { "Content-Type": ctype, "Content-Length": String(merged.byteLength) },
+      }),
+    );
+    emit(name, fileIdx, true);
+  }
+  return true;
+}
+
+function formatDownloadError(err, modelId, source) {
+  const raw = String(err?.message || err);
+  if (/failed to fetch|networkerror|load failed/i.test(raw)) {
+    if (modelId === "pp_formulanet_s" && source !== "site") {
+      return "跨域/网络拦截（常见于中国大陆直连 HF 或镜像 302 跳转）。请点击「站点直连下载」免翻墙拉取权重，或使用「导入本地权重」。";
+    }
+    if (modelId === "pp_formulanet_l") {
+      return "当前网络无法跨域直连 Hugging Face 下载 730 MB 大模型（Failed to fetch）。请先使用站点直连的 PP-FormulaNet+ S，或点击「导入本地权重」加载已下载的 .onnx/.json 文件。";
+    }
+    return `网络连接被中断或拦截 (${raw})，请重试或使用「导入本地权重」。`;
+  }
+  return raw;
+}
+
+async function downloadModel(modelId, sourceOrMirror, onProgress) {
   const spec = BROWSER_MODELS[modelId];
   if (!spec) throw new Error(`Unknown model: ${modelId}`);
-  const host = mirror ? "https://hf-mirror.com" : "https://huggingface.co";
-  const base = `${host}/${spec.repo}/resolve/main`;
-  const cache = await openCache();
-  const totalFiles = spec.files.length;
 
-  for (let idx = 0; idx < totalFiles; idx++) {
-    const file = spec.files[idx];
-    const key = cacheKey(modelId, file);
-    if (await cache.match(key)) {
-      onProgress({
-        model: modelId,
-        file,
-        file_index: idx + 1,
-        total_files: totalFiles,
-        downloaded_mb: 0,
-        total_mb: 0,
-        percent: 100,
-        speed_mb_s: 0,
-      });
-      continue;
-    }
-    const url = `${base}/${file}`;
-    const res = await fetch(url, { mode: "cors" });
-    if (!res.ok || !res.body) {
-      throw new Error(`HTTP ${res.status} downloading ${file} from ${host}`);
-    }
-    const totalBytes = Number(res.headers.get("Content-Length") || 0);
-    const reader = res.body.getReader();
-    const chunks = [];
-    let received = 0;
-    const t0 = performance.now();
-    let lastEmit = 0;
+  // Normalize boolean (legacy) or explicit source: "site" | "hf" | "mirror"
+  let source;
+  if (sourceOrMirror === "site" || sourceOrMirror === "hf" || sourceOrMirror === "mirror") {
+    source = sourceOrMirror;
+  } else if (sourceOrMirror) {
+    source = spec.same_origin ? "site" : "mirror";
+  } else {
+    source = "hf";
+  }
 
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      chunks.push(value);
-      received += value.byteLength;
-      const now = performance.now();
-      if (now - lastEmit >= 120) {
-        lastEmit = now;
-        const elapsedSec = Math.max((now - t0) / 1000, 1e-3);
+  try {
+    if (source === "site" || (spec.same_origin && source === "mirror")) {
+      const ok = await downloadFromSameOriginManifest(modelId, onProgress);
+      if (ok) {
+        activeModelId = modelId;
+        return await loadModel(modelId, (p) => onProgress({ model: modelId, ...p }));
+      }
+      // Fall back to Hugging Face when running on a local static server without bundled chunks
+      source = "hf";
+    }
+
+    const host = source === "mirror" ? "https://hf-mirror.com" : "https://huggingface.co";
+    const base = `${host}/${spec.repo}/resolve/main`;
+    const cache = await openCache();
+    const totalFiles = spec.files.length;
+
+    for (let idx = 0; idx < totalFiles; idx++) {
+      const file = spec.files[idx];
+      const key = cacheKey(modelId, file);
+      if (await cache.match(key)) {
         onProgress({
           model: modelId,
           file,
           file_index: idx + 1,
           total_files: totalFiles,
-          downloaded_mb: Math.round((received / 1e6) * 10) / 10,
-          total_mb: Math.round((totalBytes / 1e6) * 10) / 10,
-          percent: totalBytes > 0 ? Math.round((received / totalBytes) * 1000) / 10 : 50,
-          speed_mb_s: Math.round(((received / 1e6) / elapsedSec) * 10) / 10,
+          downloaded_mb: 0,
+          total_mb: 0,
+          percent: 100,
+          speed_mb_s: 0,
         });
+        continue;
       }
+      const url = `${base}/${file}`;
+      const res = await fetch(url, { mode: "cors" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} downloading ${file} from ${host}`);
+      }
+      const totalBytes = Number(res.headers.get("Content-Length") || 0);
+      let received = 0;
+      const t0 = performance.now();
+      let lastEmit = 0;
+      const merged = await streamResponseToBytes(res, (n) => {
+        received += n;
+        const now = performance.now();
+        if (now - lastEmit >= 120) {
+          lastEmit = now;
+          const elapsedSec = Math.max((now - t0) / 1000, 1e-3);
+          onProgress({
+            model: modelId,
+            file,
+            file_index: idx + 1,
+            total_files: totalFiles,
+            downloaded_mb: Math.round((received / 1e6) * 10) / 10,
+            total_mb: Math.round((totalBytes / 1e6) * 10) / 10,
+            percent: totalBytes > 0 ? Math.round((received / totalBytes) * 1000) / 10 : 50,
+            speed_mb_s: Math.round(((received / 1e6) / elapsedSec) * 10) / 10,
+          });
+        }
+      });
+      const ctype = file.endsWith(".json") ? "application/json" : "application/octet-stream";
+      await cache.put(
+        key,
+        new Response(merged, {
+          headers: {
+            "Content-Type": ctype,
+            "Content-Length": String(merged.byteLength),
+          },
+        }),
+      );
+      onProgress({
+        model: modelId,
+        file,
+        file_index: idx + 1,
+        total_files: totalFiles,
+        downloaded_mb: Math.round((received / 1e6) * 10) / 10,
+        total_mb: Math.round((received / 1e6) * 10) / 10,
+        percent: 100,
+        speed_mb_s: 0,
+      });
     }
 
-    const merged = new Uint8Array(received);
-    let offset = 0;
-    for (const c of chunks) {
-      merged.set(c, offset);
-      offset += c.byteLength;
-    }
-    const ctype = file.endsWith(".json") ? "application/json" : "application/octet-stream";
-    await cache.put(
-      key,
-      new Response(merged, {
-        headers: {
-          "Content-Type": ctype,
-          "Content-Length": String(merged.byteLength),
-        },
-      }),
-    );
-    onProgress({
-      model: modelId,
-      file,
-      file_index: idx + 1,
-      total_files: totalFiles,
-      downloaded_mb: Math.round((received / 1e6) * 10) / 10,
-      total_mb: Math.round((received / 1e6) * 10) / 10,
-      percent: 100,
-      speed_mb_s: 0,
-    });
+    activeModelId = modelId;
+    return await loadModel(modelId, (p) => onProgress({ model: modelId, ...p }));
+  } catch (err) {
+    throw new Error(formatDownloadError(err, modelId, source));
   }
-
-  activeModelId = modelId;
-  return await loadModel(modelId, (p) => onProgress({ model: modelId, ...p }));
 }
 
 async function importLocalFiles(modelId, fileEntries, onProgress) {
@@ -591,7 +731,7 @@ async function runPlusS(rgba, width, height, { enhance = false, keepStyle = fals
       pastV = outs.present_self_v;
       const vocabSize = logits.dims[logits.dims.length - 1];
       const seqLen = logits.dims[1];
-      const data = logits.data;
+      const data = typeof logits.getData === "function" ? await logits.getData() : logits.data;
       const next = [];
       let hitEos = false;
       for (let k = 0; k < parallel; k++) {
@@ -670,13 +810,14 @@ async function runPlusL(rgba, width, height, { enhance = false, keepStyle = fals
       for (const p of past) p.dispose();
 
       const firstOut = outs[decOuts[0]];
+      const outData = typeof firstOut.getData === "function" ? await firstOut.getData() : firstOut.data;
       let nxt;
       if (firstOut.type === "int64" || firstOut.type === "int32") {
-        nxt = Number(firstOut.data[0]);
+        nxt = Number(outData[0]);
       } else {
         const vocabSize = firstOut.dims[firstOut.dims.length - 1];
         const seqLen = firstOut.dims[1];
-        nxt = argmaxRow(firstOut.data, (seqLen - 1) * vocabSize, vocabSize);
+        nxt = argmaxRow(outData, (seqLen - 1) * vocabSize, vocabSize);
       }
       firstOut.dispose();
 
@@ -720,7 +861,8 @@ self.onmessage = async (ev) => {
     if (type === "status") {
       reply({ ok: true, status: await getStatus() });
     } else if (type === "download") {
-      const status = await downloadModel(msg.modelId || activeModelId, !!msg.mirror, emitProgress);
+      const source = msg.source !== undefined ? msg.source : msg.mirror;
+      const status = await downloadModel(msg.modelId || activeModelId, source, emitProgress);
       reply({ ok: true, status });
     } else if (type === "import") {
       const status = await importLocalFiles(msg.modelId || activeModelId, msg.files || [], emitProgress);

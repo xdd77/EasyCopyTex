@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.1] - 2027-01-01
+
+### Fixed
+- **Same-Origin Model Weights on GitHub Pages (Fixes Mainland China `Failed to fetch` / CORS Error)**:
+  - Updated `.github/workflows/pages.yml` to fetch `m92/pp-formulanet-plus-s-onnx` (`~234 MB`) at deploy time and split `.onnx` files into `<= 45 MiB` chunks with `manifest.json` under `_site/models/pp_formulanet_s/` (0 bytes added to Git or desktop binaries).
+  - Updated `web/browser_ocr.worker.js` to stream chunked weights same-origin directly into browser Cache API (`easycopytex-models-v1`) with cumulative progress/speed and byte-length integrity verification, avoiding `hf-mirror.com` / `cas-bridge.xethub.hf.co` cross-origin redirect failures in Mainland China.
+  - Added async `await tensor.getData()` readback inside `runPlusS` / `runPlusL` for safe WebGPU GPU-resident tensor decoding.
+  - Updated Web Edition download controls in `web/app.js` to default `PP-FormulaNet+ S` to **Direct Download (`~234 MB`)** while guiding `PP-FormulaNet+ L` users to HF Official or **Import Local Weights**, with actionable error hints if cross-origin access is blocked.
+
 ## [2.5.0] - 2026-12-31
 
 ### Added

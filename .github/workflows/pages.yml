@@ -22,10 +22,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Build static site with ONNX Runtime Web
         run: |
-          rm -rf _site /tmp/ort
-          mkdir -p _site/vendor/ort /tmp/ort
+          rm -rf _site /tmp/ort /tmp/pp_s
+          mkdir -p _site/vendor/ort _site/models/pp_formulanet_s /tmp/ort /tmp/pp_s
           cp -r web/* _site/
           touch _site/.nojekyll
           cd /tmp/ort
@@ -36,7 +39,62 @@ jobs:
           cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm "$GITHUB_WORKSPACE/_site/vendor/ort/"
           cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.mjs "$GITHUB_WORKSPACE/_site/vendor/ort/"
           cp node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm "$GITHUB_WORKSPACE/_site/vendor/ort/"
-          ls -lh "$GITHUB_WORKSPACE/_site/vendor/ort/"
+      - name: Bundle chunked PP-FormulaNet+ S weights same-origin
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          base = "https://huggingface.co/m92/pp-formulanet-plus-s-onnx/resolve/main"
+          files = ["config.json", "tokenizer.json", "encoder.onnx", "decoder.onnx"]
+          tmp_dir = Path("/tmp/pp_s")
+          out_dir = Path("_site/models/pp_formulanet_s")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          chunk_size = 45 * 1024 * 1024  # <= 45 MiB per chunk for fast, reliable Pages CDN delivery
+
+          manifest = {
+              "model": "pp_formulanet_s",
+              "repo": "m92/pp-formulanet-plus-s-onnx",
+              "total_bytes": 0,
+              "files": {},
+          }
+          for name in files:
+              src = tmp_dir / name
+              url = f"{base}/{name}"
+              print(f"Downloading {url} ...")
+              req = urllib.request.Request(url, headers={"User-Agent": "EasyCopyTex-Pages-Builder/2.5.1"})
+              with urllib.request.urlopen(req, timeout=180) as r, open(src, "wb") as w:
+                  while True:
+                      buf = r.read(1 << 20)
+                      if not buf:
+                          break
+                      w.write(buf)
+              size = src.stat().st_size
+              manifest["total_bytes"] += size
+              if size <= chunk_size:
+                  (out_dir / name).write_bytes(src.read_bytes())
+                  manifest["files"][name] = {"size": size, "parts": [name]}
+              else:
+                  parts = []
+                  idx = 0
+                  with open(src, "rb") as f:
+                      while True:
+                          chunk = f.read(chunk_size)
+                          if not chunk:
+                              break
+                          part_name = f"{name}.part{idx}"
+                          (out_dir / part_name).write_bytes(chunk)
+                          parts.append(part_name)
+                          idx += 1
+                  manifest["files"][name] = {"size": size, "parts": parts}
+              print(f"  -> {name}: {size / 1e6:.2f} MB ({len(manifest['files'][name]['parts'])} part(s))")
+
+          (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          print(f"Total model bytes: {manifest['total_bytes'] / 1e6:.2f} MB")
+          PY
+          ls -lh _site/models/pp_formulanet_s/
+          du -sh _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
