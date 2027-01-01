@@ -31,11 +31,12 @@ const BROWSER_MODELS = {
     id: "pp_formulanet_l",
     name: "PP-FormulaNet+ L",
     repo: "ningpp/PP-FormulaNet_plus-L-ONNX",
-    same_origin: false,
+    same_origin: true,
     license: "Apache-2.0",
-    size_mb: 730,
-    description_zh: "768px 高精度旗舰版 · 可从 HF 官方下载或导入本地权重",
-    description_en: "768px high-accuracy model · Download from HF or import local weights",
+    size_mb: 294,
+    size_hf_mb: 730,
+    description_zh: "768px 高精度旗舰版（INT8 网页直连 ~294 MB · 与桌面精度对齐）",
+    description_en: "768px flagship high-accuracy model (INT8 direct ~294 MB · full accuracy)",
     files: ["config.json", "generation_config.json", "tokenizer.json", "encoder.onnx", "decoder_model_merged.onnx"],
   },
 };
@@ -249,16 +250,33 @@ async function downloadFromSameOriginManifest(modelId, onProgress) {
   const cache = await openCache();
 
   let grandTotal = 0;
+  let downloadedAll = 0;
   const pendingFiles = [];
   for (const name of spec.files) {
     const entry = filesMap[name];
     if (!entry) return false;
-    if (await cache.match(cacheKey(modelId, name))) continue;
-    grandTotal += Number(entry.size || 0);
-    pendingFiles.push({ name, entry });
+    const size = Number(entry.size || 0);
+    if (await cache.match(cacheKey(modelId, name))) {
+      continue;
+    }
+    grandTotal += size;
+    const parts = Array.isArray(entry.parts) && entry.parts.length ? entry.parts : [name];
+    const partKeys = parts.map((p) => cacheKey(modelId, `__part__/${p}`));
+    const cachedParts = [];
+    for (let i = 0; i < parts.length; i++) {
+      const m = await cache.match(partKeys[i]);
+      if (m) {
+        const len = Number(m.headers.get("Content-Length") || 0);
+        downloadedAll += len;
+        cachedParts.push(true);
+      } else {
+        cachedParts.push(false);
+      }
+    }
+    pendingFiles.push({ name, entry, parts, partKeys, cachedParts });
   }
 
-  let downloadedAll = 0;
+  const startBytes = downloadedAll;
   const t0 = performance.now();
   let lastEmit = 0;
   const emit = (file, fileIndex, force = false) => {
@@ -266,6 +284,7 @@ async function downloadFromSameOriginManifest(modelId, onProgress) {
     if (!force && now - lastEmit < 120) return;
     lastEmit = now;
     const elapsedSec = Math.max((now - t0) / 1000, 1e-3);
+    const sessionBytes = Math.max(0, downloadedAll - startBytes);
     onProgress({
       model: modelId,
       file,
@@ -274,28 +293,55 @@ async function downloadFromSameOriginManifest(modelId, onProgress) {
       downloaded_mb: Math.round((downloadedAll / 1e6) * 10) / 10,
       total_mb: Math.round((grandTotal / 1e6) * 10) / 10,
       percent: grandTotal > 0 ? Math.min(100, Math.round((downloadedAll / grandTotal) * 1000) / 10) : 50,
-      speed_mb_s: Math.round(((downloadedAll / 1e6) / elapsedSec) * 10) / 10,
+      speed_mb_s: Math.round(((sessionBytes / 1e6) / elapsedSec) * 10) / 10,
     });
   };
 
+  // Build flat list of missing chunk tasks and fetch with 4-way concurrency + resumable part cache
+  const CONCURRENCY = 4;
   for (let i = 0; i < pendingFiles.length; i++) {
-    const { name, entry } = pendingFiles[i];
-    const parts = Array.isArray(entry.parts) && entry.parts.length ? entry.parts : [name];
+    const { name, entry, parts, partKeys, cachedParts } = pendingFiles[i];
     const expectedSize = Number(entry.size || 0);
     const fileIdx = spec.files.indexOf(name) + 1;
+    const tasks = [];
+    for (let j = 0; j < parts.length; j++) {
+      if (!cachedParts[j]) tasks.push(j);
+    }
+
+    if (tasks.length) {
+      let cursor = 0;
+      const worker = async () => {
+        while (cursor < tasks.length) {
+          const j = tasks[cursor++];
+          const partName = parts[j];
+          const partUrl = `${LOCAL_MODELS_BASE}${modelId}/${partName}`;
+          const res = await fetch(partUrl, { cache: "default" });
+          if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${partName}`);
+          const buf = await streamResponseToBytes(res, (n) => {
+            downloadedAll += n;
+            emit(name, fileIdx, false);
+          });
+          await cache.put(
+            partKeys[j],
+            new Response(buf, {
+              headers: { "Content-Type": "application/octet-stream", "Content-Length": String(buf.byteLength) },
+            }),
+          );
+          emit(name, fileIdx, true);
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, tasks.length) }, () => worker()));
+    }
+
+    // Reassemble all parts in exact order from Cache API and verify size
     const partBuffers = [];
     let fileBytes = 0;
-
-    for (const partName of parts) {
-      const partUrl = `${LOCAL_MODELS_BASE}${modelId}/${partName}`;
-      const res = await fetch(partUrl, { cache: "default" });
-      if (!res.ok) throw new Error(`HTTP ${res.status} downloading ${partName}`);
-      const buf = await streamResponseToBytes(res, (n) => {
-        downloadedAll += n;
-        emit(name, fileIdx, false);
-      });
-      partBuffers.push(buf);
-      fileBytes += buf.byteLength;
+    for (let j = 0; j < parts.length; j++) {
+      const cached = await cache.match(partKeys[j]);
+      if (!cached) throw new Error(`Missing cached part: ${parts[j]}`);
+      const ab = new Uint8Array(await cached.arrayBuffer());
+      partBuffers.push(ab);
+      fileBytes += ab.byteLength;
     }
 
     const merged = new Uint8Array(fileBytes);
@@ -314,6 +360,10 @@ async function downloadFromSameOriginManifest(modelId, onProgress) {
         headers: { "Content-Type": ctype, "Content-Length": String(merged.byteLength) },
       }),
     );
+    // Clean temporary part entries once full assembled file is safely cached
+    for (let j = 0; j < partKeys.length; j++) {
+      await cache.delete(partKeys[j]);
+    }
     emit(name, fileIdx, true);
   }
   return true;
@@ -322,13 +372,10 @@ async function downloadFromSameOriginManifest(modelId, onProgress) {
 function formatDownloadError(err, modelId, source) {
   const raw = String(err?.message || err);
   if (/failed to fetch|networkerror|load failed/i.test(raw)) {
-    if (modelId === "pp_formulanet_s" && source !== "site") {
-      return "跨域/网络拦截（常见于中国大陆直连 HF 或镜像 302 跳转）。请点击「站点直连下载」免翻墙拉取权重，或使用「导入本地权重」。";
+    if (source !== "site") {
+      return "跨域/网络拦截（常见于中国大陆直连 HF 或镜像 302 跳转）。请点击「站点直连下载」免翻墙并发拉取权重，或使用「导入本地权重」。";
     }
-    if (modelId === "pp_formulanet_l") {
-      return "当前网络无法跨域直连 Hugging Face 下载 730 MB 大模型（Failed to fetch）。请先使用站点直连的 PP-FormulaNet+ S，或点击「导入本地权重」加载已下载的 .onnx/.json 文件。";
-    }
-    return `网络连接被中断或拦截 (${raw})，请重试或使用「导入本地权重」。`;
+    return `网络连接被中断或拦截 (${raw})，再次点击可断点续下，或使用「导入本地权重」。`;
   }
   return raw;
 }
@@ -476,9 +523,11 @@ async function importLocalFiles(modelId, fileEntries, onProgress) {
 async function clearCache(modelId) {
   const cache = await openCache();
   const targets = modelId && BROWSER_MODELS[modelId] ? [modelId] : Object.keys(BROWSER_MODELS);
+  const allKeys = await cache.keys();
   for (const id of targets) {
-    for (const fn of BROWSER_MODELS[id].files) {
-      await cache.delete(cacheKey(id, fn));
+    const prefix = `https://easycopytex.local/models/${id}/`;
+    for (const req of allKeys) {
+      if (req.url.startsWith(prefix)) await cache.delete(req);
     }
     if (loaded?.id === id) await disposeLoaded();
   }

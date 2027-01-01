@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://xdd77.github.io/EasyCopyTex/"><img src="https://img.shields.io/badge/Live%20Web%20App-Try%20Now-0A84FF?style=for-the-badge" alt="Live Web App" /></a>
-  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/badge/Desktop%20App-v2.5.0-16a34a?style=for-the-badge" alt="Desktop Download" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/badge/Desktop%20App-v2.5.2-16a34a?style=for-the-badge" alt="Desktop Download" /></a>
 </p>
 
 <p>
@@ -78,7 +78,7 @@
 ## Highlights
 
 - **Dual-Mode: Standalone Desktop + Zero-Server Web Edition (v2.5)**:
-  - **Web Edition ([Open App](https://xdd77.github.io/EasyCopyTex/))**: Static GitHub Pages site running pure-browser **ONNX Runtime Web** (`WebGPU` preferred, `WASM SIMD` fallback). Downloads lightweight **`PP-FormulaNet+ S` (~234 MB, MTP-3 parallel decoding)** into persistent browser Cache API, with optional **`PP-FormulaNet+ L` (~730 MB)**, **local `.onnx` import**, **0-MB VLM API**, screen-frame capture (`getDisplayMedia`), and one-click cache clearing.
+  - **Web Edition ([Open App](https://xdd77.github.io/EasyCopyTex/))**: Static GitHub Pages site running pure-browser **ONNX Runtime Web** (`WebGPU` preferred, `WASM SIMD` fallback). Offers **same-origin direct download** for both lightweight **`PP-FormulaNet+ S` (~234 MB)** and flagship **`768px` `PP-FormulaNet+ L` INT8 (~294 MB)** with **4-way parallel resumable chunk caching**, plus **local `.onnx` import**, **0-MB VLM API**, screen-frame capture (`getDisplayMedia`), and one-click cache clear.
   - **Desktop App (Windows / macOS / Linux)**: Dedicated window + tray icon with global `Alt+Shift+S` snip-to-Word hotkey; compact `44.76 MiB` Windows archive.
 - **Minimalist Split-Pane Formula Workbench**: Full-viewport `100vh` layout with tactile micro-bevel buttons, shared inline SVG sprite, synchronous spring sliding thumbs across **Engine**, **All / Saved**, and **Split / Focus** switches, embedded watch `.mini-switch`, one-click LaTeX **Copy** button with emerald checkmark morph, `Ctrl+K` / `⌘K` Command Palette, and zero-upload privacy.
 
@@ -108,7 +108,7 @@
 
 Open **[https://xdd77.github.io/EasyCopyTex/](https://xdd77.github.io/EasyCopyTex/)** directly in Chrome / Edge:
 - Runs 100% locally in your browser via **ONNX Runtime Web** (`WebGPU` preferred, `WASM SIMD` fallback) — zero uploads, zero server bottlenecks.
-- Downloads lightweight **`PP-FormulaNet+ S` (~234 MB)** once into browser Cache API (also supports **`PP-FormulaNet+ L`**, local `.onnx` file import, **0-MB VLM API**, and one-click cache clear).
+- Downloads either lightweight **`PP-FormulaNet+ S` (~234 MB)** or flagship **`768px` `PP-FormulaNet+ L` INT8 (~294 MB)** directly from the same origin with **4-way parallel resumable caching** (also supports local `.onnx` file import, **0-MB VLM API**, and one-click cache clear).
 
 ### Option 2: Standalone Desktop App (Recommended for Daily Writing)
 
@@ -175,6 +175,8 @@ See [CHANGELOG.md](CHANGELOG.md) and [GitHub Releases](https://github.com/xdd77/
 
 | Version | Date | Highlights |
 | :--- | :---: | :--- |
+| **`v2.5.2`** | 2027-01-01 | Added same-origin direct download for flagship **`PP-FormulaNet+ L` (768px INT8, ~294 MB)** on Web Edition plus **4-way parallel resumable chunk downloading** |
+| **`v2.5.1`** | 2027-01-01 | Fixed Mainland China Web Edition `Failed to fetch` / CORS block via same-origin GitHub Pages chunks and async WebGPU tensor readback |
 | **`v2.5.0`** | 2026-12-31 | Zero-server **Browser Web Edition** on GitHub Pages (`ONNX Runtime Web`, `PP-FormulaNet+ S` 234 MB default, optional `PP-FormulaNet+ L`, local weight import, 0-MB VLM, Cache API clear), upgraded viewfinder `Σ` brand logo, relative asset paths & sync sliding thumbs |
 | **`v2.4.0`** | 2026-12-31 | Refined tactile button optics, inline SVG sprite, unified sliding thumbs, embedded watch switch, drawer Copy button & sidebar `TeX` action; slimmed desktop ZIP `-12.6%` (`53.51 MB` → `46.79 MB`) and demo GIFs `-85.2%` (`348–353 KB`) |
 | **`v2.3.0`** | 2026-12-31 | Minimalist split-pane workbench redesign (vibrancy sidebar + dot-grid canvas + liquid-glass Action Dock + dark code drawer + Split/Focus views), fixed tray toast callback & data-URL decoding |

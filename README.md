@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://xdd77.github.io/EasyCopyTex/"><img src="https://img.shields.io/badge/在线网页版-立即体验-0A84FF?style=for-the-badge" alt="在线网页版" /></a>
-  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/badge/桌面版下载-v2.5.0-16a34a?style=for-the-badge" alt="桌面版下载" /></a>
+  <a href="https://github.com/xdd77/EasyCopyTex/releases"><img src="https://img.shields.io/badge/桌面版下载-v2.5.2-16a34a?style=for-the-badge" alt="桌面版下载" /></a>
 </p>
 
 <p>
@@ -84,7 +84,7 @@
 ## 核心特性
 
 - **双模运行：桌面免安装 + 零服务器在线网页版（v2.5）**：
-  - **在线网页版（[立即打开](https://xdd77.github.io/EasyCopyTex/)）**：纯静态托管于 GitHub Pages，自动切换 `ONNX Runtime Web`（优先 WebGPU，自动回退 WASM SIMD），默认下载轻量 **`PP-FormulaNet+ S`（~234 MB，MTP-3 并行解码）** 至浏览器 Cache API 缓存，下次打开秒用；支持 **本地导入 `.onnx` 权重**、**0 MB VLM API**、**屏幕截帧框选** 与 **一键清除浏览器缓存**。
+  - **在线网页版（[立即打开](https://xdd77.github.io/EasyCopyTex/)）**：纯静态托管于 GitHub Pages，自动切换 `ONNX Runtime Web`（优先 WebGPU，自动回退 WASM SIMD）。**同源直连提供双模型选择**：轻量 **`PP-FormulaNet+ S`（~234 MB）** 与 **`768px` 高精度旗舰 `PP-FormulaNet+ L` INT8（~294 MB）**，支持 **4 路并发断点续下**、浏览器 Cache API 离线复用、**本地导入 `.onnx` 权重**、**0 MB VLM API**、**屏幕截帧框选** 与 **一键清除浏览器缓存**。
   - **桌面客户端（Windows / macOS / Linux）**：内置轻量化服务与托盘图标，支持 `Alt+Shift+S` 全局截图直出 Word；Windows 发行包仅 **`44.76 MiB`**（较 `v2.3.0` 瘦身 `12.3%`）。
 - **极简高效分栏工作台与精细化交互**：
   - 全屏 `100vh` 分栏布局：左侧毛玻璃公式库侧栏（`Ctrl+B` 折叠、滑动切换「全部 / 收藏」、内嵌监听开关、卡片级 `Word` / `TeX` / `★` / `×` 微按钮与导出坞），右侧点阵画布 + 悬浮玻璃操作坞 + 深色 LaTeX 代码抽屉（带一键 **复制源码** 与语法检测）。
@@ -142,7 +142,7 @@
 直接访问 **[https://xdd77.github.io/EasyCopyTex/](https://xdd77.github.io/EasyCopyTex/)** ：
 
 - 无需安装 Python 或任何客户端，图片全程在**你的浏览器本地推理（WebGPU / WASM）**，零上传、零并发限制。
-- 首次打开点击下载轻量权重 **`PP-FormulaNet+ S`（~234 MB）** 即可离线缓存复用（也可一键切换 `PP-FormulaNet+ L`、**导入本地 `.onnx` 权重** 或 **0 MB VLM API**），用完可在「模型管理」一键清除浏览器缓存。
+- 首次打开可**站点同源直连**下载轻量 **`PP-FormulaNet+ S`（~234 MB）** 或 **`768px` 高精度旗舰 `PP-FormulaNet+ L` INT8（~294 MB，4 路并发断点续下）** 离线缓存复用（也支持 **导入本地 `.onnx` 权重** 或 **0 MB VLM API**），用完可在「模型管理」一键清除浏览器缓存。
 
 ### 方式二：下载免安装桌面应用（重度写作推荐，支持全局截图快捷键）
 
@@ -332,6 +332,8 @@ EasyCopyTex/
 
 | 版本 | 日期 | 核心迭代内容 |
 | :--- | :---: | :--- |
+| **`v2.5.2`** | 2027-01-01 | 网页版新增 **高精度旗舰 `PP-FormulaNet+ L`（768px INT8，~294 MB）同源直连下载**，并升级 **4 路并发分片 + 断点续下** |
+| **`v2.5.1`** | 2027-01-01 | 修复大陆地区网页版权重 `Failed to fetch` / CORS 拦截（改为 GitHub Pages 同源分片直连 + WebGPU 异步张量读取） |
 | **`v2.5.0`** | 2026-12-31 | 新增 **零服务器纯浏览器在线网页版**（GitHub Pages，`ONNX Runtime Web` + `PP-FormulaNet+ S` 234 MB 默认 / `PP-FormulaNet+ L` / 本地导入权重 / 0 MB VLM / Cache API 一键清缓存），升级统一取景框 `Σ` 品牌 Logo，切换相对路径并优化滑动滑块同步响应 |
 | **`v2.4.0`** | 2026-12-31 | 全站按钮与图标精细化（内联 SVG 精灵、微高光质感、三组统一滑动分段控件、内嵌监听开关、代码抽屉一键复制与侧栏快捷 `TeX` 按钮）；桌面发行包瘦身 `-12.6%`（`53.51 MB` → `46.79 MB`），演示 GIF 瘦身 `-85.2%`（`353 KB`） |
 | **`v2.3.0`** | 2026-12-31 | 极简高效分栏工作台重构（左侧毛玻璃侧栏 + 点阵画布 + 悬浮玻璃操作坞 + 深色代码抽屉 + 对照/专注视图），修复托盘通知回调与 data-URL 解码 |

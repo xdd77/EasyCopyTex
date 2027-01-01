@@ -54,7 +54,7 @@ def test_health_info_and_web_ui():
         h = client.get("/api/health")
         assert h.status_code == 200
         assert h.json()["status"] == "ok"
-        assert h.json()["version"] == "2.5.1"
+        assert h.json()["version"] == "2.5.2"
         assert h.json()["model_loaded"] is True
         assert h.json()["ui_ready"] is True
 

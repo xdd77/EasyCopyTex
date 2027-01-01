@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.5.2] - 2027-01-01
+
+### Added
+- **Direct Same-Origin Download for Flagship `PP-FormulaNet+ L` (768px INT8, ~294 MB) on Web Edition**:
+  - Updated `.github/workflows/pages.yml` to dynamically quantize `ningpp/PP-FormulaNet_plus-L-ONNX` (`QUInt8` MatMul: `encoder.onnx` `383.4 MB → 124.1 MB`, `decoder_model_merged.onnx` `344.8 MB → 167.5 MB`, verified **4/4 exact character match** vs FP32 on all sample formulas) and host `<= 45 MiB` chunks alongside `PP-FormulaNet+ S` (`~234 MB`) under `_site/models/` (~`575 MB` total, zero Git or desktop bloat).
+  - Updated `web/app.js` and `web/browser_ocr.worker.js` so both `PP+ S` (`~234 MB`) and `PP+ L` (`~294 MB` INT8) expose **Direct Download**, **HF Official**, and **Import Local Weights** controls.
+- **4-Way Parallel Resumable Chunk Downloading (`web/browser_ocr.worker.js`)**:
+  - Upgraded `downloadFromSameOriginManifest()` to fetch up to 4 chunks concurrently, persist finished parts in `Cache API` (`__part__/*`) for instant mid-download resume across refreshes, verify exact byte lengths after assembly, and automatically clean up temporary chunk entries (including in `clearCache()`).
+
 ## [2.5.1] - 2027-01-01
 
 ### Fixed

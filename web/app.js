@@ -80,7 +80,8 @@ const I18N = {
     modelSetupDesc: "模型将保存在本地目录，下载完成后即可 100% 离线使用：",
     dlMirror: "中国大陆加速 (hf-mirror)",
     dlOfficial: "HF 官方下载",
-    dlDirect: "站点直连下载 (~234 MB · 免翻墙)",
+    dlDirect: "站点直连下载 (~234 MB · 轻量极速)",
+    dlDirectPro: "站点直连下载 (~294 MB · 768px 高精度)",
     dlDirectShort: "站点直连",
     importLocalShort: "导入本地",
     importLocalModel: "导入本地权重",
@@ -88,8 +89,8 @@ const I18N = {
     clearCache: "清缓存",
     cacheCleared: "已清除浏览器模型缓存",
     captureScreen: "屏幕截帧",
-    browserModelTitle: "网页版 · 下载轻量公式识别权重（浏览器本地缓存，零上传）",
-    browserModelDesc: "纯浏览器 ONNX 推理（WebGPU / WASM），首次下载后离线可用，随时可一键清除缓存。",
+    browserModelTitle: "网页版 · 下载公式识别权重（浏览器本地缓存，零上传）",
+    browserModelDesc: "同时提供轻量 PP+ S (~234 MB) 与 768px 高精度旗舰 PP+ L INT8 (~294 MB)，4 路并发断点续下。",
     browserModelsNote: "权重仅保存在当前浏览器 Cache API 中，不经过任何服务器，可按需切换或一键清除。",
     dlDone: "模型下载并加载完成，已就绪",
     captureStarted: "请框选公式区域，完成后自动复制到 Word",
@@ -176,7 +177,8 @@ const I18N = {
     modelSetupDesc: "Weights save locally with resumable download for 100% offline use:",
     dlMirror: "China Mirror (hf-mirror)",
     dlOfficial: "HF Official",
-    dlDirect: "Direct Download (~234 MB)",
+    dlDirect: "Direct Download (~234 MB · Fast)",
+    dlDirectPro: "Direct Download (~294 MB · 768px Pro)",
     dlDirectShort: "Direct",
     importLocalShort: "Import",
     importLocalModel: "Import Local Weights",
@@ -184,8 +186,8 @@ const I18N = {
     clearCache: "Clear",
     cacheCleared: "Cleared browser model cache",
     captureScreen: "Capture Screen",
-    browserModelTitle: "Web Edition · Download lightweight OCR weights (cached locally, zero upload)",
-    browserModelDesc: "Pure-browser ONNX inference (WebGPU / WASM). Stored locally in Cache API and clearable anytime.",
+    browserModelTitle: "Web Edition · Download OCR weights (cached locally, zero upload)",
+    browserModelDesc: "Choose lightweight PP+ S (~234 MB) or 768px flagship PP+ L INT8 (~294 MB), 4-way parallel resumable.",
     browserModelsNote: "Weights stay solely inside your browser Cache API with zero server uploads. Switch or clear anytime.",
     dlDone: "Model downloaded and loaded — ready",
     captureStarted: "Select a formula region — auto-copies for Word",
@@ -722,12 +724,8 @@ function updateBrowserBannerButtons() {
   if (state.runtimeMode !== "browser") return;
   const target = state.engine === "pp_formulanet_l" ? "pp_formulanet_l" : "pp_formulanet_s";
   const btn = $("dlMirrorBtn");
-  if (target === "pp_formulanet_s") {
-    btn.classList.remove("hidden");
-    btn.textContent = t("dlDirect");
-  } else {
-    btn.classList.add("hidden");
-  }
+  btn.classList.remove("hidden");
+  btn.textContent = target === "pp_formulanet_l" ? t("dlDirectPro") : t("dlDirect");
 }
 
 function syncBrowserHealthUI(status) {
@@ -766,7 +764,7 @@ async function startModelDownload(sourceOrMirror, modelId = null) {
     state.downloadTarget = targetModel;
     const source = typeof sourceOrMirror === "string"
       ? sourceOrMirror
-      : (sourceOrMirror && targetModel === "pp_formulanet_s" ? "site" : "hf");
+      : (sourceOrMirror ? "site" : "hf");
     $("modelBanner").classList.remove("hidden");
     $("dlError").classList.add("hidden");
     $("dlProgressWrap").classList.remove("hidden");
@@ -947,31 +945,23 @@ async function loadModelsModal() {
           };
           actions.appendChild(clrBtn);
         } else {
-          if (m.id === "pp_formulanet_s") {
-            const dBtn = document.createElement("button");
-            dBtn.type = "button"; dBtn.className = "btn btn-xs btn-primary";
-            dBtn.textContent = t("dlDirectShort");
-            dBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("site", m.id); };
-            const oBtn = document.createElement("button");
-            oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
-            oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
-            oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("hf", m.id); };
-            actions.append(dBtn, oBtn);
-          } else {
-            const oBtn = document.createElement("button");
-            oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
-            oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
-            oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("hf", m.id); };
-            const iBtn = document.createElement("button");
-            iBtn.type = "button"; iBtn.className = "btn btn-xs btn-primary";
-            iBtn.textContent = t("importLocalShort");
-            iBtn.onclick = () => {
-              state.downloadTarget = m.id;
-              closeModal("modelsModal");
-              $("localModelInput").click();
-            };
-            actions.append(oBtn, iBtn);
-          }
+          const dBtn = document.createElement("button");
+          dBtn.type = "button"; dBtn.className = "btn btn-xs btn-primary";
+          dBtn.textContent = t("dlDirectShort");
+          dBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("site", m.id); };
+          const oBtn = document.createElement("button");
+          oBtn.type = "button"; oBtn.className = "btn btn-xs btn-secondary";
+          oBtn.textContent = state.lang === "zh" ? "HF 官方" : "HF";
+          oBtn.onclick = () => { closeModal("modelsModal"); startModelDownload("hf", m.id); };
+          const iBtn = document.createElement("button");
+          iBtn.type = "button"; iBtn.className = "btn btn-xs btn-secondary";
+          iBtn.textContent = t("importLocalShort");
+          iBtn.onclick = () => {
+            state.downloadTarget = m.id;
+            closeModal("modelsModal");
+            $("localModelInput").click();
+          };
+          actions.append(dBtn, oBtn, iBtn);
         }
         wrap.appendChild(card);
       });
